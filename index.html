@@ -3890,7 +3890,7 @@ const _ptlRCP = renderClientPage;
 renderClientPage = function(){ _ptlRCP(); ptlDecorate(); if(ptlSb() && openClient && ptl.cid !== openClient) ptlLoad(openClient); };
 function ptlShareText(c, email){
   const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
-  return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new&e=${encodeURIComponent(email)}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
+  return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new και πάτα «Εγγραφή» με το email ${email}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
 }
 function ptlStatus(){
   if(ptl.cli?.consent_at) return `<span class="ptok">● Ενεργή</span> <span class="msg" style="display:inline">${esc(ptl.cli.email)} · συγκατάθεση ${esc(fmtDate(ptl.cli.consent_at))}${ptl.mfa === true ? " · 2FA ✓" : ptl.mfa === false ? " · χωρίς 2FA ακόμη" : ""}</span>`;
