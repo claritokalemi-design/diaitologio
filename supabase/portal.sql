@@ -100,16 +100,30 @@ create policy adm on public.portal_library for all to authenticated using (publi
 drop policy if exists cli_read on public.portal_library;
 create policy cli_read on public.portal_library for select to authenticated using (public.portal_my_client() is not null);
 
+-- 5β) Τι βλέπει / καταγράφει κάθε πελάτης (το ορίζει η Klarita)
+create table if not exists public.portal_settings (
+  client_id text primary key,
+  features jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.portal_settings enable row level security;
+drop policy if exists adm on public.portal_settings;
+create policy adm on public.portal_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists own_read on public.portal_settings;
+create policy own_read on public.portal_settings for select to authenticated using (client_id = public.portal_my_client());
+
 -- 6) Καταγραφές πελάτη (γεύματα, νερό/πείνα/διάθεση, βάρος/περίμετροι, σημειώσεις)
 create table if not exists public.portal_logs (
   uid uuid not null default auth.uid() references auth.users on delete cascade,
   day date not null,
-  kind text not null check (kind in ('meal','day','body')),
+  kind text not null,
   key text not null default '',
   data jsonb not null,
   updated_at timestamptz not null default now(),
   primary key (uid, day, kind, key)
 );
+alter table public.portal_logs drop constraint if exists portal_logs_kind_check;
+alter table public.portal_logs add constraint portal_logs_kind_check check (kind in ('meal','day','body','cbt'));
 alter table public.portal_logs enable row level security;
 drop policy if exists adm_read on public.portal_logs;
 create policy adm_read on public.portal_logs for select to authenticated using (public.is_admin());
@@ -165,6 +179,7 @@ as $$ declare u uuid; begin
   select uid into u from public.portal_clients where client_id = cid;
   delete from public.portal_invites where client_id = cid;
   delete from public.portal_plans where client_id = cid;
+  delete from public.portal_settings where client_id = cid;
   if u is not null and not exists (select 1 from public.portal_admins where uid = u) then delete from auth.users where id = u; end if;
 end $$;
 revoke execute on function public.portal_delete_me() from anon;
