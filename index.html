@@ -1056,8 +1056,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   /* ---- 2FA (TOTP) ---- */
   async function needMfa(){ try{ const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return data && data.nextLevel === "aal2" && data.currentLevel !== "aal2"; }catch(_){ return false; } }
   async function gate(user){
-    if(!(await needMfa())) return resolveUser(user);
-    const { data: fl } = await sb.auth.mfa.listFactors(); const f = (fl?.totp || []).find(x => x.status === "verified"); if(!f) return resolveUser(user);
+    let aal = null; try{ aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data; }catch(_){}
+    if(aal?.currentLevel === "aal2") return resolveUser(user);
+    const { data: fl } = await sb.auth.mfa.listFactors(); const f = (fl?.totp || []).find(x => x.status === "verified");
+    if(!f) return mfaSetup(() => resolveUser(user));
     const d = document.createElement("div"); d.id = "lg";
     d.innerHTML = `<form><h1>Διαιτολογικό γραφείο</h1><div style="font-size:13px;color:#666">Γράψε τον 6ψήφιο κωδικό από την εφαρμογή επαλήθευσης (π.χ. Google Authenticator).</div>
       <input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required><button type="submit">Επιβεβαίωση</button><button type="button" class="s" data-o>Αποσύνδεση</button><div class="m"></div></form>`;
@@ -1067,32 +1069,33 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: f2.c.value.trim() });
       if(error){ m.textContent = "Λάθος κωδικός. Δοκίμασε ξανά."; f2.c.select(); return; } d.remove(); resolveUser(user); });
   }
-  async function mfaSetup(){
+  async function mfaSetup(forced){
     const { data: fl } = await sb.auth.mfa.listFactors();
     const d = document.createElement("div"); d.id = "lg"; document.body.appendChild(d);
     const close = () => d.remove();
-    if((fl?.totp || []).some(x => x.status === "verified")){
+    if(!forced && (fl?.totp || []).some(x => x.status === "verified")){
       d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div style="font-size:14px">✓ Είναι ενεργή. Σε κάθε σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</div><div style="font-size:12.5px;color:#666">Αν χάσεις το κινητό: Supabase → Authentication → Users → ο λογαριασμός σου → διαγραφή του MFA factor.</div><button type="button">Κλείσιμο</button></form>`;
       d.querySelector("button").onclick = close; return;
     }
     for(const x of (fl?.all || [])) if(x.status !== "verified") try{ await sb.auth.mfa.unenroll({ factorId: x.id }); }catch(_){}
     const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Klarita " + new Date().toISOString().slice(0, 10) });
     if(error){ d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div class="m">Δεν ξεκίνησε: ${error.message}</div><button type="button">Κλείσιμο</button></form>`; d.querySelector("button").onclick = close; return; }
-    d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div style="font-size:13px;color:#444">1. Άνοιξε στο κινητό μια εφαρμογή επαλήθευσης (Google Authenticator, Microsoft Authenticator ή 1Password).<br>2. Σκάναρε τον κωδικό QR.<br>3. Γράψε εδώ τον 6ψήφιο κωδικό.</div>
+    d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1>${forced ? `<div style="font-size:13px;color:#444"><b>Απαιτείται για την προστασία των δεδομένων υγείας.</b> Γίνεται μία φορά (2 λεπτά).</div>` : ""}<div style="font-size:13px;color:#444">1. Άνοιξε στο κινητό μια εφαρμογή επαλήθευσης (Google Authenticator, Microsoft Authenticator ή 1Password).<br>2. Σκάναρε τον κωδικό QR.<br>3. Γράψε εδώ τον 6ψήφιο κωδικό.</div>
       <img alt="QR" style="width:180px;height:180px;margin:0 auto;background:#fff" src="${data.totp.qr_code}"><div style="font-size:11.5px;color:#777;word-break:break-all;text-align:center">ή κλειδί: ${data.totp.secret}</div>
-      <input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required><button type="submit">Ενεργοποίηση</button><button type="button" class="s" data-x>Άκυρο</button><div class="m"></div></form>`;
+      <input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required><button type="submit">Ενεργοποίηση</button><button type="button" class="s" data-x>${forced ? "Αποσύνδεση" : "Άκυρο"}</button><div class="m"></div></form>`;
     const f = d.querySelector("form"), m = d.querySelector(".m");
-    d.querySelector("[data-x]").onclick = async () => { try{ await sb.auth.mfa.unenroll({ factorId: data.id }); }catch(_){} close(); };
+    d.querySelector("[data-x]").onclick = async () => { try{ await sb.auth.mfa.unenroll({ factorId: data.id }); }catch(_){} if(forced){ await sb.auth.signOut(); location.reload(); } else close(); };
     f.addEventListener("submit", async e => { e.preventDefault(); m.textContent = "…";
       const r = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: f.c.value.trim() });
       if(r.error){ m.textContent = "Λάθος κωδικός. Δοκίμασε ξανά."; return; }
+      if(forced){ close(); forced(); return; }
       f.innerHTML = `<h1>Σύνδεση δύο βημάτων</h1><div style="font-size:14px">✓ Ενεργοποιήθηκε. Από την επόμενη σύνδεση θα σου ζητείται και ο κωδικός από το κινητό.</div><button type="button">Κλείσιμο</button>`; f.querySelector("button").onclick = close; });
   }
   window.__mfaSetup = mfaSetup;
   start().then(({ data }) => { const go = () => { if(data.session && NEEDPW) setPw(data.session.user); else if(data.session) gate(data.session.user); else showLogin(); };
     if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); });
   userReady.then(() => { const b = document.createElement("button"); b.id = "lgOut"; b.textContent = "Αποσύνδεση"; b.onclick = async () => { await sb.auth.signOut(); location.reload(); }; document.body.appendChild(b);
-    const m = document.createElement("button"); m.id = "lgMfa"; m.textContent = "🔒 2FA"; m.title = "Σύνδεση δύο βημάτων"; m.onclick = mfaSetup; document.body.appendChild(m); });
+    const m = document.createElement("button"); m.id = "lgMfa"; m.textContent = "🔒 2FA"; m.title = "Σύνδεση δύο βημάτων"; m.onclick = () => mfaSetup(); document.body.appendChild(m); });
 
   /* ---- db (Firestore-like) ---- */
   const listeners = new Set();
@@ -3859,8 +3862,8 @@ $("#mp").addEventListener("click", e => {
 
 /* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
 const PTL_URL = "https://app.klaritakalemi.com/p/";
-const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"]];
-const PTL_DEF = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false };
+const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
+const PTL_DEF = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
 const ptl = { feat: null, cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
 const ptlSb = () => window.__sb || null;
 async function ptlLoad(cid, withLogs){
@@ -3875,6 +3878,7 @@ async function ptlLoad(cid, withLogs){
       sb.from("portal_settings").select("features").eq("client_id", cid).maybeSingle()
     ]);
     ptl.feat = { ...PTL_DEF, ...(st.data?.features || {}) };
+    ptl.mfa = null; if(c.data){ try{ const r = await sb.rpc("portal_client_mfa", { cid }); ptl.mfa = r.error ? null : !!r.data; }catch(_){} }
     if(ptl.cid !== cid) return;
     ptl.inv = i.data || null; ptl.cli = c.data || null; ptl.pub = new Map((p.data || []).map(r => [r.id, r.published_at]));
     if((withLogs || ptl.open) && ptl.cli){ const l = await sb.from("portal_logs").select("day,kind,key,data,updated_at").eq("uid", ptl.cli.uid).order("day", { ascending: false }).limit(2000); ptl.logs = l.data || []; }
@@ -3889,7 +3893,7 @@ function ptlShareText(c, email){
   return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new&e=${encodeURIComponent(email)}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
 }
 function ptlStatus(){
-  if(ptl.cli?.consent_at) return `<span class="ptok">● Ενεργή</span> <span class="msg" style="display:inline">${esc(ptl.cli.email)} · συγκατάθεση ${esc(fmtDate(ptl.cli.consent_at))}</span>`;
+  if(ptl.cli?.consent_at) return `<span class="ptok">● Ενεργή</span> <span class="msg" style="display:inline">${esc(ptl.cli.email)} · συγκατάθεση ${esc(fmtDate(ptl.cli.consent_at))}${ptl.mfa === true ? " · 2FA ✓" : ptl.mfa === false ? " · χωρίς 2FA ακόμη" : ""}</span>`;
   if(ptl.cli) return `<span class="ptwait">● Έφτιαξε λογαριασμό, δεν έχει δώσει ακόμη συγκατάθεση</span>`;
   if(ptl.inv) return `<span class="ptwait">● Πρόσκληση σε ${esc(ptl.inv.email)} — περιμένει εγγραφή</span>`;
   return `<span class="msg" style="display:inline">Δεν έχει πρόσβαση ακόμη.</span>`;
@@ -3903,6 +3907,7 @@ function ptlSectionHTML(c){
   } else {
     h += `<div class="actions">${ptl.cli?.consent_at ? `<button class="btn sm" type="button" data-ptl="logs" aria-expanded="${ptl.open}">${ic("eye")}${ptl.open ? "Κλείσιμο καταγραφών" : "Καταγραφές πελάτη"}</button>` : ""}
       <button class="btn sm ghost" type="button" data-ptl="share">${ic("copy")}Μήνυμα πρόσκλησης</button>
+      ${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}
       <button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
     if(ptl.msg){ h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`; ptl.msgShown = true; }
     if(ptl.share) h += `<div class="ptshare"><textarea readonly rows="7">${esc(ptl.share)}</textarea><div class="actions"><button class="btn sm" type="button" data-ptl="copy">${ic("copy")}Αντιγραφή</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(ptl.share)}">WhatsApp</a><a class="btn sm ghost" target="_blank" rel="noopener" href="viber://forward?text=${encodeURIComponent(ptl.share)}">Viber</a><a class="btn sm ghost" href="mailto:${esc(email)}?subject=${encodeURIComponent("Το πλάνο σου στο κινητό")}&body=${encodeURIComponent(ptl.share)}">Email</a></div></div>`;
@@ -4080,6 +4085,9 @@ $("#cliPage").addEventListener("click", async e => {
   if(a === "copy"){ try{ await navigator.clipboard.writeText(ptl.share); ptl.msg = "Αντιγράφηκε."; }catch(_){ $("#ptlSec textarea")?.select(); } ptlDecorate(); }
   if(a === "logs"){ ptl.open = !ptl.open; ptlDecorate(); if(ptl.open) ptlLoad(c.id, true); }
   if(a === "older"){ ptl.days += 14; ptlDecorate(); }
+  if(a === "resetmfa"){
+    if(!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent = "Σίγουρα; Θα ξαναστήσει 2FA στην επόμενη σύνδεση"; setTimeout(() => { if(b.isConnected){ b.classList.remove("arm"); b.textContent = "Επαναφορά 2FA"; } }, 6000); return; }
+    const { error } = await sb.rpc("portal_reset_mfa", { cid: c.id }); ptl.msg = error ? "Δεν έγινε η επαναφορά." : "Έγινε. Στην επόμενη σύνδεση ο πελάτης θα συνδέσει ξανά την εφαρμογή επαλήθευσης."; ptlLoad(c.id); }
   if(a === "reload"){ ptl.logs = null; ptlDecorate(); ptlLoad(c.id, true); }
   if(a === "revoke"){
     if(!b.classList.contains("arm")){ b.classList.add("arm"); b.innerHTML = ic("del") + "Σίγουρα; Σβήνει λογαριασμό, καταγραφές & φωτογραφίες"; setTimeout(() => { if(b.isConnected){ b.classList.remove("arm"); b.innerHTML = ic("del") + "Αφαίρεση πρόσβασης"; } }, 6000); return; }

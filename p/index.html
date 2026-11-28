@@ -174,6 +174,9 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
   </form>
 </section>
 
+<!-- 2FA -->
+<section id="mfa" class="auth" hidden><div class="card" id="mfaIn"></div></section>
+
 <!-- NOT LINKED -->
 <section id="nolink" class="auth" hidden>
   <div class="card">
@@ -195,6 +198,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
       <li><b>Σκοπός:</b> μόνο η διατροφική σου παρακολούθηση και η προσαρμογή του πλάνου σου.</li>
       <li><b>Ποιος τα βλέπει:</b> μόνο εσύ και η Klarita. Δεν δίνονται σε τρίτους και δεν χρησιμοποιούνται για διαφήμιση.</li>
       <li><b>Πού αποθηκεύονται:</b> κρυπτογραφημένη σύνδεση, διακομιστές της Supabase στη Φρανκφούρτη (ΕΕ).</li>
+      <li><b>Ασφάλεια:</b> η είσοδος γίνεται με κωδικό και σύνδεση δύο βημάτων (εφαρμογή επαλήθευσης στο κινητό σου).</li>
       <li><b>Πόσο καιρό:</b> όσο διαρκεί η συνεργασία μας ή μέχρι να διαγράψεις τον λογαριασμό σου.</li>
       <li><b>Ημερολόγιο σκέψεων:</b> αν το χρησιμοποιείς, οι σημειώσεις για συναισθήματα και σκέψεις γύρω από το φαγητό αποθηκεύονται κι αυτές με τον ίδιο τρόπο.</li>
       <li><b>Τα δικαιώματά σου:</b> όλα τα πεδία είναι προαιρετικά. Μπορείς οποιαδήποτε στιγμή να κατεβάσεις τα δεδομένα σου ή να ανακαλέσεις τη συγκατάθεση διαγράφοντας τον λογαριασμό από «Λογαριασμός».</li>
@@ -255,7 +259,7 @@ const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCD
 const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const ico = { cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
 
-const DEF_F = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true };
+const DEF_F = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
 /* intake questionnaire: [id, type, title, options|help, extra] — types t text, p paragraph, mc single, cb multi (+ «Άλλο»), sc scale, d date, n number */
 const INTAKE = [
   ["Στοιχεία", [
@@ -311,7 +315,7 @@ const LK = (day, kind, key = "") => `${day}|${kind}|${key}`;
 const getLog = (day, kind, key = "") => logs.get(LK(day, kind, key));
 
 function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-function show(id){ for(const s of ["boot", "auth", "pw", "nolink", "consent", "app"]) $("#" + s).hidden = s !== id; }
+function show(id){ for(const s of ["boot", "auth", "pw", "nolink", "consent", "mfa", "app"]) $("#" + s).hidden = s !== id; }
 
 /* ---------------- auth ---------------- */
 let aMode = "in";
@@ -360,6 +364,55 @@ $("#pwForm").addEventListener("submit", async e => {
 });
 document.addEventListener("click", async e => { if(e.target.closest("[data-out]")){ await sb.auth.signOut(); location.replace(location.pathname); } });
 
+/* ---------------- 2FA (εφαρμογή επαλήθευσης) ---------------- */
+let mfaState = { has: false, req: true };
+async function mfaGate(){
+  let aal = null; try{ aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data; }catch(_){}
+  const { data: fl } = await sb.auth.mfa.listFactors().catch(() => ({ data: null }));
+  const f = (fl?.totp || []).find(x => x.status === "verified");
+  const { data: req } = await sb.rpc("portal_mfa_required").catch(() => ({ data: true }));
+  mfaState = { has: !!f, req: req !== false };
+  if(aal?.currentLevel === "aal2") return true;
+  if(f){ mfaCode(f); return false; }
+  if(req === false) return true;
+  mfaEnroll(true); return false;
+}
+const MFA_APPS = "Google Authenticator ή Microsoft Authenticator (δωρεάν, App Store / Google Play)";
+function mfaCode(f){
+  $("#mfaIn").innerHTML = `<img class="logo" src="logo.png" alt=""><h1>Κωδικός ασφαλείας</h1><p class="sub">Άνοιξε την εφαρμογή επαλήθευσης και γράψε τον 6ψήφιο κωδικό για «Η διατροφή μου».</p>
+    <form id="mfaF"><input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="6ψήφιος κωδικός" required style="text-align:center;font-size:22px;letter-spacing:6px">
+    <button class="btn block" style="margin-top:12px" type="submit">Συνέχεια</button><button class="link" type="button" data-out>Αποσύνδεση</button><div class="msg" id="mfaMsg"></div>
+    <p class="small muted">Άλλαξες ή έχασες κινητό; Γράψε στην Klarita να κάνει επαναφορά.</p></form>`;
+  show("mfa"); const F2 = $("#mfaF"); F2.c.focus();
+  F2.addEventListener("submit", async e => { e.preventDefault(); $("#mfaMsg").textContent = "…";
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: F2.c.value.trim() });
+    if(error){ $("#mfaMsg").textContent = "Λάθος ή ληγμένος κωδικός. Γράψε τον τωρινό."; F2.c.select(); return; }
+    start(user); });
+}
+async function mfaEnroll(forced){
+  $("#mfaIn").innerHTML = `<img class="logo" src="logo.png" alt=""><h1>Σύνδεση δύο βημάτων</h1><p class="sub">Επειδή εδώ γράφεις δεδομένα υγείας, η είσοδος προστατεύεται με κωδικό από το κινητό σου. Γίνεται μία φορά και θέλει 2 λεπτά.</p>
+    <ol class="small" style="padding-left:20px"><li>Κατέβασε μια εφαρμογή επαλήθευσης: ${MFA_APPS}.</li><li>Πρόσθεσε τον λογαριασμό με το κουμπί ή τον κωδικό παρακάτω.</li><li>Γράψε εδώ τον 6ψήφιο κωδικό που σου δείχνει.</li></ol><div id="mfaBox" class="muted small">…</div>`;
+  show("mfa");
+  try{
+    const { data: fl } = await sb.auth.mfa.listFactors();
+    for(const x of (fl?.all || [])) if(x.status !== "verified") try{ await sb.auth.mfa.unenroll({ factorId: x.id }); }catch(_){}
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Η διατροφή μου", friendlyName: "Κινητό " + Date.now().toString(36) });
+    if(error) throw error;
+    const phone = /android|iphone|ipad|ipod/i.test(navigator.userAgent);
+    $("#mfaBox").innerHTML = `${phone ? `<a class="btn block" href="${esc(data.totp.uri)}" style="text-align:center;text-decoration:none;display:block;margin:10px 0">Άνοιγμα στην εφαρμογή επαλήθευσης</a><p class="small muted" style="margin:0">Αν δεν ανοίξει, πρόσθεσε χειροκίνητα «Εισαγωγή κλειδιού» με αυτό το κλειδί:</p>` : `<img src="${esc(data.totp.qr_code)}" alt="Κωδικός QR" style="width:190px;height:190px;margin:10px auto;background:#fff"><p class="small muted" style="margin:0;text-align:center">Σκάναρέ το με την εφαρμογή στο κινητό σου, ή γράψε το κλειδί:</p>`}
+      <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px"><code style="flex:1;word-break:break-all;background:var(--chip);padding:8px;border-radius:8px;font-size:13px">${esc(data.totp.secret)}</code><button class="btn sm ghost" type="button" id="mfaCopy">Αντιγραφή</button></div>
+      <form id="mfaF"><input type="text" name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" aria-label="6ψήφιος κωδικός" required style="text-align:center;font-size:22px;letter-spacing:6px">
+      <button class="btn block" style="margin-top:12px" type="submit">Ενεργοποίηση</button><button class="link" type="button" id="mfaX">${forced ? "Αποσύνδεση" : "Άκυρο"}</button><div class="msg" id="mfaMsg"></div></form>`;
+    $("#mfaCopy").onclick = async () => { try{ await navigator.clipboard.writeText(data.totp.secret); toast("Αντιγράφηκε."); }catch(_){} };
+    $("#mfaX").onclick = async () => { try{ await sb.auth.mfa.unenroll({ factorId: data.id }); }catch(_){} if(forced){ await sb.auth.signOut(); location.replace(location.pathname); } else { show("app"); render(); } };
+    const F2 = $("#mfaF");
+    F2.addEventListener("submit", async e => { e.preventDefault(); $("#mfaMsg").textContent = "…";
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: F2.c.value.trim() });
+      if(r.error){ $("#mfaMsg").textContent = "Λάθος κωδικός. Γράψε τον τωρινό από την εφαρμογή."; F2.c.select(); return; }
+      toast("Η σύνδεση δύο βημάτων ενεργοποιήθηκε."); start(user); });
+  }catch(err){ $("#mfaBox").innerHTML = `<div class="msg">Δεν ξεκίνησε. Δοκίμασε ξανά σε λίγο.</div><button class="btn block ghost" type="button" data-out>Αποσύνδεση</button>`; }
+}
+
 /* ---------------- data ---------------- */
 async function start(u){
   user = u; show("boot");
@@ -367,6 +420,7 @@ async function start(u){
   if(error || !data){ show("nolink"); return; }
   me = data;
   if(!me.consent_at){ show("consent"); return; }
+  if(!(await mfaGate())) return;
   await loadAll(); show("app"); render();
 }
 $("#cForm").addEventListener("submit", async e => {
@@ -775,6 +829,7 @@ function renderAcc(){
       ${installEv ? `<button class="btn block" style="margin-top:10px" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin-bottom:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`}</div>`}
     ${F.intake || intake.at ? `<div class="card"><h3>Το ιστορικό μου</h3><p class="small muted">${intake.at ? `Στάλθηκε ${esc(new Date(intake.at).toLocaleDateString("el-GR"))}. Μπορείς να το διορθώσεις όποτε θέλεις.` : "Δεν έχει σταλεί ακόμη."}</p><button class="btn sm line" type="button" data-intake>${intake.at ? "Προβολή / διόρθωση" : "Συμπλήρωση"}</button></div>` : ""}
+    <div class="card"><h3>Σύνδεση δύο βημάτων</h3>${mfaState.has ? `<p class="small" style="margin-bottom:0">✓ Ενεργή. Σε κάθε νέα σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</p>` : `<p class="small muted">Προστατεύει τα δεδομένα σου ακόμη κι αν κάποιος μάθει τον κωδικό σου.</p><button class="btn sm" type="button" data-mfa>Ενεργοποίηση</button>`}</div>
     <form class="card" id="cpw"><h3>Αλλαγή κωδικού</h3><label class="f" style="margin-top:10px">Νέος κωδικός<input type="password" name="p" autocomplete="new-password"></label><button class="btn sm ghost" type="submit">Αλλαγή</button><div class="msg" id="cpwMsg"></div></form>
     <div class="card"><h3>Τα δεδομένά μου</h3><p class="small muted">Συγκατάθεση: ${esc(me.consent_at ? new Date(me.consent_at).toLocaleDateString("el-GR") : "")}</p>
       <button class="btn sm line" type="button" data-export>Λήψη όλων των δεδομένων μου</button>
@@ -786,6 +841,7 @@ function renderAcc(){
 $("#vAcc").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.intake != null){ view = "Intake"; inSec = 0; render(); scrollTo(0, 0); return; }
+  if(b.dataset.mfa != null) return mfaEnroll(false);
   if(b.dataset.inst != null && installEv){ installEv.prompt(); installEv = null; }
   if(b.dataset.export != null){
     const out = { λογαριασμός: { όνομα: me.name, email: user.email, συγκατάθεση: me.consent_at }, ιστορικό: intake, καταγραφές: [...logs.entries()].map(([k, v]) => { const [day, kind, key] = k.split("|"); return { day, kind, key, ...v }; }), πλάνα: plans };

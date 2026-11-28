@@ -7,11 +7,10 @@ insert into public.portal_admins select id from auth.users
   where not exists (select 1 from public.portal_admins) on conflict do nothing;
 alter table public.portal_admins enable row level security;
 
--- Διαχειρίστρια = στη λίστα ΚΑΙ, αν έχει ενεργοποιήσει 2FA, συνδεδεμένη με τον κωδικό 2FA (aal2).
+-- Διαχειρίστρια = στη λίστα ΚΑΙ συνδεδεμένη με σύνδεση δύο βημάτων (aal2). Χωρίς 2FA δεν βλέπει δεδομένα.
 create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public, auth
 as $$ select exists (select 1 from public.portal_admins where uid = auth.uid())
-  and (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
-       or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')) $$;
+  and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2' $$;
 
 -- Τα υπάρχοντα δεδομένα του εργαλείου (docs, φωτογραφίες assets) μένουν μόνο για τη διαχειρίστρια.
 drop policy if exists portal_admin_only on public.docs;
@@ -48,8 +47,16 @@ create policy adm on public.portal_clients for all to authenticated using (publi
 drop policy if exists own_read on public.portal_clients;
 create policy own_read on public.portal_clients for select to authenticated using (uid = auth.uid());
 
-create or replace function public.portal_my_client() returns text language sql stable security definer set search_path = public
-as $$ select client_id from public.portal_clients where uid = auth.uid() and consent_at is not null $$;
+-- 2FA πελάτη: υποχρεωτική εκτός αν η Klarita την κλείσει στις ρυθμίσεις του (features.mfa = false).
+create or replace function public.portal_mfa_required() returns boolean language plpgsql stable security definer set search_path = public
+as $$ begin return coalesce((select (s.features ->> 'mfa')::boolean from public.portal_settings s
+  join public.portal_clients c on c.client_id = s.client_id where c.uid = auth.uid()), true); end $$;
+create or replace function public.portal_has_factor(u uuid) returns boolean language sql stable security definer set search_path = public, auth
+as $$ select exists (select 1 from auth.mfa_factors f where f.user_id = u and f.status = 'verified') $$;
+create or replace function public.portal_my_client() returns text language sql stable security definer set search_path = public, auth
+as $$ select client_id from public.portal_clients where uid = auth.uid() and consent_at is not null
+  and (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+       or (not public.portal_has_factor(auth.uid()) and not public.portal_mfa_required())) $$;
 
 create or replace function public.portal_consent(v text) returns void language sql security definer set search_path = public
 as $$ update public.portal_clients set consent_at = now(), consent_version = v where uid = auth.uid() $$;
@@ -201,6 +208,18 @@ as $$ declare u uuid; begin
   delete from public.portal_intake where client_id = cid;
   if u is not null and not exists (select 1 from public.portal_admins where uid = u) then delete from auth.users where id = u; end if;
 end $$;
+-- κατάσταση 2FA πελατών και επαναφορά (χαμένο κινητό) — μόνο η διαχειρίστρια
+create or replace function public.portal_client_mfa(cid text) returns boolean language sql stable security definer set search_path = public, auth
+as $$ select case when public.is_admin() then public.portal_has_factor((select uid from public.portal_clients where client_id = cid)) end $$;
+create or replace function public.portal_reset_mfa(cid text) returns void language plpgsql security definer set search_path = public, auth
+as $$ begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  delete from auth.mfa_factors where user_id = (select uid from public.portal_clients where client_id = cid)
+    and user_id not in (select uid from public.portal_admins);
+end $$;
+revoke execute on function public.portal_reset_mfa(text) from anon;
+revoke execute on function public.portal_client_mfa(text) from anon;
+revoke execute on function public.portal_has_factor(uuid) from public, anon, authenticated;
 revoke execute on function public.portal_delete_me() from anon;
 revoke execute on function public.portal_delete_client(text) from anon;
 revoke execute on function public.portal_consent(text) from anon;
