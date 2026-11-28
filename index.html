@@ -623,6 +623,16 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptfeat{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
 .ptfeat label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.ptfeat input{accent-color:var(--red);width:16px;height:16px}
 .ptcbt{display:grid!important;gap:2px}.ptcbt b{color:var(--mute);font-weight:600}
+.ptl .lk{border:0;background:none;color:var(--red-ink);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.cdet>summary{list-style:none;cursor:pointer}.cdet>summary::-webkit-details-marker{display:none}
+.cform{margin-top:10px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}.cgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 12px;margin-top:8px}
+.cf{display:grid;gap:3px;font-size:12px;color:var(--mute)}.cf input,.cf select,.cf textarea{font:inherit;font-size:13.5px;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);min-width:0}
+.cdiet{margin-top:10px}.cbox{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.cmrow,.cnrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cmrow input{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}.cmrow input[type=date]{width:auto}.cmrow input[name=note]{flex:1 1 140px}
+.cnrow input{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}.cnrow textarea{flex:1 1 260px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.cnote{display:grid;grid-template-columns:90px 1fr auto;gap:8px;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
+.cidet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.cidet summary{cursor:pointer;font-size:13.5px}
+.cis{margin-top:8px}.cis h4{margin:0 0 4px;font-size:12.5px;color:var(--red-ink)}.ciq{display:grid;grid-template-columns:minmax(160px,40%) 1fr;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}.ciq span{color:var(--mute)}.ciq b{font-weight:500}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1010,6 +1020,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #lg h1{font-size:20px;margin:0 0 4px;color:#c8102e}#lg input{padding:11px 12px;border:1px solid #ddd;border-radius:10px;font:inherit}
   #lg button{padding:11px;border:0;border-radius:10px;background:#c8102e;color:#fff;font:600 15px system-ui;cursor:pointer}#lg .m{font-size:13px;color:#a33;min-height:18px}
   #lg .s{font-size:12.5px;color:#777;background:none;color:#c8102e;padding:0;text-align:left;font-weight:500}
+  #lgMfa{position:fixed;right:118px;bottom:12px;z-index:50;font:12px system-ui;background:#fff;border:1px solid #e5d9d6;border-radius:999px;padding:6px 12px;cursor:pointer;color:#555}
+  #lg img{display:block}
   #lgOut{position:fixed;right:12px;bottom:12px;z-index:50;font:12px system-ui;background:#fff;border:1px solid #e5d9d6;border-radius:999px;padding:6px 12px;cursor:pointer;color:#555}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   let resolveUser; const userReady = new Promise(r => resolveUser = r);
@@ -1023,7 +1035,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     const f = d.querySelector("form"), m = d.querySelector(".m");
     f.addEventListener("submit", async e => { e.preventDefault(); m.textContent = "…";
       const { data, error } = await sb.auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value });
-      if(error){ m.textContent = "Λάθος email ή κωδικός."; return; } d.remove(); resolveUser(data.user); });
+      if(error){ m.textContent = "Λάθος email ή κωδικός."; return; } d.remove(); gate(data.user); });
     d.querySelector("[data-reset]").addEventListener("click", async () => { if(!f.e.value.trim()){ m.textContent = "Γράψε πρώτα το email σου."; return; }
       await sb.auth.resetPasswordForEmail(f.e.value.trim(), { redirectTo: location.origin + location.pathname }); m.textContent = "Σου στείλαμε email για νέο κωδικό."; });
   }
@@ -1041,9 +1053,46 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       history.replaceState(null, "", location.pathname); d.remove(); resolveUser(user); });
   }
   const start = async () => { if(NEEDPW) await new Promise(r => setTimeout(r, 400)); const { data } = await sb.auth.getSession(); return { data }; };
-  start().then(({ data }) => { const go = () => { if(data.session && NEEDPW) setPw(data.session.user); else if(data.session) resolveUser(data.session.user); else showLogin(); };
+  /* ---- 2FA (TOTP) ---- */
+  async function needMfa(){ try{ const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); return data && data.nextLevel === "aal2" && data.currentLevel !== "aal2"; }catch(_){ return false; } }
+  async function gate(user){
+    if(!(await needMfa())) return resolveUser(user);
+    const { data: fl } = await sb.auth.mfa.listFactors(); const f = (fl?.totp || []).find(x => x.status === "verified"); if(!f) return resolveUser(user);
+    const d = document.createElement("div"); d.id = "lg";
+    d.innerHTML = `<form><h1>Διαιτολογικό γραφείο</h1><div style="font-size:13px;color:#666">Γράψε τον 6ψήφιο κωδικό από την εφαρμογή επαλήθευσης (π.χ. Google Authenticator).</div>
+      <input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required><button type="submit">Επιβεβαίωση</button><button type="button" class="s" data-o>Αποσύνδεση</button><div class="m"></div></form>`;
+    document.body.appendChild(d); const f2 = d.querySelector("form"), m = d.querySelector(".m"); f2.c.focus();
+    d.querySelector("[data-o]").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    f2.addEventListener("submit", async e => { e.preventDefault(); m.textContent = "…";
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: f2.c.value.trim() });
+      if(error){ m.textContent = "Λάθος κωδικός. Δοκίμασε ξανά."; f2.c.select(); return; } d.remove(); resolveUser(user); });
+  }
+  async function mfaSetup(){
+    const { data: fl } = await sb.auth.mfa.listFactors();
+    const d = document.createElement("div"); d.id = "lg"; document.body.appendChild(d);
+    const close = () => d.remove();
+    if((fl?.totp || []).some(x => x.status === "verified")){
+      d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div style="font-size:14px">✓ Είναι ενεργή. Σε κάθε σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</div><div style="font-size:12.5px;color:#666">Αν χάσεις το κινητό: Supabase → Authentication → Users → ο λογαριασμός σου → διαγραφή του MFA factor.</div><button type="button">Κλείσιμο</button></form>`;
+      d.querySelector("button").onclick = close; return;
+    }
+    for(const x of (fl?.all || [])) if(x.status !== "verified") try{ await sb.auth.mfa.unenroll({ factorId: x.id }); }catch(_){}
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Klarita " + new Date().toISOString().slice(0, 10) });
+    if(error){ d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div class="m">Δεν ξεκίνησε: ${error.message}</div><button type="button">Κλείσιμο</button></form>`; d.querySelector("button").onclick = close; return; }
+    d.innerHTML = `<form><h1>Σύνδεση δύο βημάτων</h1><div style="font-size:13px;color:#444">1. Άνοιξε στο κινητό μια εφαρμογή επαλήθευσης (Google Authenticator, Microsoft Authenticator ή 1Password).<br>2. Σκάναρε τον κωδικό QR.<br>3. Γράψε εδώ τον 6ψήφιο κωδικό.</div>
+      <img alt="QR" style="width:180px;height:180px;margin:0 auto;background:#fff" src="${data.totp.qr_code}"><div style="font-size:11.5px;color:#777;word-break:break-all;text-align:center">ή κλειδί: ${data.totp.secret}</div>
+      <input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required><button type="submit">Ενεργοποίηση</button><button type="button" class="s" data-x>Άκυρο</button><div class="m"></div></form>`;
+    const f = d.querySelector("form"), m = d.querySelector(".m");
+    d.querySelector("[data-x]").onclick = async () => { try{ await sb.auth.mfa.unenroll({ factorId: data.id }); }catch(_){} close(); };
+    f.addEventListener("submit", async e => { e.preventDefault(); m.textContent = "…";
+      const r = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code: f.c.value.trim() });
+      if(r.error){ m.textContent = "Λάθος κωδικός. Δοκίμασε ξανά."; return; }
+      f.innerHTML = `<h1>Σύνδεση δύο βημάτων</h1><div style="font-size:14px">✓ Ενεργοποιήθηκε. Από την επόμενη σύνδεση θα σου ζητείται και ο κωδικός από το κινητό.</div><button type="button">Κλείσιμο</button>`; f.querySelector("button").onclick = close; });
+  }
+  window.__mfaSetup = mfaSetup;
+  start().then(({ data }) => { const go = () => { if(data.session && NEEDPW) setPw(data.session.user); else if(data.session) gate(data.session.user); else showLogin(); };
     if(document.body) go(); else document.addEventListener("DOMContentLoaded", go); });
-  userReady.then(() => { const b = document.createElement("button"); b.id = "lgOut"; b.textContent = "Αποσύνδεση"; b.onclick = async () => { await sb.auth.signOut(); location.reload(); }; document.body.appendChild(b); });
+  userReady.then(() => { const b = document.createElement("button"); b.id = "lgOut"; b.textContent = "Αποσύνδεση"; b.onclick = async () => { await sb.auth.signOut(); location.reload(); }; document.body.appendChild(b);
+    const m = document.createElement("button"); m.id = "lgMfa"; m.textContent = "🔒 2FA"; m.title = "Σύνδεση δύο βημάτων"; m.onclick = mfaSetup; document.body.appendChild(m); });
 
   /* ---- db (Firestore-like) ---- */
   const listeners = new Set();
@@ -2886,7 +2935,7 @@ $("#tplList").addEventListener("click", async e => {
 
 
 /* ---------- backup / restore ---------- */
-const BKC = ["recipes","clients","plans","templates","foods","meals"];
+const BKC = ["recipes","clients","plans","templates","foods","meals","cards"];
 function bkShow(){ $("#bk").hidden = !db; }
 async function readAll(name){ try{ const sn = await db.collection(name).get(); return sn.docs.map(d => ({ id: d.id, ...d.data() })); }catch(_){} return await new Promise((ok, no) => { let un = null; un = db.collection(name).onSnapshot(snap => { ok(snap.docs.map(d => ({ id: d.id, ...d.data() }))); try{ un && un(); }catch(_){} }, no); }); }
 $("#bkDl").addEventListener("click", async e => {
@@ -2899,7 +2948,7 @@ $("#bkDl").addEventListener("click", async e => {
     const fn = `Διαιτολογικό γραφείο - αντίγραφο ${new Date().toISOString().slice(0,10)}.json`;
     if(downloads) await downloads.save({ filename: fn, data: blob });
     else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
-    $("#bkMsg").textContent = `Έτοιμο: ${n} εγγραφές. Κράτα το αρχείο σε ασφαλές σημείο — περιέχει ονόματα πελατών.`;
+    $("#bkMsg").textContent = `Έτοιμο: ${n} εγγραφές. Κράτα το αρχείο κρυπτογραφημένο (π.χ. σε κρυπτογραφημένο φάκελο ή zip με κωδικό) — περιέχει στοιχεία και δεδομένα υγείας πελατών.`;
   }catch(err){ $("#bkMsg").textContent = err?.code === "cancelled" ? "" : "Δεν ήταν δυνατή η λήψη. Δοκίμασε ξανά."; }
   finally{ b.disabled = false; }
 });
@@ -3869,7 +3918,7 @@ function ptlDecorate(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   const c = clients.find(x => x.id === openClient); if(!c) return;
   let sec = $("#ptlSec");
-  if(!sec){ sec = document.createElement("section"); sec.id = "ptlSec"; sec.className = "ptl"; const m = $("#cmsg"); m ? m.after(sec) : page.appendChild(sec); }
+  if(!sec){ sec = document.createElement("section"); sec.id = "ptlSec"; sec.className = "ptl"; const m = $("#cardSec") || $("#cmsg"); m ? m.after(sec) : page.appendChild(sec); }
   sec.innerHTML = ptl.cid === openClient ? ptlSectionHTML(c) : `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3><span class="msg" style="display:inline">…</span></div>`;
   ptlPhotos(sec);
   page.querySelectorAll(".plan[data-id]").forEach(card => {
@@ -4043,6 +4092,215 @@ $("#cliPage").addEventListener("click", async e => {
     ptlLoad(c.id);
   }
 });
+
+const PTL_INTAKE = [
+  ["Στοιχεία", [
+    ["phone", "t", "Τηλέφωνο", "Με κωδικό χώρας, π.χ. +30 69…"], ["dob", "d", "Ημερομηνία γέννησης"], ["sex", "mc", "Φύλο", ["Γυναίκα", "Άνδρας", "Προτιμώ να μην απαντήσω"]],
+    ["job", "t", "Επάγγελμα"], ["city", "t", "Πόλη / Χώρα διαμονής"], ["src", "mc", "Πώς με βρήκες;", ["Σύσταση από γνωστό", "Instagram / Facebook", "Google", "Γιατρός", "Σεμινάριο / VHS", "Άλλο"]]]],
+  ["Στόχοι", [
+    ["goals", "cb", "Ποιοι είναι οι κύριοι στόχοι σου;", ["Απώλεια βάρους", "Αύξηση μυϊκής μάζας", "Διατήρηση βάρους", "Διαχείριση πάθησης (π.χ. διαβήτης, χοληστερίνη)", "Βελτίωση πέψης", "Περισσότερη ενέργεια", "Αθλητική απόδοση", "Καλύτερη σχέση με το φαγητό", "Υποστήριξη κατά τη θεραπεία με GLP-1", "Εγκυμοσύνη / θηλασμός"]],
+    ["goalTxt", "p", "Με δικά σου λόγια: τι θα ήθελες να αλλάξει;", "Π.χ. «να μην πεινάω το βράδυ»"], ["when", "t", "Μέσα σε πόσο χρόνο θα ήθελες να δεις αποτέλεσμα;"],
+    ["ready", "sc", "Πόσο έτοιμος/η νιώθεις να κάνεις αλλαγές τώρα;", [1, 10, "Καθόλου", "Απόλυτα"]]]],
+  ["Σωματικά στοιχεία", [
+    ["height", "n", "Ύψος (cm)"], ["weight", "n", "Τρέχον βάρος (kg)"], ["wGoal", "n", "Βάρος που θα ήθελες (kg)"],
+    ["wMax", "t", "Μέγιστο βάρος ενήλικης ζωής (kg) και πότε"], ["wMin", "t", "Ελάχιστο βάρος ενήλικης ζωής (kg) και πότε"],
+    ["wTrend", "mc", "Πώς άλλαξε το βάρος σου τους τελευταίους 12 μήνες;", ["Αυξήθηκε", "Μειώθηκε", "Έμεινε σταθερό", "Ανεβοκατεβαίνει", "Δεν γνωρίζω"]]]],
+  ["Ιατρικό ιστορικό", [
+    ["dx", "cb", "Έχεις διαγνωστεί με κάποιο από τα παρακάτω;", ["Σακχαρώδης διαβήτης τύπου 1", "Σακχαρώδης διαβήτης τύπου 2", "Προδιαβήτης / ινσουλινοαντίσταση", "Υπέρταση", "Αυξημένη χοληστερίνη / τριγλυκερίδια", "Καρδιαγγειακή νόσος", "Υποθυρεοειδισμός / Hashimoto", "Υπερθυρεοειδισμός", "Σύνδρομο πολυκυστικών ωοθηκών (PCOS)", "Σύνδρομο ευερέθιστου εντέρου (IBS)", "Νόσος Crohn / ελκώδης κολίτιδα", "Κοιλιοκάκη", "Γαστροοισοφαγική παλινδρόμηση", "Λιπώδες ήπαρ", "Νεφρική νόσος", "Αναιμία / σιδηροπενία", "Οστεοπενία / οστεοπόρωση", "Ουρική αρθρίτιδα", "Άγχος / κατάθλιψη", "ΔΕΠΥ (ADHD) / φάσμα αυτισμού", "Καρκίνος (τώρα ή στο παρελθόν)", "Καμία"]],
+    ["surg", "p", "Χειρουργικές επεμβάσεις (και πότε)"], ["meds", "p", "Φάρμακα που παίρνεις (όνομα και δόση)", "Και αντισυλληπτικά, ινσουλίνη κ.λπ."],
+    ["supp", "p", "Συμπληρώματα διατροφής", "Π.χ. βιταμίνη D, σίδηρος, ωμέγα-3"], ["allerg", "p", "Τροφικές αλλεργίες ή δυσανεξίες", "Και τι συμβαίνει όταν τα τρως"],
+    ["fam", "p", "Οικογενειακό ιστορικό", "Διαβήτης, καρδιοπάθεια, θυρεοειδής κ.λπ. σε γονείς/αδέλφια"], ["labs", "p", "Πρόσφατες εξετάσεις αίματος", "Ημερομηνία και ό,τι ήταν εκτός ορίων"],
+    ["glp", "mc", "Παίρνεις φάρμακο τύπου GLP-1;", ["Όχι", "Ναι – Ozempic / Wegovy (σεμαγλουτίδη)", "Ναι – Mounjaro (τιρζεπατίδη)", "Ναι – άλλο", "Σκέφτομαι να ξεκινήσω"]]]],
+  ["Θεραπεία GLP-1", [
+    ["glpSince", "t", "Από πότε το παίρνεις;"], ["glpDose", "t", "Τρέχουσα δόση", "π.χ. 0,5 mg εβδομαδιαίως"],
+    ["glpSx", "cb", "Ποιες ενοχλήσεις έχεις;", ["Ναυτία", "Εμετός", "Δυσκοιλιότητα", "Διάρροια", "Καούρα / ρεψίματα", "Φούσκωμα", "Κούραση", "Ζάλη", "Τριχόπτωση", "Πολύ μικρή όρεξη – ξεχνάω να φάω", "Καμία"]],
+    ["glpPortion", "mc", "Πόσο φαγητό τρως σε ένα κύριο γεύμα σε σχέση με πριν;", ["Όσο και πριν", "Περίπου τα 3/4", "Περίπου το μισό", "Λιγότερο από το μισό"]], ["glpLoss", "t", "Πόσα κιλά έχεις χάσει από την έναρξη;"]], a => /^Ναι/.test(a.glp || "")],
+  ["Για γυναίκες", [
+    ["cycle", "mc", "Εμμηνορρυσία", ["Κανονικός κύκλος", "Ακανόνιστος κύκλος", "Απουσία κύκλου", "Περιεμμηνόπαυση", "Εμμηνόπαυση"]],
+    ["preg", "mc", "Εγκυμοσύνη / θηλασμός", ["Όχι", "Είμαι έγκυος", "Θηλάζω", "Προσπαθώ να μείνω έγκυος"]]], a => a.sex === "Γυναίκα"],
+  ["Πέψη", [
+    ["gi", "cb", "Ποια έχεις συχνά (≥1 φορά/εβδομάδα);", ["Φούσκωμα", "Αέρια", "Δυσκοιλιότητα", "Διάρροια", "Κοιλιακός πόνος", "Καούρα / παλινδρόμηση", "Ναυτία", "Τίποτα από αυτά"]],
+    ["bowel", "mc", "Πόσο συχνά πηγαίνεις στην τουαλέτα (κενώσεις);", ["Λιγότερο από 3 φορές/εβδομάδα", "3–6 φορές/εβδομάδα", "1 φορά/ημέρα", "2–3 φορές/ημέρα", "Πάνω από 3 φορές/ημέρα"]],
+    ["appetite", "sc", "Πώς είναι η όρεξή σου γενικά;", [1, 5, "Πολύ μικρή", "Πολύ μεγάλη"]]]],
+  ["Τρόπος ζωής", [
+    ["work", "mc", "Η δουλειά σου είναι κυρίως…", ["Καθιστική", "Όρθια", "Σωματικά βαριά", "Βάρδιες / νυχτερινή", "Δεν εργάζομαι"]],
+    ["sport", "p", "Άσκηση: τι, πόσες φορές την εβδομάδα και πόση ώρα;"], ["steps", "t", "Βήματα ημέρας κατά μέσο όρο (αν ξέρεις)"],
+    ["sleepH", "t", "Πόσες ώρες κοιμάσαι συνήθως;"], ["sleepQ", "sc", "Ποιότητα ύπνου", [1, 5, "Πολύ κακή", "Πολύ καλή"]], ["stress", "sc", "Επίπεδο στρες", [1, 5, "Ελάχιστο", "Πολύ υψηλό"]],
+    ["smoke", "mc", "Κάπνισμα", ["Όχι", "Ναι", "Πρώην καπνιστής/τρια", "Ηλεκτρονικό / θερμαινόμενο"]], ["alc", "mc", "Αλκοόλ", ["Ποτέ", "Σπάνια", "1–2 φορές/εβδομάδα", "3–5 φορές/εβδομάδα", "Καθημερινά"]],
+    ["water", "t", "Πόσο νερό πίνεις την ημέρα;"], ["coffee", "t", "Καφέδες την ημέρα (και πώς)", "π.χ. 2 φρέντο με γάλα και 1 κ.γ. ζάχαρη"]]],
+  ["Διατροφικές συνήθειες", [
+    ["mealsN", "mc", "Πόσα γεύματα (μαζί με σνακ) την ημέρα;", ["1–2", "3", "4–5", "6 ή περισσότερα", "Ανάλογα με τη μέρα"]], ["bf", "mc", "Τρως πρωινό;", ["Καθημερινά", "Μερικές φορές", "Σχεδόν ποτέ"]],
+    ["cook", "mc", "Ποιος μαγειρεύει συνήθως;", ["Εγώ", "Σύντροφος / οικογένεια", "Μοιραζόμαστε", "Σχεδόν δεν μαγειρεύουμε"]], ["out", "mc", "Πόσο συχνά τρως έξω ή παραγγέλνεις;", ["Σπάνια", "1–2 φορές/εβδομάδα", "3–5 φορές/εβδομάδα", "Σχεδόν καθημερινά"]],
+    ["pattern", "cb", "Ακολουθείς κάποιο διατροφικό πρότυπο;", ["Κανένα συγκεκριμένο", "Μεσογειακή", "Χορτοφαγική", "Vegan", "Νηστεία (Ορθόδοξη)", "Διαλειμματική νηστεία", "Χαμηλή σε υδατάνθρακες / κέτο", "Χωρίς γλουτένη", "Χωρίς λακτόζη"]],
+    ["dislike", "p", "Τροφές που ΔΕΝ τρως ή δεν σου αρέσουν"], ["fav", "p", "Αγαπημένα σου φαγητά"], ["diets", "p", "Δίαιτες που έχεις κάνει – τι λειτούργησε και τι όχι;"],
+    ["emoEat", "sc", "Τρώω όταν είμαι στρεσαρισμένος/η, λυπημένος/η ή βαριέμαι", [1, 5, "Ποτέ", "Πολύ συχνά"]], ["loc", "sc", "Νιώθω ότι χάνω τον έλεγχο με το φαγητό", [1, 5, "Ποτέ", "Πολύ συχνά"]],
+    ["hard", "mc", "Ποια είναι η πιο «δύσκολη» ώρα με το φαγητό;", ["Πρωί", "Μεσημέρι", "Απόγευμα", "Βράδυ", "Μετά τα μεσάνυχτα", "Δεν έχω δύσκολη ώρα"]]]],
+  ["Μια τυπική ημέρα", [
+    ["d_bf", "p", "Πρωινό", "Τι έφαγες και ήπιες, με ώρα και περίπου ποσότητα"], ["d_m1", "p", "Δεκατιανό"], ["d_lu", "p", "Μεσημεριανό"], ["d_m2", "p", "Απογευματινό"], ["d_di", "p", "Βραδινό"], ["d_sn", "p", "Τσιμπολογήματα / ροφήματα ενδιάμεσα"],
+    ["more", "p", "Υπάρχει κάτι άλλο που θα ήθελες να ξέρω;"]]]
+];
+/* ---------- client card (Καρτέλα πελάτη), questionnaire from the app, GDPR tools ---------- */
+const cards = new Map(); let cardOpen = false, cardMsg = "", cardFor = null, intakeOf = new Map(), gdprCfg = { years: 3 }, cardsAll = null;
+const CARD_F = [["phone","Τηλέφωνο","tel"],["email","Email","email"],["dob","Ημ. γέννησης","date"],["sex","Φύλο","sel:—|Γυναίκα|Άνδρας|Άλλο"],["city","Πόλη / χώρα","text"],["job","Επάγγελμα","text"],
+  ["start","Έναρξη συνεργασίας","date"],["end","Λήξη συνεργασίας","date"],["height","Ύψος (cm)","num"],["wGoal","Βάρος στόχος (kg)","num"],
+  ["glp","GLP-1","sel:—|Όχι|Σεμαγλουτίδη (Ozempic/Wegovy)|Τιρζεπατίδη (Mounjaro)|Άλλο|Σκέφτεται να ξεκινήσει"],["glpDose","Δόση GLP-1","text"],["glpSince","GLP-1 από","text"]];
+const CARD_T = [["dx","Διαγνώσεις / παθήσεις"],["meds","Φάρμακα (όνομα, δόση)"],["supp","Συμπληρώματα"],["allerg","Αλλεργίες / δυσανεξίες"],["dislike","Τροφές που δεν τρώει / προτιμήσεις"],["notes","Γενικές σημειώσεις"]];
+const CARD_M = [["w","Βάρος","kg"],["fat","Λίπος","%"],["mm","Μυϊκή μάζα","kg"],["waist","Μέση","cm"],["hips","Γοφοί","cm"],["bp","Πίεση",""]];
+const ageOf = d => { if(!d) return null; const b = new Date(d + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if(n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 && a < 120 ? a : null; };
+const cnum = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : null; };
+const c1 = v => v == null ? "" : String(Math.round(v * 10) / 10).replace(".", ",");
+async function cardLoad(cid){
+  if(!db) return; cardFor = cid;
+  try{ const g = await db.collection("cards").doc(cid).get(); cards.set(cid, g.exists ? g.data() : {}); }catch(_){ cards.set(cid, cards.get(cid) || {}); }
+  const sb = ptlSb(); if(sb){ try{ const { data } = await sb.from("portal_intake").select("data,submitted_at,updated_at").eq("client_id", cid).maybeSingle(); intakeOf.set(cid, data || null); }catch(_){} }
+  if(openClient === cid) cardDecorate();
+}
+async function cardSave(cid, c, msg){
+  try{ await db.collection("cards").doc(cid).set(c); cards.set(cid, c); if(cardsAll){ const i = cardsAll.findIndex(x => x.id === cid); if(i >= 0) cardsAll[i] = { id: cid, ...c }; else cardsAll.push({ id: cid, ...c }); } cardMsg = msg || "Αποθηκεύτηκε."; }
+  catch(_){ cardMsg = "Δεν αποθηκεύτηκε. Δοκίμασε ξανά."; }
+  cardDecorate();
+}
+function cardSummary(c){
+  const a = ageOf(c.dob), m = (c.meas || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), last = [...m].reverse().find(r => r.w != null), h = cnum(c.height);
+  const bmi = last && h ? last.w / (h / 100) ** 2 : null;
+  return [a != null ? `${a} ετών` : "", c.sex && c.sex !== "—" ? c.sex : "", h ? `${c1(h)} cm` : "", last ? `${c1(last.w)} kg (${fmtDate(last.d)})` : "", bmi ? `ΔΜΣ ${c1(bmi)}` : "", c.glp && !/^(—|Όχι)$/.test(c.glp) ? `GLP-1: ${c.glp}${c.glpDose ? " " + c.glpDose : ""}` : ""].filter(Boolean).join(" · ");
+}
+function intakeHTML(cid){
+  const it = intakeOf.get(cid); if(!it || !it.data || !Object.keys(it.data).length) return "";
+  const a = it.data, val = (id, t) => { let v = a[id]; if(Array.isArray(v)) v = v.join(", ") + (a[id + "_o"] ? ", " + a[id + "_o"] : ""); else if(t === "d") v = fmtDate(v); return v == null || v === "" ? (a[id + "_o"] || "") : String(v); };
+  const rows = PTL_INTAKE.filter(s => !s[2] || s[2](a)).map(([sec, qs]) => { const r = qs.map(([id, t, title]) => { const v = val(id, t); return v ? `<div class="ciq"><span>${esc(title)}</span><b>${esc(v)}</b></div>` : ""; }).join(""); return r ? `<div class="cis"><h4>${esc(sec)}</h4>${r}</div>` : ""; }).join("");
+  return `<details class="cidet"><summary><b>Ιστορικό από την εφαρμογή</b> <span class="msg" style="display:inline">${it.submitted_at ? `στάλθηκε ${esc(fmtDate(it.submitted_at))}` : "μισοσυμπληρωμένο"}${it.updated_at && it.submitted_at && it.updated_at > it.submitted_at ? ` · διορθώθηκε ${esc(fmtDate(it.updated_at))}` : ""}</span></summary>
+    <div class="actions" style="margin:6px 0"><button class="btn sm ghost" type="button" data-card="fill">Μεταφορά στα κενά πεδία της καρτέλας</button></div>${rows}</details>`;
+}
+function cardHTML(cid){
+  const c = cards.get(cid); if(!c) return `<div class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">…</span></div>`;
+  const inp = ([k, l, t]) => { const v = c[k] ?? "";
+    if(t.startsWith("sel:")) return `<label class="cf"><span>${l}</span><select data-cf="${k}">${t.slice(4).split("|").map(o => `<option ${String(v) === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+    return `<label class="cf"><span>${l}</span><input data-cf="${k}" type="${t === "num" ? "text" : t}" ${t === "num" ? 'inputmode="decimal"' : ""} value="${esc(v)}"></label>`; };
+  const meas = (c.meas || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))), h = cnum(c.height);
+  const sess = (c.sess || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d)));
+  const diet = c.diet || { keys: [], al: [] };
+  return `<details class="cdet" ${cardOpen ? "open" : ""}><summary class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">${esc(cardSummary(c)) || "κενή — πάτα για συμπλήρωση"}</span></summary>
+    <form class="cform" data-cardform>
+      <div class="cgrid">${CARD_F.map(inp).join("")}</div>
+      <div class="cgrid2">${CARD_T.map(([k, l]) => `<label class="cf"><span>${l}</span><textarea data-cf="${k}" rows="2">${esc(c[k] || "")}</textarea></label>`).join("")}</div>
+      <div class="dbar cdiet" data-cdiet>${dietBarHTML(diet)}</div>
+      <div class="phint">Οι περιορισμοί μπαίνουν αυτόματα σε κάθε νέο πλάνο του πελάτη.</div>
+      <div class="actions"><button class="btn sm" type="submit">Αποθήκευση καρτέλας</button>${cardMsg ? `<span class="msg" style="display:inline">${esc(cardMsg)}</span>` : ""}</div>
+    </form>
+    <div class="cbox"><b>Μετρήσεις συνεδριών</b>
+      <form class="cmrow" data-cmeas><input type="date" name="d" value="${new Date().toISOString().slice(0, 10)}" aria-label="Ημερομηνία">${CARD_M.map(([k, l, u]) => `<input name="${k}" placeholder="${l}${u ? ` (${u})` : ""}" aria-label="${l}" ${k === "bp" ? "" : 'inputmode="decimal"'}>`).join("")}<input name="note" placeholder="Σημείωση" aria-label="Σημείωση"><button class="btn sm ghost" type="submit">+ Μέτρηση</button></form>
+      ${meas.length ? `<table class="pttab"><tr><th>Ημ/νία</th>${CARD_M.map(([, l, u]) => `<th>${l}${u ? ` (${u})` : ""}</th>`).join("")}<th>ΔΜΣ</th><th>Μέση/ύψος</th><th></th><th></th></tr>
+        ${meas.map((r, i) => `<tr><td>${esc(fmtDate(r.d))}</td>${CARD_M.map(([k]) => `<td>${esc(k === "bp" ? r[k] || "" : c1(r[k]))}</td>`).join("")}<td>${r.w && h ? c1(r.w / (h / 100) ** 2) : ""}</td><td>${r.waist && h ? String(Math.round(r.waist / h * 100) / 100).replace(".", ",") : ""}</td><td>${esc(r.note || "")}</td><td><button class="ptx" type="button" data-cmdel="${esc(r.d)}|${i}" aria-label="Διαγραφή μέτρησης">✕</button></td></tr>`).join("")}</table>` : `<div class="msg">Καμία μέτρηση ακόμη.</div>`}
+    </div>
+    <div class="cbox"><b>Σημειώσεις συνεδριών</b>
+      <form class="cnrow" data-cnote><input type="date" name="d" value="${new Date().toISOString().slice(0, 10)}" aria-label="Ημερομηνία"><textarea name="t" rows="2" placeholder="Τι συζητήσαμε, τι συμφωνήσαμε, επόμενα βήματα"></textarea><button class="btn sm ghost" type="submit">+ Σημείωση</button></form>
+      ${sess.map((n, i) => `<div class="cnote"><b>${esc(fmtDate(n.d))}</b><span>${esc(n.t).replace(/\n/g, "<br>")}</span><button class="ptx" type="button" data-cndel="${esc(n.d)}|${i}" aria-label="Διαγραφή σημείωσης">✕</button></div>`).join("")}
+    </div>
+    ${intakeHTML(cid)}
+    <div class="cbox cgdpr"><b>Προστασία δεδομένων</b>
+      <div class="actions"><button class="btn sm ghost" type="button" data-card="export">${ic("dl")}Εξαγωγή όλων των δεδομένων (αίτημα πρόσβασης)</button><button class="danger" type="button" data-card="erase">${ic("del")}Οριστική διαγραφή πελάτη</button></div>
+      <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>
+  </details>`;
+}
+function cardDecorate(){
+  if(!db || !openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return;
+  let sec = $("#cardSec");
+  if(!sec){ sec = document.createElement("section"); sec.id = "cardSec"; sec.className = "ptl"; const m = $("#cmsg"); m ? m.after(sec) : page.appendChild(sec); }
+  sec.innerHTML = cardHTML(openClient);
+}
+const _cardRCP = renderClientPage;
+renderClientPage = function(){ _cardRCP(); if(!db || !openClient) return; if(cardFor !== openClient){ cardOpen = false; cardMsg = ""; cardLoad(openClient); } cardDecorate(); };
+const _cardBP = blankPlan;
+blankPlan = function(cid){ const p = _cardBP(cid); const d = cards.get(cid)?.diet; if(d && dietOn(d)) p.diet = JSON.parse(JSON.stringify(d)); return p; };
+function cardRead(form, c){ form.querySelectorAll("[data-cf]").forEach(el => { const v = el.value.trim(); if(v && v !== "—") c[el.dataset.cf] = v; else delete c[el.dataset.cf]; }); return c; }
+$("#cliPage").addEventListener("toggle", e => { if(e.target.classList?.contains("cdet")) cardOpen = e.target.open; }, true);
+$("#cliPage").addEventListener("submit", e => {
+  const cid = openClient; if(!cid || !cards.has(cid)) return;
+  if(e.target.closest("[data-cardform]")){ e.preventDefault(); const c = cardRead(e.target, { ...cards.get(cid) }); cardSave(cid, c); return; }
+  const mf = e.target.closest("[data-cmeas]");
+  if(mf){ e.preventDefault(); const r = { d: mf.d.value || new Date().toISOString().slice(0, 10) }; let any = false;
+    for(const [k] of CARD_M){ const v = mf[k].value.trim(); if(!v) continue; if(k === "bp"){ r.bp = v; any = true; continue; } const n = cnum(v); if(n == null || n <= 0){ mf[k].focus(); return; } r[k] = n; any = true; }
+    if(mf.note.value.trim()) r.note = mf.note.value.trim(); if(!any && !r.note){ mf.w.focus(); return; }
+    const c = cardRead($("[data-cardform]"), { ...cards.get(cid) }); c.meas = [...(c.meas || []), r]; cardSave(cid, c, "Η μέτρηση αποθηκεύτηκε."); return; }
+  const nf = e.target.closest("[data-cnote]");
+  if(nf){ e.preventDefault(); const t = nf.t.value.trim(); if(!t){ nf.t.focus(); return; } const c = cardRead($("[data-cardform]"), { ...cards.get(cid) }); c.sess = [...(c.sess || []), { d: nf.d.value || new Date().toISOString().slice(0, 10), t }]; cardSave(cid, c, "Η σημείωση αποθηκεύτηκε."); }
+});
+$("#cliPage").addEventListener("click", async e => {
+  const cid = openClient; if(!cid || !cards.has(cid)) return;
+  const dz = e.target.closest("[data-cdiet]");
+  if(dz){ const c = { ...cards.get(cid) }; c.diet = c.diet ? JSON.parse(JSON.stringify(c.diet)) : { keys: [], al: [] };
+    if(e.target.closest("[data-dclear]")){ c.diet = { keys: [], al: [] }; } else if(!dietBarEvent(e, c.diet)) return;
+    cardRead($("[data-cardform]"), c); cards.set(cid, c); cardMsg = "Πάτα «Αποθήκευση καρτέλας»."; cardDecorate(); return; }
+  const del = e.target.closest("[data-cmdel],[data-cndel]");
+  if(del){ const key = del.dataset.cmdel ? "meas" : "sess", [d] = (del.dataset.cmdel || del.dataset.cndel).split("|");
+    if(!del.classList.contains("arm")){ del.classList.add("arm"); del.textContent = "Διαγραφή;"; return; }
+    const c = { ...cards.get(cid) }, arr = [...(c[key] || [])], sorted = arr.slice().sort((x, y) => String(y.d).localeCompare(String(x.d))), target = sorted[+(del.dataset.cmdel || del.dataset.cndel).split("|")[1]];
+    c[key] = arr.filter(x => x !== target); cardSave(cid, c, "Διαγράφηκε."); return; }
+  const b = e.target.closest("[data-card]"); if(!b) return;
+  if(b.dataset.card === "fill") return cardFill(cid);
+  if(b.dataset.card === "export") return cardExport(cid, b);
+  if(b.dataset.card === "erase") return cardErase(cid, b);
+});
+function cardFill(cid){
+  const a = intakeOf.get(cid)?.data || {}, c = cardRead($("[data-cardform]"), { ...cards.get(cid) }); let n = 0;
+  const set = (k, v) => { if(v != null && v !== "" && !(Array.isArray(v) && !v.length) && (c[k] == null || c[k] === "")){ c[k] = Array.isArray(v) ? v.join(", ") : String(v); n++; } };
+  set("phone", a.phone); set("dob", a.dob); set("sex", a.sex === "Προτιμώ να μην απαντήσω" ? null : a.sex); set("city", a.city); set("job", a.job);
+  set("height", a.height); set("wGoal", a.wGoal);
+  set("dx", [...(a.dx || []).filter(x => x !== "Καμία"), a.dx_o].filter(Boolean)); set("meds", a.meds); set("supp", a.supp); set("allerg", a.allerg);
+  set("dislike", a.dislike);
+  if(a.glp && /^Ναι/.test(a.glp)){ set("glp", /σεμαγλουτ/i.test(a.glp) ? "Σεμαγλουτίδη (Ozempic/Wegovy)" : /τιρζεπ/i.test(a.glp) ? "Τιρζεπατίδη (Mounjaro)" : "Άλλο"); set("glpDose", a.glpDose); set("glpSince", a.glpSince); }
+  else if(a.glp === "Όχι") set("glp", "Όχι"); else if(a.glp) set("glp", "Σκέφτεται να ξεκινήσει");
+  const w = cnum(a.weight); if(w && !(c.meas || []).length){ c.meas = [{ d: String(intakeOf.get(cid)?.submitted_at || new Date().toISOString()).slice(0, 10), w, note: "από το ερωτηματολόγιο" }]; n++; }
+  cardSave(cid, c, n ? `Συμπληρώθηκαν ${n} πεδία. Τα υπόλοιπα είχαν ήδη τιμή.` : "Δεν υπήρχαν κενά πεδία για συμπλήρωση.");
+}
+async function cardExport(cid, b){
+  b.disabled = true; const sb = ptlSb(), c = clients.find(x => x.id === cid);
+  try{
+    const out = { τύπος: "Εξαγωγή δεδομένων πελάτη (άρθρο 15/20 ΓΚΠΔ)", υπεύθυνη: "Klarita Kalemi", ημερομηνία: new Date().toISOString(), πελάτης: c, καρτέλα: cards.get(cid) || null, πλάνα: plans.filter(p => p.client === cid).map(p => { const { pdf, cover, ...rest } = p; return rest; }) };
+    if(sb){ const [cl, st, it, pp] = await Promise.all([sb.from("portal_clients").select("email,name,consent_at,consent_version,created_at,uid").eq("client_id", cid).maybeSingle(), sb.from("portal_settings").select("features").eq("client_id", cid).maybeSingle(), sb.from("portal_intake").select("*").eq("client_id", cid).maybeSingle(), sb.from("portal_plans").select("id,start,published_at").eq("client_id", cid)]);
+      const { uid, ...acc } = cl.data || {}; out.εφαρμογή = { λογαριασμός: cl.data ? acc : null, ρυθμίσεις: st.data?.features || null, ιστορικό: it.data || null, δημοσιευμένα_πλάνα: pp.data || [] };
+      if(uid){ const l = await sb.from("portal_logs").select("day,kind,key,data,updated_at").eq("uid", uid).order("day"); out.εφαρμογή.καταγραφές = l.data || []; const ph = await sb.storage.from("portal").list(uid, { limit: 1000 }); out.εφαρμογή.φωτογραφίες = (ph.data || []).map(o => o.name); } }
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }), fn = `Δεδομένα ${c?.name || cid} ${new Date().toISOString().slice(0, 10)}.json`;
+    if(downloads) await downloads.save({ filename: fn, data: blob }); else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fn; a.click(); }
+    cardMsg = "Η εξαγωγή κατέβηκε. Στείλ' τη στον πελάτη με ασφαλή τρόπο (π.χ. κρυπτογραφημένο zip)."; 
+  }catch(_){ cardMsg = "Η εξαγωγή απέτυχε. Δοκίμασε ξανά."; }
+  b.disabled = false; cardDecorate();
+}
+async function cardErase(cid, b){
+  const c = clients.find(x => x.id === cid); if(!c) return;
+  const ans = prompt(`Οριστική διαγραφή όλων των δεδομένων του/της «${c.name}» (φάκελος, καρτέλα, πλάνα, λογαριασμός εφαρμογής, καταγραφές, φωτογραφίες).\n\nΓράψε ΔΙΑΓΡΑΦΗ για επιβεβαίωση:`);
+  if(ans !== "ΔΙΑΓΡΑΦΗ") return;
+  b.disabled = true; b.textContent = "Διαγραφή…";
+  try{
+    const sb = ptlSb();
+    if(sb){ const cl = await sb.from("portal_clients").select("uid").eq("client_id", cid).maybeSingle();
+      for(const dir of [`c/${cid}`, cl.data?.uid].filter(Boolean)){ const { data } = await sb.storage.from("portal").list(dir, { limit: 1000 }); if(data?.length) await sb.storage.from("portal").remove(data.map(o => `${dir}/${o.name}`)); }
+      const r = await sb.rpc("portal_delete_client", { cid }); if(r.error && !/does not exist|function/i.test(r.error.message)) throw r.error; }
+    const mine = plans.filter(p => p.client === cid); try{ plansUnsub && plansUnsub(); }catch(_){} plansUnsub = null; plansFor = null;
+    for(const p of mine){ await db.collection("plans").doc(p.id).delete(); if(assets) for(const id of [p.pdfId, p.coverId]) if(id) try{ await assets.delete(id); }catch(_){} }
+    await db.collection("cards").doc(cid).delete().catch(() => {});
+    await db.collection("clients").doc(cid).delete();
+    cards.delete(cid); intakeOf.delete(cid); if(cardsAll) cardsAll = cardsAll.filter(x => x.id !== cid);
+    backToList(); setCmsg && setCmsg("");
+  }catch(err){ b.disabled = false; b.innerHTML = ic("del") + "Οριστική διαγραφή πελάτη"; cardMsg = "Η διαγραφή δεν ολοκληρώθηκε. Δοκίμασε ξανά."; cardDecorate(); }
+}
+/* retention reminder on the client list */
+const _cardRC = renderClients;
+renderClients = function(){ _cardRC(); retentionNotice(); };
+async function retentionNotice(){
+  if(!db) return;
+  if(!cardsAll){ cardsAll = []; try{ const [s1, m] = await Promise.all([db.collection("cards").get(), db.collection("meta").doc("gdpr").get()]); cardsAll = s1.docs.map(d => ({ id: d.id, ...d.data() })); if(m.exists) gdprCfg = { ...gdprCfg, ...m.data() }; }catch(_){} }
+  const list = $("#cliList"); if(!list) return;
+  let box = $("#retBox"); if(!box){ box = document.createElement("div"); box.id = "retBox"; box.className = "ptl"; const f = $("#folders"); f ? f.before(box) : list.appendChild(box); }
+  const lim = new Date(); lim.setFullYear(lim.getFullYear() - (+gdprCfg.years || 3)); const L = lim.toISOString().slice(0, 10);
+  const due = cardsAll.filter(c => c.end && c.end <= L && clients.some(x => x.id === c.id));
+  box.hidden = false;
+  box.innerHTML = `<div class="pthd"><h3>${ic("del")}Διατήρηση δεδομένων</h3><label class="msg" style="display:inline">Διαγραφή <input type="number" min="1" max="30" value="${+gdprCfg.years || 3}" data-retyears style="width:52px"> χρόνια μετά τη λήξη συνεργασίας</label></div>
+    ${due.length ? `<div class="msg" style="margin-top:6px">Πέρασε η προθεσμία φύλαξης για: ${due.map(c => `<button class="lk" type="button" data-retopen="${esc(c.id)}">${esc(clients.find(x => x.id === c.id)?.name || c.id)} (λήξη ${esc(fmtDate(c.end))})</button>`).join(", ")}. Άνοιξε τον φάκελο → Καρτέλα → «Οριστική διαγραφή».</div>` : ""}`;
+}
+document.addEventListener("click", e => { const o = e.target.closest("[data-retopen]"); if(o) showClient(o.dataset.retopen); });
+document.addEventListener("change", async e => { const y = e.target.closest?.("[data-retyears]"); if(!y || !db) return; const v = Math.max(1, Math.min(30, +y.value || 3)); gdprCfg.years = v; $("#retBox").dataset.cfg = "1"; try{ await db.collection("meta").doc("gdpr").set({ years: v }); }catch(_){} retentionNotice(); });
 </script>
 
 </body></html>

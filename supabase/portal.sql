@@ -7,8 +7,11 @@ insert into public.portal_admins select id from auth.users
   where not exists (select 1 from public.portal_admins) on conflict do nothing;
 alter table public.portal_admins enable row level security;
 
-create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.portal_admins where uid = auth.uid()) $$;
+-- Διαχειρίστρια = στη λίστα ΚΑΙ, αν έχει ενεργοποιήσει 2FA, συνδεδεμένη με τον κωδικό 2FA (aal2).
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public, auth
+as $$ select exists (select 1 from public.portal_admins where uid = auth.uid())
+  and (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+       or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified')) $$;
 
 -- Τα υπάρχοντα δεδομένα του εργαλείου (docs, φωτογραφίες assets) μένουν μόνο για τη διαχειρίστρια.
 drop policy if exists portal_admin_only on public.docs;
@@ -112,6 +115,20 @@ create policy adm on public.portal_settings for all to authenticated using (publ
 drop policy if exists own_read on public.portal_settings;
 create policy own_read on public.portal_settings for select to authenticated using (client_id = public.portal_my_client());
 
+-- 5γ) Ερωτηματολόγιο ιστορικού που συμπληρώνει ο πελάτης στο κινητό
+create table if not exists public.portal_intake (
+  client_id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  submitted_at timestamptz,
+  updated_at timestamptz not null default now()
+);
+alter table public.portal_intake enable row level security;
+drop policy if exists adm on public.portal_intake;
+create policy adm on public.portal_intake for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists own_all on public.portal_intake;
+create policy own_all on public.portal_intake for all to authenticated
+  using (client_id = public.portal_my_client()) with check (client_id = public.portal_my_client());
+
 -- 6) Καταγραφές πελάτη (γεύματα, νερό/πείνα/διάθεση, βάρος/περίμετροι, σημειώσεις)
 create table if not exists public.portal_logs (
   uid uuid not null default auth.uid() references auth.users on delete cascade,
@@ -171,6 +188,7 @@ as $$ begin
   if public.is_admin() then raise exception 'admin'; end if;
   delete from public.portal_invites where email = (select email from public.portal_clients where uid = auth.uid());
   delete from public.portal_plans where client_id = (select client_id from public.portal_clients where uid = auth.uid());
+  delete from public.portal_intake where client_id = (select client_id from public.portal_clients where uid = auth.uid());
   delete from auth.users where id = auth.uid();
 end $$;
 create or replace function public.portal_delete_client(cid text) returns void language plpgsql security definer set search_path = public
@@ -180,6 +198,7 @@ as $$ declare u uuid; begin
   delete from public.portal_invites where client_id = cid;
   delete from public.portal_plans where client_id = cid;
   delete from public.portal_settings where client_id = cid;
+  delete from public.portal_intake where client_id = cid;
   if u is not null and not exists (select 1 from public.portal_admins where uid = u) then delete from auth.users where id = u; end if;
 end $$;
 revoke execute on function public.portal_delete_me() from anon;

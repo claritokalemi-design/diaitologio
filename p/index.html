@@ -12,12 +12,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#FBF9F9;--surface:#fff;--ink:#1E1A1A;--mute:#6F6565;--line:#ECE4E4;--red:#E3262B;--red-ink:#B81D22;--red-soft:#FCEBEA;--chip:#F3EEEE;--ok:#2E7D4F;--ok-soft:#E5F3EA;--sw:#9A6A00;--sw-soft:#FFF4DA;
-  --font:"Commissioner","Segoe UI",system-ui,sans-serif;--r:14px;color-scheme:light}
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:14px;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -192,7 +189,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
   <form class="card" id="cForm">
     <img class="logo" src="logo.png" alt="">
     <h1>Πριν ξεκινήσουμε</h1>
-    <p class="small">Σε αυτή την εφαρμογή βλέπεις το διατροφικό σου πλάνο και μπορείς να καταγράφεις τα γεύματά σου, νερό, πείνα, διάθεση, βάρος, περιμέτρους, φωτογραφίες γευμάτων και σημειώσεις. Κάποια από αυτά (π.χ. βάρος και μετρήσεις) είναι <b>δεδομένα υγείας</b> (άρθρο 9 ΓΚΠΔ) και χρειάζονται τη ρητή συγκατάθεσή σου.</p>
+    <p class="small">Σε αυτή την εφαρμογή βλέπεις το διατροφικό σου πλάνο και μπορείς να καταγράφεις τα γεύματά σου, νερό, πείνα, διάθεση, βάρος, περιμέτρους, φωτογραφίες γευμάτων και σημειώσεις, και να συμπληρώσεις το ιστορικό σου (υγεία, φάρμακα, συνήθειες). Κάποια από αυτά (π.χ. ιστορικό υγείας, βάρος, μετρήσεις) είναι <b>δεδομένα υγείας</b> (άρθρο 9 ΓΚΠΔ) και χρειάζονται τη ρητή συγκατάθεσή σου.</p>
     <ul class="small">
       <li><b>Υπεύθυνη επεξεργασίας:</b> Klarita Kalemi, διατροφική συμβουλευτική, Weilheim i. OB, Γερμανία.</li>
       <li><b>Σκοπός:</b> μόνο η διατροφική σου παρακολούθηση και η προσαρμογή του πλάνου σου.</li>
@@ -202,7 +199,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
       <li><b>Ημερολόγιο σκέψεων:</b> αν το χρησιμοποιείς, οι σημειώσεις για συναισθήματα και σκέψεις γύρω από το φαγητό αποθηκεύονται κι αυτές με τον ίδιο τρόπο.</li>
       <li><b>Τα δικαιώματά σου:</b> όλα τα πεδία είναι προαιρετικά. Μπορείς οποιαδήποτε στιγμή να κατεβάσεις τα δεδομένα σου ή να ανακαλέσεις τη συγκατάθεση διαγράφοντας τον λογαριασμό από «Λογαριασμός».</li>
     </ul>
-    <label class="chk"><input type="checkbox" name="ok" required><span>Συμφωνώ να αποθηκεύονται και να τα βλέπει η Klarita τα στοιχεία που καταγράφω, μαζί με δεδομένα υγείας, για τη διατροφική μου παρακολούθηση.</span></label>
+    <p class="small"><a href="privacy.html" target="_blank" rel="noopener">Πλήρης ενημέρωση για την προστασία δεδομένων</a></p>
+    <label class="chk"><input type="checkbox" name="ok" required><span>Συναινώ ρητά να αποθηκεύονται και να τα βλέπει η Klarita τα στοιχεία που καταγράφω, μαζί με δεδομένα υγείας (άρθρο 9 παρ. 2 στοιχ. α ΓΚΠΔ), για τη διατροφική μου παρακολούθηση. Μπορώ να ανακαλέσω τη συγκατάθεση οποιαδήποτε στιγμή.</span></label>
     <button class="btn block" type="submit">Συνέχεια</button>
     <button class="link" type="button" data-out>Αποσύνδεση</button>
     <div class="msg" id="cMsg" role="status"></div>
@@ -217,6 +215,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
     <section id="vPlan" hidden></section>
     <section id="vProg" hidden></section>
     <section id="vAcc" hidden></section>
+    <section id="vIntake" hidden></section>
   </main>
   <nav class="bn" id="bn">
     <button type="button" data-v="Today" aria-current="page"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>Σήμερα</button>
@@ -233,7 +232,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 "use strict";
 (() => {
 const CFG = { url: "https://wzrrohbdghzodolllzfa.supabase.co", key: "sb_publishable_g2IUcMe1smY9QT4zVuGImQ_AHuBdEfV", bucket: "portal" };
-const CONSENT_V = "2026-11-v1";
+const CONSENT_V = "2026-11-v2";
 const sb = window.__portalSb || supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -256,9 +255,57 @@ const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCD
 const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const ico = { cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
 
-const DEF_F = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false };
+const DEF_F = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true };
+/* intake questionnaire: [id, type, title, options|help, extra] — types t text, p paragraph, mc single, cb multi (+ «Άλλο»), sc scale, d date, n number */
+const INTAKE = [
+  ["Στοιχεία", [
+    ["phone", "t", "Τηλέφωνο", "Με κωδικό χώρας, π.χ. +30 69…"], ["dob", "d", "Ημερομηνία γέννησης"], ["sex", "mc", "Φύλο", ["Γυναίκα", "Άνδρας", "Προτιμώ να μην απαντήσω"]],
+    ["job", "t", "Επάγγελμα"], ["city", "t", "Πόλη / Χώρα διαμονής"], ["src", "mc", "Πώς με βρήκες;", ["Σύσταση από γνωστό", "Instagram / Facebook", "Google", "Γιατρός", "Σεμινάριο / VHS", "Άλλο"]]]],
+  ["Στόχοι", [
+    ["goals", "cb", "Ποιοι είναι οι κύριοι στόχοι σου;", ["Απώλεια βάρους", "Αύξηση μυϊκής μάζας", "Διατήρηση βάρους", "Διαχείριση πάθησης (π.χ. διαβήτης, χοληστερίνη)", "Βελτίωση πέψης", "Περισσότερη ενέργεια", "Αθλητική απόδοση", "Καλύτερη σχέση με το φαγητό", "Υποστήριξη κατά τη θεραπεία με GLP-1", "Εγκυμοσύνη / θηλασμός"]],
+    ["goalTxt", "p", "Με δικά σου λόγια: τι θα ήθελες να αλλάξει;", "Π.χ. «να μην πεινάω το βράδυ»"], ["when", "t", "Μέσα σε πόσο χρόνο θα ήθελες να δεις αποτέλεσμα;"],
+    ["ready", "sc", "Πόσο έτοιμος/η νιώθεις να κάνεις αλλαγές τώρα;", [1, 10, "Καθόλου", "Απόλυτα"]]]],
+  ["Σωματικά στοιχεία", [
+    ["height", "n", "Ύψος (cm)"], ["weight", "n", "Τρέχον βάρος (kg)"], ["wGoal", "n", "Βάρος που θα ήθελες (kg)"],
+    ["wMax", "t", "Μέγιστο βάρος ενήλικης ζωής (kg) και πότε"], ["wMin", "t", "Ελάχιστο βάρος ενήλικης ζωής (kg) και πότε"],
+    ["wTrend", "mc", "Πώς άλλαξε το βάρος σου τους τελευταίους 12 μήνες;", ["Αυξήθηκε", "Μειώθηκε", "Έμεινε σταθερό", "Ανεβοκατεβαίνει", "Δεν γνωρίζω"]]]],
+  ["Ιατρικό ιστορικό", [
+    ["dx", "cb", "Έχεις διαγνωστεί με κάποιο από τα παρακάτω;", ["Σακχαρώδης διαβήτης τύπου 1", "Σακχαρώδης διαβήτης τύπου 2", "Προδιαβήτης / ινσουλινοαντίσταση", "Υπέρταση", "Αυξημένη χοληστερίνη / τριγλυκερίδια", "Καρδιαγγειακή νόσος", "Υποθυρεοειδισμός / Hashimoto", "Υπερθυρεοειδισμός", "Σύνδρομο πολυκυστικών ωοθηκών (PCOS)", "Σύνδρομο ευερέθιστου εντέρου (IBS)", "Νόσος Crohn / ελκώδης κολίτιδα", "Κοιλιοκάκη", "Γαστροοισοφαγική παλινδρόμηση", "Λιπώδες ήπαρ", "Νεφρική νόσος", "Αναιμία / σιδηροπενία", "Οστεοπενία / οστεοπόρωση", "Ουρική αρθρίτιδα", "Άγχος / κατάθλιψη", "ΔΕΠΥ (ADHD) / φάσμα αυτισμού", "Καρκίνος (τώρα ή στο παρελθόν)", "Καμία"]],
+    ["surg", "p", "Χειρουργικές επεμβάσεις (και πότε)"], ["meds", "p", "Φάρμακα που παίρνεις (όνομα και δόση)", "Και αντισυλληπτικά, ινσουλίνη κ.λπ."],
+    ["supp", "p", "Συμπληρώματα διατροφής", "Π.χ. βιταμίνη D, σίδηρος, ωμέγα-3"], ["allerg", "p", "Τροφικές αλλεργίες ή δυσανεξίες", "Και τι συμβαίνει όταν τα τρως"],
+    ["fam", "p", "Οικογενειακό ιστορικό", "Διαβήτης, καρδιοπάθεια, θυρεοειδής κ.λπ. σε γονείς/αδέλφια"], ["labs", "p", "Πρόσφατες εξετάσεις αίματος", "Ημερομηνία και ό,τι ήταν εκτός ορίων"],
+    ["glp", "mc", "Παίρνεις φάρμακο τύπου GLP-1;", ["Όχι", "Ναι – Ozempic / Wegovy (σεμαγλουτίδη)", "Ναι – Mounjaro (τιρζεπατίδη)", "Ναι – άλλο", "Σκέφτομαι να ξεκινήσω"]]]],
+  ["Θεραπεία GLP-1", [
+    ["glpSince", "t", "Από πότε το παίρνεις;"], ["glpDose", "t", "Τρέχουσα δόση", "π.χ. 0,5 mg εβδομαδιαίως"],
+    ["glpSx", "cb", "Ποιες ενοχλήσεις έχεις;", ["Ναυτία", "Εμετός", "Δυσκοιλιότητα", "Διάρροια", "Καούρα / ρεψίματα", "Φούσκωμα", "Κούραση", "Ζάλη", "Τριχόπτωση", "Πολύ μικρή όρεξη – ξεχνάω να φάω", "Καμία"]],
+    ["glpPortion", "mc", "Πόσο φαγητό τρως σε ένα κύριο γεύμα σε σχέση με πριν;", ["Όσο και πριν", "Περίπου τα 3/4", "Περίπου το μισό", "Λιγότερο από το μισό"]], ["glpLoss", "t", "Πόσα κιλά έχεις χάσει από την έναρξη;"]], a => /^Ναι/.test(a.glp || "")],
+  ["Για γυναίκες", [
+    ["cycle", "mc", "Εμμηνορρυσία", ["Κανονικός κύκλος", "Ακανόνιστος κύκλος", "Απουσία κύκλου", "Περιεμμηνόπαυση", "Εμμηνόπαυση"]],
+    ["preg", "mc", "Εγκυμοσύνη / θηλασμός", ["Όχι", "Είμαι έγκυος", "Θηλάζω", "Προσπαθώ να μείνω έγκυος"]]], a => a.sex === "Γυναίκα"],
+  ["Πέψη", [
+    ["gi", "cb", "Ποια έχεις συχνά (≥1 φορά/εβδομάδα);", ["Φούσκωμα", "Αέρια", "Δυσκοιλιότητα", "Διάρροια", "Κοιλιακός πόνος", "Καούρα / παλινδρόμηση", "Ναυτία", "Τίποτα από αυτά"]],
+    ["bowel", "mc", "Πόσο συχνά πηγαίνεις στην τουαλέτα (κενώσεις);", ["Λιγότερο από 3 φορές/εβδομάδα", "3–6 φορές/εβδομάδα", "1 φορά/ημέρα", "2–3 φορές/ημέρα", "Πάνω από 3 φορές/ημέρα"]],
+    ["appetite", "sc", "Πώς είναι η όρεξή σου γενικά;", [1, 5, "Πολύ μικρή", "Πολύ μεγάλη"]]]],
+  ["Τρόπος ζωής", [
+    ["work", "mc", "Η δουλειά σου είναι κυρίως…", ["Καθιστική", "Όρθια", "Σωματικά βαριά", "Βάρδιες / νυχτερινή", "Δεν εργάζομαι"]],
+    ["sport", "p", "Άσκηση: τι, πόσες φορές την εβδομάδα και πόση ώρα;"], ["steps", "t", "Βήματα ημέρας κατά μέσο όρο (αν ξέρεις)"],
+    ["sleepH", "t", "Πόσες ώρες κοιμάσαι συνήθως;"], ["sleepQ", "sc", "Ποιότητα ύπνου", [1, 5, "Πολύ κακή", "Πολύ καλή"]], ["stress", "sc", "Επίπεδο στρες", [1, 5, "Ελάχιστο", "Πολύ υψηλό"]],
+    ["smoke", "mc", "Κάπνισμα", ["Όχι", "Ναι", "Πρώην καπνιστής/τρια", "Ηλεκτρονικό / θερμαινόμενο"]], ["alc", "mc", "Αλκοόλ", ["Ποτέ", "Σπάνια", "1–2 φορές/εβδομάδα", "3–5 φορές/εβδομάδα", "Καθημερινά"]],
+    ["water", "t", "Πόσο νερό πίνεις την ημέρα;"], ["coffee", "t", "Καφέδες την ημέρα (και πώς)", "π.χ. 2 φρέντο με γάλα και 1 κ.γ. ζάχαρη"]]],
+  ["Διατροφικές συνήθειες", [
+    ["mealsN", "mc", "Πόσα γεύματα (μαζί με σνακ) την ημέρα;", ["1–2", "3", "4–5", "6 ή περισσότερα", "Ανάλογα με τη μέρα"]], ["bf", "mc", "Τρως πρωινό;", ["Καθημερινά", "Μερικές φορές", "Σχεδόν ποτέ"]],
+    ["cook", "mc", "Ποιος μαγειρεύει συνήθως;", ["Εγώ", "Σύντροφος / οικογένεια", "Μοιραζόμαστε", "Σχεδόν δεν μαγειρεύουμε"]], ["out", "mc", "Πόσο συχνά τρως έξω ή παραγγέλνεις;", ["Σπάνια", "1–2 φορές/εβδομάδα", "3–5 φορές/εβδομάδα", "Σχεδόν καθημερινά"]],
+    ["pattern", "cb", "Ακολουθείς κάποιο διατροφικό πρότυπο;", ["Κανένα συγκεκριμένο", "Μεσογειακή", "Χορτοφαγική", "Vegan", "Νηστεία (Ορθόδοξη)", "Διαλειμματική νηστεία", "Χαμηλή σε υδατάνθρακες / κέτο", "Χωρίς γλουτένη", "Χωρίς λακτόζη"]],
+    ["dislike", "p", "Τροφές που ΔΕΝ τρως ή δεν σου αρέσουν"], ["fav", "p", "Αγαπημένα σου φαγητά"], ["diets", "p", "Δίαιτες που έχεις κάνει – τι λειτούργησε και τι όχι;"],
+    ["emoEat", "sc", "Τρώω όταν είμαι στρεσαρισμένος/η, λυπημένος/η ή βαριέμαι", [1, 5, "Ποτέ", "Πολύ συχνά"]], ["loc", "sc", "Νιώθω ότι χάνω τον έλεγχο με το φαγητό", [1, 5, "Ποτέ", "Πολύ συχνά"]],
+    ["hard", "mc", "Ποια είναι η πιο «δύσκολη» ώρα με το φαγητό;", ["Πρωί", "Μεσημέρι", "Απόγευμα", "Βράδυ", "Μετά τα μεσάνυχτα", "Δεν έχω δύσκολη ώρα"]]]],
+  ["Μια τυπική ημέρα", [
+    ["d_bf", "p", "Πρωινό", "Τι έφαγες και ήπιες, με ώρα και περίπου ποσότητα"], ["d_m1", "p", "Δεκατιανό"], ["d_lu", "p", "Μεσημεριανό"], ["d_m2", "p", "Απογευματινό"], ["d_di", "p", "Βραδινό"], ["d_sn", "p", "Τσιμπολογήματα / ροφήματα ενδιάμεσα"],
+    ["more", "p", "Υπάρχει κάτι άλλο που θα ήθελες να ξέρω;"]]]
+];
 let F = { ...DEF_F };
 const EMOS = ["χαρά", "ηρεμία", "ενέργεια", "κούραση", "άγχος", "θυμός", "λύπη", "μοναξιά", "βαρεμάρα", "ενοχή", "ντροπή", "πίεση"];
+let intake = { a: {}, at: null }, inSec = 0;
 let user = null, me = null, plans = [], lib = null, logs = new Map(), cur = today(), view = "Today", planSel = null, progK = "w";
 const LK = (day, kind, key = "") => `${day}|${kind}|${key}`;
 const getLog = (day, kind, key = "") => logs.get(LK(day, kind, key));
@@ -329,12 +376,14 @@ $("#cForm").addEventListener("submit", async e => {
   start(user);
 });
 async function loadAll(){
-  const [p, l, g, st] = await Promise.all([
+  const [p, l, g, st, it] = await Promise.all([
     sb.from("portal_plans").select("id,start,data,published_at").order("start", { ascending: false }),
     sb.from("portal_library").select("data").eq("id", "main").maybeSingle(),
     sb.from("portal_logs").select("day,kind,key,data").order("day", { ascending: false }).limit(5000),
-    sb.from("portal_settings").select("features").eq("client_id", me.client_id).maybeSingle()
+    sb.from("portal_settings").select("features").eq("client_id", me.client_id).maybeSingle(),
+    sb.from("portal_intake").select("data,submitted_at").eq("client_id", me.client_id).maybeSingle()
   ]);
+  intake = it.data ? { a: it.data.data || {}, at: it.data.submitted_at } : { a: {}, at: null };
   F = { ...DEF_F, ...(st.data?.features || {}) };
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
   plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
@@ -388,9 +437,9 @@ const nutTxt = n => F.kcal && n && n.kcal != null ? `${Math.round(n.kcal)} kcal`
 
 /* ---------------- render ---------------- */
 function render(){
-  for(const v of ["Today", "Plan", "Prog", "Acc"]) $("#v" + v).hidden = v !== view;
+  for(const v of ["Today", "Plan", "Prog", "Acc", "Intake"]) $("#v" + v).hidden = v !== view;
   $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Acc: renderAcc })[view]();
+  ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Acc: renderAcc, Intake: renderIntake })[view]();
 }
 $("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; render(); scrollTo(0, 0); });
 
@@ -420,6 +469,7 @@ function renderToday(){
   let h = `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
+  if(F.intake && !intake.at) h += `<div class="card" style="border-color:var(--red)"><b>Συμπλήρωσε το ιστορικό σου</b><p class="small muted" style="margin:4px 0 10px">Περίπου 15 λεπτά — βοηθά την Klarita να προσαρμόσει το πλάνο σε σένα. Μπορείς να σταματήσεις και να συνεχίσεις αργότερα.</p><button class="btn sm" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Ξεκίνα"}</button></div>`;
   if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
   if(!p) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.<br><span class="small">Μπορείς παρ' όλα αυτά να γράψεις τι έφαγες και πώς ήταν η μέρα σου.</span></div>`;
   for(const m of meals){
@@ -462,6 +512,7 @@ $("#vToday").addEventListener("click", e => {
   if(ds.rec) return openRecipe(plans.find(p => p.id === ds.pl), ds.rec);
   if(ds.pdf) return openPdf(ds.pdf);
   if(ds.cbt != null) return openCbt(ds.cbt);
+  if(ds.intake != null){ view = "Intake"; inSec = 0; render(); scrollTo(0, 0); }
 });
 $("#vToday").addEventListener("input", e => {
   const t = e.target;
@@ -671,6 +722,48 @@ $("#vProg").addEventListener("submit", async e => {
   await putLog(day, "body", "", o, true); if(o[progK] == null) progK = Object.keys(o)[0]; renderProg(); toast("Η μέτρηση αποθηκεύτηκε.");
 });
 
+/* ---------------- intake questionnaire ---------------- */
+const secs = () => INTAKE.filter(s => !s[2] || s[2](intake.a));
+function qHTML([id, type, title, opt]){
+  const v = intake.a[id], help = typeof opt === "string" ? `<span class="small muted">${esc(opt)}</span>` : "";
+  if(type === "t" || type === "n" || type === "d") return `<label class="f"><span style="color:var(--ink);font-weight:600">${esc(title)}</span>${help}<input type="${type === "d" ? "date" : "text"}" ${type === "n" ? 'inputmode="decimal"' : ""} data-q="${id}" value="${esc(v ?? "")}"></label>`;
+  if(type === "p") return `<label class="f"><span style="color:var(--ink);font-weight:600">${esc(title)}</span>${help}<textarea data-q="${id}">${esc(v ?? "")}</textarea></label>`;
+  if(type === "mc" || type === "cb"){ const sel = type === "cb" ? (Array.isArray(v) ? v : []) : [v];
+    const other = type === "cb" ? (intake.a[id + "_o"] || "") : "";
+    return `<div class="f" style="margin-bottom:14px"><span style="color:var(--ink);font-weight:600;font-size:13px">${esc(title)}${type === "cb" ? ` <span class="muted" style="font-weight:400">(όσα ισχύουν)</span>` : ""}</span><div class="chips" style="margin-top:6px">${opt.map(o => `<button type="button" data-${type}="${id}" data-o="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("")}</div>${type === "cb" ? `<input type="text" data-q="${id}_o" placeholder="Άλλο…" value="${esc(other)}">` : ""}</div>`; }
+  if(type === "sc"){ const [lo, hi, l1, l2] = opt; return `<div class="f"><span style="color:var(--ink);font-weight:600;font-size:13px">${esc(title)}</span><div class="scale num" style="margin-top:6px">${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(n => `<button type="button" data-scq="${id}" data-v="${n}" aria-pressed="${v === n}">${n}</button>`).join("")}</div><div class="lbl"><span>${esc(l1)}</span><span>${esc(l2)}</span></div></div>`; }
+  return "";
+}
+function renderIntake(){
+  const S = secs(); inSec = Math.min(inSec, S.length - 1); const [title, qs] = S[inSec];
+  $("#vIntake").innerHTML = `<button class="link" type="button" data-iback>← Πίσω</button><h2>Ιστορικό · ${esc(title)}</h2>
+    <p class="small muted" style="margin-top:-6px">Ενότητα ${inSec + 1} από ${S.length}. Ό,τι δεν ξέρεις, άφησέ το κενό. Αποθηκεύεται αυτόματα.</p>
+    <div style="height:6px;background:var(--chip);border-radius:9px;margin-bottom:14px"><div style="height:6px;width:${Math.round((inSec + 1) / S.length * 100)}%;background:var(--red);border-radius:9px"></div></div>
+    <div class="card">${qs.map(qHTML).join("")}</div><div class="saved"></div>
+    <div style="display:flex;gap:8px">${inSec ? `<button class="btn ghost" type="button" data-isec="-1">Προηγούμενο</button>` : ""}${inSec < S.length - 1 ? `<button class="btn" style="flex:1" type="button" data-isec="1">Επόμενο</button>` : `<button class="btn" style="flex:1" type="button" data-isubmit>${intake.at ? "Αποθήκευση αλλαγών" : "Αποστολή στην Klarita"}</button>`}</div>`;
+}
+let inT = null;
+function saveIntake(now, submit){
+  clearTimeout(inT);
+  const run = async () => {
+    const row = { client_id: me.client_id, data: intake.a, updated_at: new Date().toISOString(), ...(submit ? { submitted_at: new Date().toISOString() } : {}) };
+    const { error } = await sb.from("portal_intake").upsert(row, { onConflict: "client_id" });
+    if(error){ toast("Δεν αποθηκεύτηκε — έλεγξε τη σύνδεση."); return false; }
+    if(submit) intake.at = row.submitted_at; flashSaved(); return true;
+  };
+  if(now) return run(); inT = setTimeout(run, 800);
+}
+$("#vIntake").addEventListener("input", e => { const q = e.target.dataset.q; if(!q) return; intake.a[q] = e.target.value; if(intake.a[q] === "") delete intake.a[q]; saveIntake(); });
+$("#vIntake").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return; const ds = b.dataset;
+  if(ds.iback != null){ await saveIntake(true); view = "Today"; render(); return; }
+  if(ds.mc){ intake.a[ds.mc] = intake.a[ds.mc] === ds.o ? undefined : ds.o; if(intake.a[ds.mc] == null) delete intake.a[ds.mc]; saveIntake(); renderIntake(); return; }
+  if(ds.cb){ const s2 = new Set(intake.a[ds.cb] || []); s2.has(ds.o) ? s2.delete(ds.o) : s2.add(ds.o); intake.a[ds.cb] = [...s2]; if(!s2.size) delete intake.a[ds.cb]; saveIntake(); renderIntake(); return; }
+  if(ds.scq){ intake.a[ds.scq] = intake.a[ds.scq] === +ds.v ? undefined : +ds.v; if(intake.a[ds.scq] == null) delete intake.a[ds.scq]; saveIntake(); renderIntake(); return; }
+  if(ds.isec){ await saveIntake(true); inSec += +ds.isec; renderIntake(); scrollTo(0, 0); return; }
+  if(ds.isubmit != null){ b.disabled = true; if(await saveIntake(true, true)){ toast("Ευχαριστώ! Η Klarita έλαβε το ιστορικό σου."); view = "Today"; render(); scrollTo(0, 0); } else b.disabled = false; }
+});
+
 /* ---------------- account ---------------- */
 let installEv = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; if(view === "Acc") renderAcc(); });
@@ -681,18 +774,21 @@ function renderAcc(){
     ${standalone ? "" : `<div class="card"><h3>Βάλε την εφαρμογή στο κινητό</h3>
       ${installEv ? `<button class="btn block" style="margin-top:10px" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin-bottom:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`}</div>`}
+    ${F.intake || intake.at ? `<div class="card"><h3>Το ιστορικό μου</h3><p class="small muted">${intake.at ? `Στάλθηκε ${esc(new Date(intake.at).toLocaleDateString("el-GR"))}. Μπορείς να το διορθώσεις όποτε θέλεις.` : "Δεν έχει σταλεί ακόμη."}</p><button class="btn sm line" type="button" data-intake>${intake.at ? "Προβολή / διόρθωση" : "Συμπλήρωση"}</button></div>` : ""}
     <form class="card" id="cpw"><h3>Αλλαγή κωδικού</h3><label class="f" style="margin-top:10px">Νέος κωδικός<input type="password" name="p" autocomplete="new-password"></label><button class="btn sm ghost" type="submit">Αλλαγή</button><div class="msg" id="cpwMsg"></div></form>
     <div class="card"><h3>Τα δεδομένά μου</h3><p class="small muted">Συγκατάθεση: ${esc(me.consent_at ? new Date(me.consent_at).toLocaleDateString("el-GR") : "")}</p>
       <button class="btn sm line" type="button" data-export>Λήψη όλων των δεδομένων μου</button>
       <p class="small" style="margin:14px 0 6px">Η διαγραφή σβήνει οριστικά τον λογαριασμό, όλες τις καταγραφές και φωτογραφίες σου και ανακαλεί τη συγκατάθεση.</p>
       <button class="btn sm line danger" type="button" data-delacc>Διαγραφή λογαριασμού</button></div>
+    <p class="small" style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener">Προστασία δεδομένων</a></p>
     <button class="btn block ghost" type="button" data-out>Αποσύνδεση</button>`;
 }
 $("#vAcc").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.intake != null){ view = "Intake"; inSec = 0; render(); scrollTo(0, 0); return; }
   if(b.dataset.inst != null && installEv){ installEv.prompt(); installEv = null; }
   if(b.dataset.export != null){
-    const out = { λογαριασμός: { όνομα: me.name, email: user.email, συγκατάθεση: me.consent_at }, καταγραφές: [...logs.entries()].map(([k, v]) => { const [day, kind, key] = k.split("|"); return { day, kind, key, ...v }; }), πλάνα: plans };
+    const out = { λογαριασμός: { όνομα: me.name, email: user.email, συγκατάθεση: me.consent_at }, ιστορικό: intake, καταγραφές: [...logs.entries()].map(([k, v]) => { const [day, kind, key] = k.split("|"); return { day, kind, key, ...v }; }), πλάνα: plans };
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "ta-dedomena-mou.json"; a.click();
   }
   if(b.dataset.delacc != null){
