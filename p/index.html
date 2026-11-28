@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Η διατροφή μου · Klarita Kalemi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#E3262B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Η διατροφή μου">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#FBF9F9;--surface:#fff;--ink:#1E1A1A;--mute:#6F6565;--line:#ECE4E4;--red:#E3262B;--red-ink:#B81D22;--red-soft:#FCEBEA;--chip:#F3EEEE;--ok:#2E7D4F;--ok-soft:#E5F3EA;--sw:#9A6A00;--sw-soft:#FFF4DA;
+  --font:"Commissioner","Segoe UI",system-ui,sans-serif;--r:14px;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img{max-width:100%;display:block}
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px}
+.top img{height:34px;width:auto}
+.top b{font-size:15px;line-height:1.15}.top small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 30px}
+h2{font-size:19px;margin:6px 0 12px}
+h3{font-size:16px;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.muted{color:var(--mute)}.small{font-size:13px}
+.btn{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:600;padding:11px 18px;min-height:44px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn.line{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:7px 12px;min-height:36px;font-size:14px}
+.btn.block{width:100%}
+.link{background:none;border:0;color:var(--red-ink);padding:6px 0;font-weight:500}
+.danger{color:var(--red-ink)}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],textarea,select{width:100%;border:1px solid #ddd2d2;border-radius:10px;padding:11px 12px;background:#fff;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.msg{min-height:20px;font-size:14px;color:var(--red-ink);margin-top:8px}
+.msg.ok{color:var(--ok)}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth .card{width:min(400px,100%);padding:24px}
+.auth .logo{height:84px;margin:0 auto 10px}
+.auth h1{font-size:21px;text-align:center;margin:0 0 4px}
+.auth .sub{text-align:center;color:var(--mute);margin:0 0 18px;font-size:14px}
+.tabs{display:flex;background:var(--chip);border-radius:999px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:9px;font-weight:600;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.consent h1{text-align:left}
+.consent ul{padding-left:20px;margin:8px 0 14px}.consent li{margin:5px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 16px;font-size:14px}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--red)}
+/* bottom nav */
+nav.bn{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:4px 6px env(safe-area-inset-bottom)}
+nav.bn button{flex:1;border:0;background:none;padding:7px 2px 6px;display:grid;justify-items:center;gap:2px;font-size:11.5px;color:var(--mute);font-weight:500}
+nav.bn svg{width:24px;height:24px}
+nav.bn button[aria-current=page]{color:var(--red)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* today */
+.daynav{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.daynav .d{flex:1;text-align:center}
+.daynav .d b{display:block;font-size:17px}
+.daynav .d small{color:var(--mute)}
+.round{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.meal h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.meal h3 small{font-weight:500;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.meal .mn{font-size:13.5px;color:var(--red-ink);font-weight:600;margin-top:2px}
+.its{list-style:none;padding:0;margin:8px 0 10px}
+.its li{padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.its li:first-child{border-top:0}
+.its .rec{background:none;border:0;padding:0;text-align:left;color:var(--ink);text-decoration:underline;text-decoration-color:#e3a3a5;text-underline-offset:3px}
+.its .nt,.its .alt{display:block;font-size:12.5px;color:var(--mute)}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.st button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px;font-size:13px;font-weight:600;display:grid;justify-items:center;gap:2px;min-height:52px;color:var(--mute)}
+.st button[aria-pressed=true][data-s=ok]{background:var(--ok-soft);border-color:#9ccfb0;color:var(--ok)}
+.st button[aria-pressed=true][data-s=swap]{background:var(--sw-soft);border-color:#e9c771;color:var(--sw)}
+.st button[aria-pressed=true][data-s=skip]{background:var(--chip);border-color:#cfc3c3;color:var(--ink)}
+.swl{margin-top:10px;background:var(--sw-soft);border-radius:12px;padding:10px}
+.swl.ex{background:var(--chip)}
+.swl .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:14px}
+.swl .row button{border:0;background:none;color:var(--mute);font-size:18px;padding:2px 6px}
+.more{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ph{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.ph .p{position:relative}
+.ph img{width:86px;height:86px;object-fit:cover;border-radius:10px;background:var(--chip)}
+.ph .p button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:1}
+.scale{display:flex;gap:6px}
+.scale button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:44px;font-size:20px;padding:4px 0}
+.scale.num button{font-size:15px;font-weight:600}
+.scale button[aria-pressed=true]{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:4px 2px 12px}
+.water{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.water .gl{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.water .gl span{width:20px;height:26px;border:2px solid #9cc3e6;border-top:0;border-radius:0 0 6px 6px}
+.water .gl span.on{background:#cfe5f8}
+.sec{font-weight:600;font-size:14px;margin:4px 0 6px}
+.saved{font-size:12px;color:var(--ok);height:16px;text-align:right}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+/* plan */
+.wk{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.wk button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:13.5px}
+.wk button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.recs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.rc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0;overflow:hidden;text-align:left}
+.rc img,.rc .noimg{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--red-soft)}
+.rc span{display:block;padding:8px 10px;font-size:13.5px;font-weight:600}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(30,20,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet .in{background:var(--surface);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:-16px;background:var(--surface);padding-top:4px;z-index:2}
+.sheet .x{border:0;background:var(--chip);width:36px;height:36px;border-radius:50%;font-size:16px;flex:none}
+.sheet .hero{width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.ing{list-style:none;padding:0;margin:6px 0 14px}
+.ing li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.ing li b{font-weight:600;white-space:nowrap}
+ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
+.res{list-style:none;padding:0;margin:8px 0}
+.res li button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.res li small{color:var(--mute);white-space:nowrap}
+.amt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+/* progress */
+.mets{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}
+.chart svg{width:100%;height:auto;display:block}
+.hist{width:100%;border-collapse:collapse;font-size:13.5px}
+.hist th,.hist td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+.hist th:first-child,.hist td:first-child{text-align:left}
+.hist button{border:0;background:none;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2424;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:80;max-width:90vw}
+.loading{min-height:60vh;display:grid;place-items:center;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="boot" class="loading">Φόρτωση…</div>
+
+<!-- AUTH -->
+<section id="auth" class="auth" hidden>
+  <div class="card">
+    <img class="logo" src="logo.png" alt="">
+    <h1>Η διατροφή μου</h1>
+    <p class="sub">Klarita Kalemi · Διατροφική συμβουλευτική</p>
+    <div class="tabs" id="aTabs"><button type="button" data-m="in" aria-pressed="true">Σύνδεση</button><button type="button" data-m="up" aria-pressed="false">Εγγραφή</button></div>
+    <form id="aForm" novalidate>
+      <label class="f">Email<input type="email" name="e" autocomplete="username" required></label>
+      <label class="f" id="aPwL">Κωδικός<input type="password" name="p" autocomplete="current-password" required></label>
+      <label class="f" id="aPw2L" hidden>Ξανά ο κωδικός<input type="password" name="q" autocomplete="new-password"></label>
+      <p class="small muted" id="aHint" hidden>Χρησιμοποίησε το email που έδωσες στην Klarita. Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.</p>
+      <button class="btn block" type="submit" id="aBtn">Σύνδεση</button>
+      <button class="link" type="button" id="aForgot">Ξέχασα τον κωδικό</button>
+      <div class="msg" id="aMsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<!-- SET PASSWORD (recovery) -->
+<section id="pw" class="auth" hidden>
+  <form class="card" id="pwForm">
+    <img class="logo" src="logo.png" alt="">
+    <h1>Νέος κωδικός</h1>
+    <label class="f">Νέος κωδικός<input type="password" name="p" autocomplete="new-password" minlength="8" required></label>
+    <label class="f">Ξανά ο κωδικός<input type="password" name="q" autocomplete="new-password" required></label>
+    <button class="btn block" type="submit">Αποθήκευση</button>
+    <div class="msg" id="pwMsg" role="status"></div>
+  </form>
+</section>
+
+<!-- NOT LINKED -->
+<section id="nolink" class="auth" hidden>
+  <div class="card">
+    <img class="logo" src="logo.png" alt="">
+    <h1>Δεν βρέθηκε φάκελος</h1>
+    <p class="sub">Ο λογαριασμός σου δεν έχει συνδεθεί ακόμη με φάκελο πελάτη. Επικοινώνησε με την Klarita.</p>
+    <button class="btn block ghost" type="button" data-out>Αποσύνδεση</button>
+  </div>
+</section>
+
+<!-- CONSENT -->
+<section id="consent" class="auth consent" hidden>
+  <form class="card" id="cForm">
+    <img class="logo" src="logo.png" alt="">
+    <h1>Πριν ξεκινήσουμε</h1>
+    <p class="small">Σε αυτή την εφαρμογή βλέπεις το διατροφικό σου πλάνο και μπορείς να καταγράφεις τα γεύματά σου, νερό, πείνα, διάθεση, βάρος, περιμέτρους, φωτογραφίες γευμάτων και σημειώσεις. Κάποια από αυτά (π.χ. βάρος και μετρήσεις) είναι <b>δεδομένα υγείας</b> (άρθρο 9 ΓΚΠΔ) και χρειάζονται τη ρητή συγκατάθεσή σου.</p>
+    <ul class="small">
+      <li><b>Υπεύθυνη επεξεργασίας:</b> Klarita Kalemi, διατροφική συμβουλευτική, Weilheim i. OB, Γερμανία.</li>
+      <li><b>Σκοπός:</b> μόνο η διατροφική σου παρακολούθηση και η προσαρμογή του πλάνου σου.</li>
+      <li><b>Ποιος τα βλέπει:</b> μόνο εσύ και η Klarita. Δεν δίνονται σε τρίτους και δεν χρησιμοποιούνται για διαφήμιση.</li>
+      <li><b>Πού αποθηκεύονται:</b> κρυπτογραφημένη σύνδεση, διακομιστές της Supabase στη Φρανκφούρτη (ΕΕ).</li>
+      <li><b>Πόσο καιρό:</b> όσο διαρκεί η συνεργασία μας ή μέχρι να διαγράψεις τον λογαριασμό σου.</li>
+      <li><b>Τα δικαιώματά σου:</b> όλα τα πεδία είναι προαιρετικά. Μπορείς οποιαδήποτε στιγμή να κατεβάσεις τα δεδομένα σου ή να ανακαλέσεις τη συγκατάθεση διαγράφοντας τον λογαριασμό από «Λογαριασμός».</li>
+    </ul>
+    <label class="chk"><input type="checkbox" name="ok" required><span>Συμφωνώ να αποθηκεύονται και να τα βλέπει η Klarita τα στοιχεία που καταγράφω, μαζί με δεδομένα υγείας, για τη διατροφική μου παρακολούθηση.</span></label>
+    <button class="btn block" type="submit">Συνέχεια</button>
+    <button class="link" type="button" data-out>Αποσύνδεση</button>
+    <div class="msg" id="cMsg" role="status"></div>
+  </form>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <header class="top"><img src="logo.png" alt=""><b id="hName">Η διατροφή μου<small>Klarita Kalemi</small></b></header>
+  <main>
+    <section id="vToday"></section>
+    <section id="vPlan" hidden></section>
+    <section id="vProg" hidden></section>
+    <section id="vAcc" hidden></section>
+  </main>
+  <nav class="bn" id="bn">
+    <button type="button" data-v="Today" aria-current="page"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>Σήμερα</button>
+    <button type="button" data-v="Plan"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Πλάνο</button>
+    <button type="button" data-v="Prog"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="m5 15 4-4 3 3 6-7"/></svg>Πρόοδος</button>
+    <button type="button" data-v="Acc"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Λογαριασμός</button>
+  </nav>
+</div>
+<div id="sheet" class="sheet" hidden><div class="in" id="sheetIn"></div></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+(() => {
+const CFG = { url: "https://wzrrohbdghzodolllzfa.supabase.co", key: "sb_publishable_g2IUcMe1smY9QT4zVuGImQ_AHuBdEfV", bucket: "portal" };
+const CONSENT_V = "2026-11-v1";
+const sb = window.__portalSb || supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const DEF_MEALS = ["Πρωινό", "Μεσημεριανό", "Σνακ", "Βραδινό"];
+const DAYN = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
+const DAB = ["Δευ", "Τρι", "Τετ", "Πεμ", "Παρ", "Σαβ", "Κυρ"];
+const MON = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
+const EXTRA = "Έξτρα";
+const BODY = [["w", "Βάρος", "kg"], ["waist", "Μέση", "cm"], ["hips", "Γοφοί", "cm"], ["chest", "Στήθος", "cm"], ["arm", "Μπράτσο", "cm"], ["thigh", "Μηρός", "cm"]];
+const fmt = (v, d = 1) => v == null || isNaN(v) ? "" : String(Math.round(v * 10 ** d) / 10 ** d).replace(".", ",");
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; };
+/* dates are local ISO yyyy-mm-dd; arithmetic at noon UTC avoids DST jumps */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const today = () => iso(new Date());
+const dt = s => new Date(s + "T12:00:00Z");
+const addD = (s, n) => { const d = dt(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diffD = (a, b) => Math.round((dt(a) - dt(b)) / 864e5);
+const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
+const ico = { cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
+
+let user = null, me = null, plans = [], lib = null, logs = new Map(), cur = today(), view = "Today", planSel = null, progK = "w";
+const LK = (day, kind, key = "") => `${day}|${kind}|${key}`;
+const getLog = (day, kind, key = "") => logs.get(LK(day, kind, key));
+
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function show(id){ for(const s of ["boot", "auth", "pw", "nolink", "consent", "app"]) $("#" + s).hidden = s !== id; }
+
+/* ---------------- auth ---------------- */
+let aMode = "in";
+function setMode(m){
+  aMode = m;
+  $("#aTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  const up = m === "up", fg = m === "forgot";
+  $("#aPw2L").hidden = !up; $("#aHint").hidden = !up; $("#aPwL").hidden = fg; $("#aTabs").hidden = fg;
+  $("#aForm").p.autocomplete = up ? "new-password" : "current-password";
+  $("#aBtn").textContent = up ? "Δημιουργία λογαριασμού" : fg ? "Στείλε μου σύνδεσμο" : "Σύνδεση";
+  $("#aForgot").textContent = fg ? "Πίσω στη σύνδεση" : "Ξέχασα τον κωδικό";
+  $("#aMsg").textContent = ""; $("#aMsg").className = "msg";
+}
+$("#aTabs").addEventListener("click", e => { const b = e.target.closest("button"); if(b) setMode(b.dataset.m); });
+$("#aForgot").addEventListener("click", () => setMode(aMode === "forgot" ? "in" : "forgot"));
+$("#aForm").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, m = $("#aMsg"), email = f.e.value.trim().toLowerCase(); m.className = "msg";
+  if(!/^\S+@\S+\.\S+$/.test(email)){ m.textContent = "Γράψε ένα σωστό email."; return; }
+  const redirect = location.origin + location.pathname;
+  $("#aBtn").disabled = true; m.textContent = "…";
+  try{
+    if(aMode === "forgot"){
+      await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect });
+      m.className = "msg ok"; m.textContent = "Αν υπάρχει λογαριασμός, σου στείλαμε email με σύνδεσμο για νέο κωδικό."; return;
+    }
+    if(aMode === "up"){
+      if(f.p.value.length < 8){ m.textContent = "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες."; return; }
+      if(f.p.value !== f.q.value){ m.textContent = "Οι κωδικοί δεν ταιριάζουν."; return; }
+      const { data, error } = await sb.auth.signUp({ email, password: f.p.value, options: { emailRedirectTo: redirect } });
+      if(error){ m.textContent = /database error|no_invite|not allowed|disabled/i.test(error.message) ? "Δεν υπάρχει πρόσκληση για αυτό το email. Έλεγξε ότι είναι το ίδιο email που έδωσες στην Klarita." : "Δεν έγινε: " + error.message; return; }
+      if(data.session){ start(data.session.user); return; }
+      m.className = "msg ok"; m.textContent = "Σχεδόν έτοιμο! Σου στείλαμε email. Πάτησε τον σύνδεσμο μέσα για να ενεργοποιηθεί ο λογαριασμός."; return;
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: f.p.value });
+    if(error){ m.textContent = /confirm/i.test(error.message) ? "Πρώτα πάτησε τον σύνδεσμο στο email επιβεβαίωσης." : "Λάθος email ή κωδικός."; return; }
+    start(data.user);
+  }finally{ $("#aBtn").disabled = false; }
+});
+$("#pwForm").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, m = $("#pwMsg");
+  if(f.p.value.length < 8){ m.textContent = "Τουλάχιστον 8 χαρακτήρες."; return; }
+  if(f.p.value !== f.q.value){ m.textContent = "Οι κωδικοί δεν ταιριάζουν."; return; }
+  const { data, error } = await sb.auth.updateUser({ password: f.p.value });
+  if(error){ m.textContent = "Δεν αποθηκεύτηκε: " + error.message; return; }
+  history.replaceState(null, "", location.pathname); start(data.user);
+});
+document.addEventListener("click", async e => { if(e.target.closest("[data-out]")){ await sb.auth.signOut(); location.replace(location.pathname); } });
+
+/* ---------------- data ---------------- */
+async function start(u){
+  user = u; show("boot");
+  const { data, error } = await sb.from("portal_clients").select("*").eq("uid", u.id).maybeSingle();
+  if(error || !data){ show("nolink"); return; }
+  me = data;
+  if(!me.consent_at){ show("consent"); return; }
+  await loadAll(); show("app"); render();
+}
+$("#cForm").addEventListener("submit", async e => {
+  e.preventDefault(); if(!e.target.ok.checked){ $("#cMsg").textContent = "Χρειάζεται να τσεκάρεις τη συγκατάθεση."; return; }
+  const { error } = await sb.rpc("portal_consent", { v: CONSENT_V });
+  if(error){ $("#cMsg").textContent = "Δεν αποθηκεύτηκε. Δοκίμασε ξανά."; return; }
+  start(user);
+});
+async function loadAll(){
+  const [p, l, g] = await Promise.all([
+    sb.from("portal_plans").select("id,start,data,published_at").order("start", { ascending: false }),
+    sb.from("portal_library").select("data").eq("id", "main").maybeSingle(),
+    sb.from("portal_logs").select("day,kind,key,data").order("day", { ascending: false }).limit(5000)
+  ]);
+  plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
+  lib = l.data?.data || { recipes: [], foods: [] };
+  logs = new Map((g.data || []).map(r => [LK(r.day, r.kind, r.key), r.data]));
+  $("#hName").innerHTML = `${esc((me.name || "").split(" ")[0] || "Η διατροφή μου")}<small>Η διατροφή μου · Klarita Kalemi</small>`;
+}
+/* save with debounce per row */
+const pend = new Map();
+function putLog(day, kind, key, data, now){
+  const k = LK(day, kind, key), empty = !data || !Object.keys(data).some(x => { const v = data[x]; return v != null && v !== "" && !(Array.isArray(v) && !v.length); });
+  if(empty) logs.delete(k); else logs.set(k, data);
+  clearTimeout(pend.get(k)?.t);
+  const run = async () => {
+    pend.delete(k);
+    const r = empty ? await sb.from("portal_logs").delete().eq("uid", user.id).eq("day", day).eq("kind", kind).eq("key", key)
+      : await sb.from("portal_logs").upsert({ uid: user.id, day, kind, key, data, updated_at: new Date().toISOString() }, { onConflict: "uid,day,kind,key" });
+    if(r.error) toast("Δεν αποθηκεύτηκε — έλεγξε τη σύνδεση."); else flashSaved();
+  };
+  if(now) return run();
+  pend.set(k, { t: setTimeout(run, 700), run });
+}
+window.addEventListener("pagehide", () => { for(const p of pend.values()){ clearTimeout(p.t); p.run(); } });
+function flashSaved(){ const s = document.querySelector(".saved"); if(s){ s.textContent = "✓ Αποθηκεύτηκε"; clearTimeout(s._t); s._t = setTimeout(() => s.textContent = "", 1800); } }
+
+/* signed urls for private photos */
+const urlC = new Map();
+async function signed(paths){
+  const need = [...new Set(paths.filter(p => p && !urlC.has(p)))];
+  if(need.length){ const { data } = await sb.storage.from(CFG.bucket).createSignedUrls(need, 6 * 3600); (data || []).forEach(d => d.signedUrl && urlC.set(d.path, d.signedUrl)); }
+}
+async function fillImgs(root){
+  const imgs = [...root.querySelectorAll("img[data-p]")]; await signed(imgs.map(i => i.dataset.p));
+  imgs.forEach(i => { const u = urlC.get(i.dataset.p); if(u) i.src = u; });
+}
+async function shrink(file){
+  const bmp = await createImageBitmap(file).catch(() => null);
+  if(!bmp) return file;
+  const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(b => r(b || file), "image/jpeg", .82));
+}
+const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+
+/* plan for a day */
+function planFor(day){
+  return plans.filter(p => p.start && diffD(day, p.start) >= 0 && diffD(day, p.start) < (p.days?.length || 7))
+    .sort((a, b) => b.start.localeCompare(a.start) || String(b.at).localeCompare(String(a.at)))[0] || null;
+}
+const nutTxt = n => n && n.kcal != null ? `${Math.round(n.kcal)} kcal` : "";
+
+/* ---------------- render ---------------- */
+function render(){
+  for(const v of ["Today", "Plan", "Prog", "Acc"]) $("#v" + v).hidden = v !== view;
+  $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Acc: renderAcc })[view]();
+}
+$("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; render(); scrollTo(0, 0); });
+
+function itemsHTML(items, p){
+  return `<ul class="its">${(items || []).map(it => {
+    const r = it.r && p.recipes?.[it.r];
+    const label = r ? `<button class="rec" type="button" data-rec="${esc(it.r)}" data-pl="${esc(p.id)}">${esc(it.lbl)}</button>` : esc(it.lbl);
+    return `<li>${label}${it.note ? `<span class="nt">${esc(it.note)}</span>` : ""}${(it.alts || []).map(a => `<span class="alt">ή ${esc(a)}</span>`).join("")}</li>`;
+  }).join("") || `<li class="muted">—</li>`}</ul>`;
+}
+function swapList(day, key, lg, ex){
+  const sw = lg?.sw || [];
+  return `<div class="swl${ex ? " ex" : ""}">${ex ? "" : `<div class="sec">Τι έφαγες αντί γι' αυτό;</div>`}
+    ${sw.map((x, i) => `<div class="row"><span>${esc(x.lbl)}${x.nut?.kcal != null ? ` <span class="muted small">· ${Math.round(x.nut.kcal)} kcal</span>` : ""}</span><button type="button" aria-label="Αφαίρεση" data-swdel="${i}" data-k="${esc(key)}">✕</button></div>`).join("")}
+    <button class="btn sm ${ex ? "line" : "ghost"}" type="button" data-pick="${esc(key)}">${ico.plus}<span style="vertical-align:5px"> Προσθήκη φαγητού</span></button></div>`;
+}
+function extrasHTML(key, lg){
+  const open = !!(lg?.note || lg?.photos?.length || lg?._open);
+  return `<div class="more"><button class="btn sm line" type="button" data-photo="${esc(key)}">${ico.cam}<span style="vertical-align:5px"> Φωτογραφία</span></button>
+    <button class="btn sm line" type="button" data-noteopen="${esc(key)}" ${open ? "hidden" : ""}>${ico.note}<span style="vertical-align:5px"> Σημείωση</span></button></div>
+    ${lg?.photos?.length ? `<div class="ph">${lg.photos.map((p, i) => `<div class="p"><img alt="Φωτογραφία γεύματος" data-p="${esc(p)}"><button type="button" aria-label="Διαγραφή φωτογραφίας" data-phdel="${i}" data-k="${esc(key)}">✕</button></div>`).join("")}</div>` : ""}
+    <div ${open ? "" : "hidden"} style="margin-top:10px"><textarea data-note="${esc(key)}" placeholder="Σημείωση για την Klarita (πώς ένιωσες, τι δυσκολεύτηκες…)">${esc(lg?.note || "")}</textarea></div>`;
+}
+function renderToday(){
+  const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today();
+  const meals = p ? (p.meals || DEF_MEALS) : [];
+  let h = `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
+    <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
+    <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
+  if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
+  if(!p) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.<br><span class="small">Μπορείς παρ' όλα αυτά να γράψεις τι έφαγες και πώς ήταν η μέρα σου.</span></div>`;
+  for(const m of meals){
+    const ml = d?.meals?.[m]; if(!ml || (!ml.items?.length && !ml.name)) continue;
+    const lg = getLog(cur, "meal", m), s = lg?.s;
+    h += `<article class="card meal"><h3>${esc(m)}${p.showMacros && ml.nut?.kcal ? `<small>${nutTxt(ml.nut)}</small>` : ""}</h3>${ml.name ? `<div class="mn">${esc(ml.name)}</div>` : ""}
+      ${itemsHTML(ml.items, p)}
+      <div class="st" role="group" aria-label="Πώς πήγε το ${esc(m)}">
+        <button type="button" data-s="ok" data-k="${esc(m)}" aria-pressed="${s === "ok"}"><span>✓</span>Το έφαγα</button>
+        <button type="button" data-s="swap" data-k="${esc(m)}" aria-pressed="${s === "swap"}"><span>⇄</span>Άλλαξα</button>
+        <button type="button" data-s="skip" data-k="${esc(m)}" aria-pressed="${s === "skip"}"><span>✕</span>Παρέλειψα</button></div>
+      ${s === "swap" ? swapList(cur, m, lg) : ""}
+      ${extrasHTML(m, lg)}</article>`;
+  }
+  const ex = getLog(cur, "meal", EXTRA);
+  h += `<article class="card meal"><h3>${p ? "Κάτι επιπλέον;" : "Τι έφαγα"}</h3><p class="small muted" style="margin:4px 0 0">${p ? "Ό,τι έφαγες ή ήπιες εκτός πλάνου." : "Γεύματα, σνακ, ροφήματα."}</p>${swapList(cur, EXTRA, ex, true)}${extrasHTML(EXTRA, ex)}</article>`;
+  const dy = getLog(cur, "day") || {};
+  const sc = (k, vals, lo, hi) => `<div class="scale${vals ? "" : " num"}" role="group">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-sc="${k}" data-v="${v}" aria-pressed="${dy[k] === v}">${vals ? vals[v - 1] : v}</button>`).join("")}</div><div class="lbl"><span>${lo}</span><span>${hi}</span></div>`;
+  const w = dy.water || 0;
+  h += `<article class="card"><h3>Η μέρα μου</h3>
+    <div class="sec" style="margin-top:12px">Νερό · ${w} ${w === 1 ? "ποτήρι" : "ποτήρια"} <span class="muted small">(${fmt(w * .25, 2)} l)</span></div>
+    <div class="water"><button class="round" type="button" data-water="-1" aria-label="Ένα ποτήρι λιγότερο">−</button><div class="gl">${Array.from({ length: Math.max(8, w) }, (_, i) => `<span class="${i < w ? "on" : ""}"></span>`).join("")}</div><button class="round" type="button" data-water="1" aria-label="Ένα ποτήρι ακόμη">+</button></div>
+    <div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}
+    <div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}
+    <div class="sec">Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, άσκηση, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
+  $("#vToday").innerHTML = h; fillImgs($("#vToday"));
+}
+$("#vToday").addEventListener("click", e => {
+  const t = e.target.closest("button"); if(!t) return; const ds = t.dataset;
+  if(ds.day != null){ cur = ds.day === "0" ? today() : addD(cur, +ds.day); renderToday(); return; }
+  if(ds.s){ const lg = { ...(getLog(cur, "meal", ds.k) || {}) }; lg.s = lg.s === ds.s ? undefined : ds.s; if(lg.s !== "swap") delete lg.sw; putLog(cur, "meal", ds.k, clean(lg)); renderToday(); if(lg.s === "swap" && !lg.sw?.length) openPicker(ds.k); return; }
+  if(ds.pick) return openPicker(ds.pick);
+  if(ds.swdel != null){ const lg = { ...getLog(cur, "meal", ds.k) }; lg.sw = (lg.sw || []).filter((_, i) => i !== +ds.swdel); putLog(cur, "meal", ds.k, clean(lg)); renderToday(); return; }
+  if(ds.photo != null){ photoFor = { day: cur, key: ds.photo }; $("#photoIn").value = ""; $("#photoIn").click(); return; }
+  if(ds.phdel != null) return delPhoto(cur, ds.k, +ds.phdel);
+  if(ds.noteopen != null){ t.hidden = true; const ta = t.closest("article").querySelector("textarea[data-note]"); ta.parentElement.hidden = false; ta.focus(); return; }
+  if(ds.water){ const dy = { ...(getLog(cur, "day") || {}) }; dy.water = Math.max(0, Math.min(30, (dy.water || 0) + +ds.water)); putLog(cur, "day", "", clean(dy)); renderToday(); return; }
+  if(ds.sc){ const dy = { ...(getLog(cur, "day") || {}) }; dy[ds.sc] = dy[ds.sc] === +ds.v ? undefined : +ds.v; putLog(cur, "day", "", clean(dy)); renderToday(); return; }
+  if(ds.rec) return openRecipe(plans.find(p => p.id === ds.pl), ds.rec);
+  if(ds.pdf) return openPdf(ds.pdf);
+});
+$("#vToday").addEventListener("input", e => {
+  const t = e.target;
+  if(t.dataset.note != null){ const lg = { ...(getLog(cur, "meal", t.dataset.note) || {}) }; lg.note = t.value; putLog(cur, "meal", t.dataset.note, clean(lg)); }
+  if(t.dataset.daynote != null){ const dy = { ...(getLog(cur, "day") || {}) }; dy.note = t.value; putLog(cur, "day", "", clean(dy)); }
+});
+const clean = o => { const r = {}; for(const k in o) if(o[k] != null && o[k] !== "" && !(Array.isArray(o[k]) && !o[k].length) && k[0] !== "_") r[k] = o[k]; return r; };
+
+/* photos */
+let photoFor = null;
+$("#photoIn").addEventListener("change", async e => {
+  const f = e.target.files?.[0]; if(!f || !photoFor) return; const { day, key } = photoFor; photoFor = null;
+  toast("Ανέβασμα φωτογραφίας…");
+  try{
+    const b = await shrink(f), path = `${user.id}/${day}-${rnd()}.jpg`;
+    const { error } = await sb.storage.from(CFG.bucket).upload(path, b, { contentType: "image/jpeg" }); if(error) throw error;
+    const lg = { ...(getLog(day, "meal", key) || {}) }; lg.photos = [...(lg.photos || []), path]; await putLog(day, "meal", key, clean(lg), true);
+    if(view === "Today") renderToday();
+  }catch(err){ toast("Η φωτογραφία δεν ανέβηκε."); }
+});
+async function delPhoto(day, key, i){
+  if(!confirm("Να διαγραφεί η φωτογραφία;")) return;
+  const lg = { ...getLog(day, "meal", key) }, p = lg.photos[i];
+  lg.photos = lg.photos.filter((_, j) => j !== i); await putLog(day, "meal", key, clean(lg), true);
+  sb.storage.from(CFG.bucket).remove([p]); renderToday();
+}
+
+/* ---------------- picker: what did you eat ---------------- */
+let pk = null;
+function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
+function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; }
+$("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+function pkResults(){
+  const q = norm(pk.q).trim(), words = q.split(/\s+/).filter(Boolean), hit = s => words.every(w => norm(s).includes(w));
+  if(pk.tab === "r"){
+    const planRecs = []; const p = planFor(cur);
+    if(p) for(const [id, r] of Object.entries(p.recipes || {})) planRecs.push({ id, title: r.title, nut: r.nut, plan: true });
+    const seen = new Set(planRecs.map(r => r.id));
+    const all = [...planRecs, ...(lib.recipes || []).filter(r => !seen.has(r.id))];
+    return all.filter(r => !q || hit(r.title)).slice(0, 60);
+  }
+  if(!q) return [];
+  return (lib.foods || []).filter(f => hit(f.name)).sort((a, b) => norm(a.name).indexOf(words[0]) - norm(b.name).indexOf(words[0]) || a.name.length - b.name.length).slice(0, 60);
+}
+function renderPicker(){
+  const t = pk.tab, s = pk.sel;
+  let h = `<div class="hd"><h3>${pk.key === EXTRA ? "Τι έφαγες;" : `Τι έφαγες στο ${esc(pk.key.toLowerCase())};`}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    <div class="tabs">${[["r", "Συνταγές"], ["f", "Τρόφιμα"], ["t", "Ελεύθερα"]].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>`;
+  if(s){
+    if(s.kind === "r") h += `<p><b>${esc(s.title)}</b></p><div class="sec">Μερίδες</div><div class="scale num">${[.5, 1, 1.5, 2].map(x => `<button type="button" data-x="${x}" aria-pressed="${(pk.x || 1) === x}">${fmt(x)}</button>`).join("")}</div>`;
+    else h += `<p><b>${esc(s.name)}</b><br><span class="small muted">${Math.round(s.per?.kcal || 0)} kcal ανά 100 g</span></p>
+      <div class="amt"><input type="number" inputmode="decimal" id="pkN" placeholder="Ποσότητα" value="${pk.n ?? ""}"><select id="pkU"><option value="g">γραμμάρια</option>${s.unit ? `<option value="u" ${pk.u === "u" ? "selected" : ""}>${esc(s.unit.n)} (${fmt(s.unit.g)} g)</option>` : ""}</select></div>`;
+    h += `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-back>Πίσω</button><button class="btn" style="flex:1" type="button" data-add>Προσθήκη</button></div>`;
+  } else if(t === "t"){
+    h += `<textarea id="pkT" placeholder="π.χ. 2 κομμάτια πίτσα, 1 μπύρα">${esc(pk.txt || "")}</textarea><button class="btn block" style="margin-top:10px" type="button" data-addt>Προσθήκη</button>`;
+  } else {
+    h += `<input type="search" id="pkQ" placeholder="${t === "r" ? "Αναζήτηση συνταγής" : "Αναζήτηση τροφίμου, π.χ. γιαούρτι"}" value="${esc(pk.q)}" autocomplete="off">
+      <ul class="res">${pkResults().map((x, i) => `<li><button type="button" data-res="${i}"><span>${esc(x.title || x.name)}${x.plan ? ` <span class="small" style="color:var(--red-ink)">· από το πλάνο</span>` : ""}</span><small>${t === "r" ? nutTxt(x.nut) : `${Math.round(x.per?.kcal || 0)} kcal/100 g`}</small></button></li>`).join("") || `<li class="small muted" style="padding:12px 2px">${t === "f" && !pk.q ? "Γράψε για να ψάξεις." : "Δεν βρέθηκε. Δοκίμασε άλλη λέξη ή γράψ' το στο «Ελεύθερα»."}</li>`}</ul>`;
+  }
+  $("#sheetIn").innerHTML = h;
+}
+$("#sheetIn").addEventListener("input", e => {
+  if(!pk) return;
+  if(e.target.id === "pkQ"){ pk.q = e.target.value; const pos = e.target.selectionStart; renderPicker(); const q = $("#pkQ"); q.focus(); q.setSelectionRange(pos, pos); }
+  if(e.target.id === "pkN") pk.n = e.target.value;
+  if(e.target.id === "pkT") pk.txt = e.target.value;
+});
+$("#sheetIn").addEventListener("change", e => { if(pk && e.target.id === "pkU") pk.u = e.target.value; });
+$("#sheetIn").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || !pk) return; const ds = b.dataset;
+  if(ds.tab){ pk.tab = ds.tab; pk.sel = null; pk.q = ""; renderPicker(); setTimeout(() => $("#pkQ")?.focus(), 30); return; }
+  if(ds.res != null){ const x = pkResults()[+ds.res]; pk.sel = pk.tab === "r" ? { kind: "r", ...x } : { kind: "f", ...x }; pk.x = 1; pk.n = ""; pk.u = x.unit && pk.tab === "f" ? "u" : "g"; renderPicker(); setTimeout(() => $("#pkN")?.focus(), 30); return; }
+  if(ds.x){ pk.x = +ds.x; renderPicker(); return; }
+  if(ds.back != null){ pk.sel = null; renderPicker(); return; }
+  if(ds.add != null || ds.addt != null){
+    let entry;
+    if(ds.addt != null){ const t = (pk.txt || "").trim(); if(!t) return $("#pkT").focus(); entry = { kind: "t", lbl: t }; }
+    else if(pk.sel.kind === "r"){ const x = pk.x || 1, n = pk.sel.nut; entry = { kind: "r", id: pk.sel.id, lbl: `${pk.sel.title}${x !== 1 ? ` ×${fmt(x)}` : ""}`, x, nut: n ? Object.fromEntries(Object.entries(n).map(([k, v]) => [k, v * x])) : null }; }
+    else { const n = num(pk.n); if(!n || n <= 0) return $("#pkN").focus(); const f = pk.sel, g = pk.u === "u" && f.unit ? n * f.unit.g : n;
+      entry = { kind: "f", id: f.id, g, lbl: pk.u === "u" && f.unit ? `${fmt(n)} ${f.unit.n} ${f.name} (${fmt(g, 0)} g)` : `${fmt(g, 0)} g ${f.name}`, nut: Object.fromEntries(Object.entries(f.per || {}).map(([k, v]) => [k, v * g / 100])) }; }
+    const lg = { ...(getLog(cur, "meal", pk.key) || {}) }; if(pk.key !== EXTRA) lg.s = "swap"; lg.sw = [...(lg.sw || []), entry];
+    putLog(cur, "meal", pk.key, clean(lg)); closeSheet(); renderToday();
+  }
+});
+
+/* ---------------- recipe sheet ---------------- */
+function openRecipe(p, id){
+  const r = p?.recipes?.[id]; if(!r) return; pk = null;
+  $("#sheetIn").innerHTML = `<div class="hd"><h3>${esc(r.title)}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    ${r.photo ? `<img class="hero" alt="" data-p="${esc(r.photo)}">` : ""}
+    ${r.meta ? `<p class="small muted">${esc(r.meta)}</p>` : ""}
+    ${p.showMacros && r.nut?.kcal ? `<p class="small"><b>Ανά μερίδα:</b> ${Math.round(r.nut.kcal)} kcal · Π ${fmt(r.nut.p)} g · Λ ${fmt(r.nut.f)} g · Υ ${fmt(r.nut.c)} g</p>` : ""}
+    <div class="sec">Υλικά για 1 μερίδα</div><ul class="ing">${(r.ings || []).map(i => `<li><span>${esc(i.name)}</span><b>${esc(i.q || "")}</b></li>`).join("")}</ul>
+    ${r.steps?.length ? `<div class="sec">Εκτέλεση</div>${r.notes?.length ? r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("") : ""}<ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}`;
+  $("#sheet").hidden = false; document.body.style.overflow = "hidden"; fillImgs($("#sheetIn"));
+}
+
+/* ---------------- plan view ---------------- */
+function renderPlan(){
+  if(!plans.length){ $("#vPlan").innerHTML = `<h2>Το πλάνο μου</h2><div class="card empty">Η Klarita δεν έχει στείλει ακόμη πλάνο.</div>`; return; }
+  const curP = planFor(today()) || plans[0];
+  if(!planSel || !plans.some(p => p.id === planSel)) planSel = curP.id;
+  const p = plans.find(x => x.id === planSel);
+  let h = `<h2>Το πλάνο μου</h2><div class="wk">${plans.slice(0, 12).map(x => `<button type="button" data-pl="${esc(x.id)}" aria-pressed="${x.id === p.id}">${x.id === curP.id ? "Τρέχον · " : ""}${esc(x.title || dShort(x.start))}</button>`).join("")}</div>`;
+  if(p.goal) h += `<p class="small muted" style="margin-top:0">Στόχος: ${esc(p.goal)}</p>`;
+  if(p.pdf) h += `<button class="btn block line" type="button" data-pdf="${esc(p.pdf)}" style="margin-bottom:12px">Άνοιγμα πλάνου σε PDF</button>`;
+  if(p.note) h += `<div class="card small">${esc(p.note)}</div>`;
+  (p.days || []).forEach((d, i) => {
+    const day = addD(p.start, i), meals = (p.meals || DEF_MEALS).filter(m => d.meals?.[m]?.items?.length || d.meals?.[m]?.name);
+    if(!meals.length) return;
+    h += `<details class="card" ${day === today() ? "open" : ""}><summary><b>${esc(dLong(day))}</b>${p.showMacros && d.nut?.kcal ? ` <span class="small muted">· ${nutTxt(d.nut)}</span>` : ""}</summary>
+      ${meals.map(m => { const ml = d.meals[m]; return `<div style="margin-top:10px"><div class="sec" style="margin:0">${esc(m)}${ml.name ? ` · <span style="color:var(--red-ink)">${esc(ml.name)}</span>` : ""}</div>${itemsHTML(ml.items, p)}</div>`; }).join("")}</details>`;
+  });
+  const recs = Object.entries(p.recipes || {});
+  if(recs.length) h += `<h2 style="margin-top:20px">Συνταγές της εβδομάδας</h2><div class="recs">${recs.map(([id, r]) => `<button class="rc" type="button" data-rec="${esc(id)}" data-pl="${esc(p.id)}">${r.photo ? `<img alt="" data-p="${esc(r.photo)}" loading="lazy">` : `<div class="noimg"></div>`}<span>${esc(r.title)}</span></button>`).join("")}</div>`;
+  $("#vPlan").innerHTML = h; fillImgs($("#vPlan"));
+}
+$("#vPlan").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.rec) return openRecipe(plans.find(p => p.id === b.dataset.pl), b.dataset.rec);
+  if(b.dataset.pl){ planSel = b.dataset.pl; renderPlan(); return; }
+  if(b.dataset.pdf) openPdf(b.dataset.pdf);
+});
+async function openPdf(path){ const w = window.open("", "_blank"); await signed([path]); const u = urlC.get(path); if(w && u) w.location = u; else if(u) location.href = u; else { w?.close(); toast("Το PDF δεν άνοιξε."); } }
+
+/* ---------------- progress ---------------- */
+function bodyRows(){ return [...logs.entries()].filter(([k]) => k.split("|")[1] === "body").map(([k, v]) => ({ day: k.split("|")[0], ...v })).sort((a, b) => a.day.localeCompare(b.day)); }
+function chartSVG(rows, k, unit){
+  const pts = rows.filter(r => r[k] != null); if(pts.length < 2) return `<p class="small muted">${pts.length ? "Χρειάζονται τουλάχιστον 2 μετρήσεις για το γράφημα." : "Δεν υπάρχουν ακόμη μετρήσεις."}</p>`;
+  const W = 340, H = 180, L = 36, R = 10, T = 14, B = 26, d0 = pts[0].day, span = Math.max(1, diffD(pts.at(-1).day, d0));
+  let lo = Math.min(...pts.map(p => p[k])), hi = Math.max(...pts.map(p => p[k])); const pad = Math.max(.5, (hi - lo) * .15); lo -= pad; hi += pad;
+  const x = p => L + (W - L - R) * diffD(p.day, d0) / span, y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const ticks = [lo + pad, (lo + hi) / 2, hi - pad];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Γράφημα ${esc(unit)}">
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#ECE4E4"/><text x="${L - 5}" y="${y(t) + 4}" font-size="10" text-anchor="end" fill="#6F6565">${fmt(t)}</text>`).join("")}
+    <polyline fill="none" stroke="#E3262B" stroke-width="2.4" stroke-linejoin="round" points="${pts.map(p => `${x(p)},${y(p[k])}`).join(" ")}"/>
+    ${pts.map(p => `<circle cx="${x(p)}" cy="${y(p[k])}" r="3.6" fill="#fff" stroke="#E3262B" stroke-width="2"/>`).join("")}
+    <text x="${L}" y="${H - 6}" font-size="10" fill="#6F6565">${esc(dShort(d0))}</text><text x="${W - R}" y="${H - 6}" font-size="10" text-anchor="end" fill="#6F6565">${esc(dShort(pts.at(-1).day))}</text></svg>`;
+}
+function renderProg(){
+  const rows = bodyRows(), K = BODY.find(b => b[0] === progK), have = BODY.filter(b => rows.some(r => r[b[0]] != null));
+  const first = rows.find(r => r[progK] != null), last = [...rows].reverse().find(r => r[progK] != null);
+  const ch = first && last && first !== last ? last[progK] - first[progK] : null;
+  let h = `<h2>Πρόοδος</h2><form class="card" id="bForm"><h3>Νέα μέτρηση</h3>
+    <label class="f" style="margin-top:10px">Ημερομηνία<input type="date" name="day" value="${today()}" max="${today()}"></label>
+    <div class="mets">${BODY.map(([k, l, u]) => `<label class="f">${l} (${u})<input type="text" inputmode="decimal" name="${k}" placeholder="${k === "w" ? "π.χ. 72,5" : ""}"></label>`).join("")}</div>
+    <p class="small muted" style="margin:0 0 10px">Συμπλήρωσε μόνο όσα θέλεις. Καλύτερα το πρωί, πριν το πρωινό.</p>
+    <button class="btn block" type="submit">Αποθήκευση μέτρησης</button><div class="msg" id="bMsg"></div></form>`;
+  if(rows.length){
+    h += `<div class="card chart"><div class="chips">${(have.length ? have : [K]).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === progK}">${l}</button>`).join("")}</div>
+      ${ch != null ? `<p style="margin:2px 0 8px"><b>${ch > 0 ? "+" : ""}${fmt(ch)} ${K[2]}</b> <span class="small muted">από ${esc(dShort(first.day))}</span></p>` : ""}${chartSVG(rows, progK, K[2])}</div>
+      <div class="card"><h3 style="margin-bottom:6px">Ιστορικό</h3><table class="hist"><thead><tr><th>Ημ/νία</th>${have.map(b => `<th>${b[1]}</th>`).join("")}<th></th></tr></thead><tbody>
+      ${[...rows].reverse().map(r => `<tr><td>${esc(dShort(r.day))}</td>${have.map(b => `<td>${fmt(r[b[0]])}</td>`).join("")}<td><button type="button" data-bdel="${esc(r.day)}" aria-label="Διαγραφή μέτρησης">✕</button></td></tr>`).join("")}</tbody></table></div>`;
+  }
+  $("#vProg").innerHTML = h;
+}
+$("#vProg").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.k){ progK = b.dataset.k; renderProg(); }
+  if(b.dataset.bdel){ if(!confirm("Να διαγραφεί η μέτρηση της " + dShort(b.dataset.bdel) + ";")) return; await putLog(b.dataset.bdel, "body", "", null, true); renderProg(); }
+});
+$("#vProg").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, day = f.day.value || today(), o = { ...(getLog(day, "body") || {}) }; let any = false;
+  for(const [k] of BODY){ const v = num(f[k].value); if(f[k].value.trim() === "") continue; if(v == null || v <= 0 || v > 400){ $("#bMsg").textContent = "Έλεγξε τις τιμές."; return f[k].focus(); } o[k] = v; any = true; }
+  if(!any){ $("#bMsg").textContent = "Γράψε τουλάχιστον μία τιμή."; return; }
+  await putLog(day, "body", "", o, true); if(o[progK] == null) progK = Object.keys(o)[0]; renderProg(); toast("Η μέτρηση αποθηκεύτηκε.");
+});
+
+/* ---------------- account ---------------- */
+let installEv = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; if(view === "Acc") renderAcc(); });
+function renderAcc(){
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $("#vAcc").innerHTML = `<h2>Λογαριασμός</h2>
+    <div class="card"><b>${esc(me.name || "")}</b><div class="small muted">${esc(user.email || "")}</div></div>
+    ${standalone ? "" : `<div class="card"><h3>Βάλε την εφαρμογή στο κινητό</h3>
+      ${installEv ? `<button class="btn block" style="margin-top:10px" type="button" data-inst>Εγκατάσταση</button>` :
+      `<p class="small" style="margin-bottom:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`}</div>`}
+    <form class="card" id="cpw"><h3>Αλλαγή κωδικού</h3><label class="f" style="margin-top:10px">Νέος κωδικός<input type="password" name="p" autocomplete="new-password"></label><button class="btn sm ghost" type="submit">Αλλαγή</button><div class="msg" id="cpwMsg"></div></form>
+    <div class="card"><h3>Τα δεδομένά μου</h3><p class="small muted">Συγκατάθεση: ${esc(me.consent_at ? new Date(me.consent_at).toLocaleDateString("el-GR") : "")}</p>
+      <button class="btn sm line" type="button" data-export>Λήψη όλων των δεδομένων μου</button>
+      <p class="small" style="margin:14px 0 6px">Η διαγραφή σβήνει οριστικά τον λογαριασμό, όλες τις καταγραφές και φωτογραφίες σου και ανακαλεί τη συγκατάθεση.</p>
+      <button class="btn sm line danger" type="button" data-delacc>Διαγραφή λογαριασμού</button></div>
+    <button class="btn block ghost" type="button" data-out>Αποσύνδεση</button>`;
+}
+$("#vAcc").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.inst != null && installEv){ installEv.prompt(); installEv = null; }
+  if(b.dataset.export != null){
+    const out = { λογαριασμός: { όνομα: me.name, email: user.email, συγκατάθεση: me.consent_at }, καταγραφές: [...logs.entries()].map(([k, v]) => { const [day, kind, key] = k.split("|"); return { day, kind, key, ...v }; }), πλάνα: plans };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "ta-dedomena-mou.json"; a.click();
+  }
+  if(b.dataset.delacc != null){
+    if(!confirm("Σίγουρα; Θα διαγραφούν οριστικά ο λογαριασμός σου και όλες οι καταγραφές.")) return;
+    if(prompt("Γράψε ΔΙΑΓΡΑΦΗ για επιβεβαίωση") !== "ΔΙΑΓΡΑΦΗ") return;
+    b.disabled = true;
+    try{
+      const { data } = await sb.storage.from(CFG.bucket).list(user.id, { limit: 1000 });
+      if(data?.length) await sb.storage.from(CFG.bucket).remove(data.map(o => `${user.id}/${o.name}`));
+      const { error } = await sb.rpc("portal_delete_me"); if(error) throw error;
+      await sb.auth.signOut().catch(() => {}); alert("Ο λογαριασμός διαγράφηκε."); location.replace(location.pathname);
+    }catch(err){ b.disabled = false; toast("Δεν έγινε η διαγραφή. Επικοινώνησε με την Klarita."); }
+  }
+});
+$("#vAcc").addEventListener("submit", async e => {
+  e.preventDefault(); const v = e.target.p.value, m = $("#cpwMsg"); m.className = "msg";
+  if(v.length < 8){ m.textContent = "Τουλάχιστον 8 χαρακτήρες."; return; }
+  const { error } = await sb.auth.updateUser({ password: v }); if(error){ m.textContent = "Δεν άλλαξε: " + error.message; return; }
+  m.className = "msg ok"; m.textContent = "Ο κωδικός άλλαξε."; e.target.reset();
+});
+
+/* refresh when the app comes back to the foreground (new plan published, other device) */
+document.addEventListener("visibilitychange", async () => { if(document.visibilityState === "visible" && me?.consent_at && !pend.size){ await loadAll(); if($("#sheet").hidden && !document.activeElement?.matches?.("textarea,input")) render(); } });
+
+/* ---------------- boot ---------------- */
+const RECOVERY = /type=recovery/.test(location.hash);
+sb.auth.onAuthStateChange((ev, session) => { if(ev === "PASSWORD_RECOVERY") show("pw"); });
+(async () => {
+  if(RECOVERY) await new Promise(r => setTimeout(r, 400));
+  const { data } = await sb.auth.getSession();
+  if(data.session && RECOVERY){ show("pw"); return; }
+  if(data.session){ if(/access_token|type=signup/.test(location.hash)) history.replaceState(null, "", location.pathname); start(data.session.user); }
+  else { show("auth"); setMode(/invite|signup|new/.test(location.search) ? "up" : "in"); const em = new URLSearchParams(location.search).get("e"); if(em) $("#aForm").e.value = em; }
+})();
+})();
+</script>
+</body>
+</html>

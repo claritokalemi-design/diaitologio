@@ -599,6 +599,27 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .prt .oc.nr{background:#fff!important}.prt .oc .oh{background:#fff!important;border-bottom:1.5px solid #E3262B}
 .prt .dcard .chd{background:#fff!important;color:#C8102E!important;border-bottom:2px solid #E3262B}.prt .dcard .chd *{color:#C8102E!important}.prt .dcard .chd > i{border-color:#E3262B!important;background:#fff!important}
 .prt .cb .nb{background:#fff!important;border:1px solid #DDD3D3}.prt .chips2 span{background:#fff!important;border:1px solid #DDD3D3}
+.ptl{margin:14px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.pthd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.pthd h3{margin:0;font-size:15px;display:flex;gap:6px;align-items:center}.pthd h3 svg{width:17px;height:17px;color:var(--red)}
+.ptl .actions{margin-top:8px}
+.ptok{color:#2E7D4F;font-weight:600;font-size:13px}.ptwait{color:#9A6A00;font-weight:600;font-size:13px}.ptsw{color:#9A6A00}.ptsk{color:var(--mute)}
+.ptinv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ptinv input{flex:1 1 220px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)}
+.ptshare{margin-top:8px}.ptshare textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ptpub{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ptat{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:2px}
+.ptx{border:0;background:none;color:var(--mute);cursor:pointer;font:inherit;font-size:12px;padding:2px 5px;border-radius:6px}.ptx.arm{color:var(--red-ink);background:var(--red-soft)}
+.ptlogs{margin-top:10px;display:grid;gap:8px}
+.ptbox,.ptday{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.ptch{display:block;width:100%;max-width:360px;height:auto;margin:6px 0}
+.pttab{border-collapse:collapse;font-size:12.5px;margin-top:4px}.pttab th,.pttab td{padding:3px 10px 3px 0;text-align:left;border-bottom:1px solid var(--line)}.pttab th{color:var(--mute);font-weight:600}
+.ptdh{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:4px}.ptdh span{color:var(--mute)}
+.ptm{display:grid;grid-template-columns:110px 1fr;gap:8px;font-size:13px;padding:3px 0;border-top:1px dashed var(--line)}
+.ptm>span:last-child{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.ptk{color:var(--mute);font-weight:600}.ptm i{color:var(--ink)}
+.ptsw2{background:#FFF4DA;color:#6b4a00;border-radius:6px;padding:0 6px}
+.ptph{display:flex;gap:6px;flex-wrap:wrap;width:100%}.ptph img{width:72px;height:72px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:var(--chip)}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -3782,6 +3803,227 @@ $("#mp").addEventListener("click", e => {
   if(e.target.id === "mp" || e.target.closest("#mpX") || e.target.closest("#mpNo")) return closeMp();
   if(e.target.closest("#mpOk")) return applyMp();
   if(e.target.closest("#mpDel")){ unlinkPrep(mpS.d, mpS.m, true); closeMp(); touch(); }
+});
+
+/* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
+const PTL_URL = "https://app.klaritakalemi.com/p/";
+const ptl = { cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
+const ptlSb = () => window.__sb || null;
+async function ptlLoad(cid, withLogs){
+  const sb = ptlSb(); if(!sb) return;
+  if(ptl.cid !== cid){ Object.assign(ptl, { cid, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, msg: "", invForm: false, share: "" }); }
+  ptl.ld = true;
+  try{
+    const [i, c, p] = await Promise.all([
+      sb.from("portal_invites").select("*").eq("client_id", cid).maybeSingle(),
+      sb.from("portal_clients").select("*").eq("client_id", cid).maybeSingle(),
+      sb.from("portal_plans").select("id,published_at").eq("client_id", cid)
+    ]);
+    if(ptl.cid !== cid) return;
+    ptl.inv = i.data || null; ptl.cli = c.data || null; ptl.pub = new Map((p.data || []).map(r => [r.id, r.published_at]));
+    if((withLogs || ptl.open) && ptl.cli){ const l = await sb.from("portal_logs").select("day,kind,key,data,updated_at").eq("uid", ptl.cli.uid).order("day", { ascending: false }).limit(2000); ptl.logs = l.data || []; }
+  }catch(_){}
+  ptl.ld = false;
+  if(openClient === cid) ptlDecorate();
+}
+const _ptlRCP = renderClientPage;
+renderClientPage = function(){ _ptlRCP(); ptlDecorate(); if(ptlSb() && openClient && ptl.cid !== openClient) ptlLoad(openClient); };
+function ptlShareText(c, email){
+  const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
+  return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new&e=${encodeURIComponent(email)}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
+}
+function ptlStatus(){
+  if(ptl.cli?.consent_at) return `<span class="ptok">● Ενεργή</span> <span class="msg" style="display:inline">${esc(ptl.cli.email)} · συγκατάθεση ${esc(fmtDate(ptl.cli.consent_at))}</span>`;
+  if(ptl.cli) return `<span class="ptwait">● Έφτιαξε λογαριασμό, δεν έχει δώσει ακόμη συγκατάθεση</span>`;
+  if(ptl.inv) return `<span class="ptwait">● Πρόσκληση σε ${esc(ptl.inv.email)} — περιμένει εγγραφή</span>`;
+  return `<span class="msg" style="display:inline">Δεν έχει πρόσβαση ακόμη.</span>`;
+}
+function ptlSectionHTML(c){
+  const email = ptl.cli?.email || ptl.inv?.email || "";
+  let h = `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3><div>${ptl.ld && !ptl.inv && !ptl.cli ? `<span class="msg" style="display:inline">…</span>` : ptlStatus()}</div></div>`;
+  if(!ptl.inv && !ptl.cli){
+    h += ptl.invForm ? `<form class="ptinv" data-ptl-inv><input type="email" name="e" required placeholder="Email πελάτη" aria-label="Email πελάτη" autocomplete="off"><button class="btn sm" type="submit">Αποστολή πρόσβασης</button><button class="btn sm quiet" type="button" data-ptl="cancelinv">Άκυρο</button></form>`
+      : `<div class="actions"><button class="btn sm" type="button" data-ptl="invite">Δώσε πρόσβαση στην εφαρμογή</button></div>`;
+  } else {
+    h += `<div class="actions">${ptl.cli?.consent_at ? `<button class="btn sm" type="button" data-ptl="logs" aria-expanded="${ptl.open}">${ic("eye")}${ptl.open ? "Κλείσιμο καταγραφών" : "Καταγραφές πελάτη"}</button>` : ""}
+      <button class="btn sm ghost" type="button" data-ptl="share">${ic("copy")}Μήνυμα πρόσκλησης</button>
+      <button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
+    if(ptl.msg){ h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`; ptl.msgShown = true; }
+    if(ptl.share) h += `<div class="ptshare"><textarea readonly rows="7">${esc(ptl.share)}</textarea><div class="actions"><button class="btn sm" type="button" data-ptl="copy">${ic("copy")}Αντιγραφή</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(ptl.share)}">WhatsApp</a><a class="btn sm ghost" target="_blank" rel="noopener" href="viber://forward?text=${encodeURIComponent(ptl.share)}">Viber</a><a class="btn sm ghost" href="mailto:${esc(email)}?subject=${encodeURIComponent("Το πλάνο σου στο κινητό")}&body=${encodeURIComponent(ptl.share)}">Email</a></div></div>`;
+  }
+  if(ptl.msg && !ptl.msgShown) h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`;
+  ptl.msgShown = false;
+  if(ptl.open && ptl.cli) h += ptlLogsHTML();
+  return h;
+}
+function ptlDecorate(){
+  if(!ptlSb() || !openClient) return;
+  const page = $("#cliPage"); if(!page || page.hidden) return;
+  const c = clients.find(x => x.id === openClient); if(!c) return;
+  let sec = $("#ptlSec");
+  if(!sec){ sec = document.createElement("section"); sec.id = "ptlSec"; sec.className = "ptl"; const m = $("#cmsg"); m ? m.after(sec) : page.appendChild(sec); }
+  sec.innerHTML = ptl.cid === openClient ? ptlSectionHTML(c) : `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3><span class="msg" style="display:inline">…</span></div>`;
+  ptlPhotos(sec);
+  page.querySelectorAll(".plan[data-id]").forEach(card => {
+    const row = card.querySelector(".actions"); if(!row || row.querySelector("[data-ptl-pub]")) return;
+    const id = card.dataset.id, at = ptl.pub.get(id), busy = ptl.busy.has(id);
+    const span = document.createElement("span"); span.className = "ptpub";
+    span.innerHTML = `<button class="btn sm ${at ? "ghost" : ""}" type="button" data-ptl-pub="${esc(id)}" ${busy ? "disabled" : ""}>${ic("open")}${busy ? "Αποστολή…" : at ? "Ενημέρωση στον πελάτη" : "Στον πελάτη"}</button>${at ? `<span class="ptat">στάλθηκε ${esc(fmtDate(at))}<button type="button" class="ptx" data-ptl-unpub="${esc(id)}" title="Απόσυρση από την εφαρμογή" aria-label="Απόσυρση από την εφαρμογή">✕</button></span>` : ""}`;
+    row.appendChild(span);
+  });
+}
+/* plan → self-contained snapshot for the client's phone */
+function ptlRecipe(r){
+  const notes = [], steps = [];
+  (r.steps || []).forEach(s => { const m = String(s).match(/^\d+\.\s*(.*)$/); m ? steps.push(m[1]) : notes.push(String(s)); });
+  const ings = recipeRows(r, 1).map(x => ({ name: x.name, q: x.q || "" }));
+  return { title: r.title, meta: [r.min ? `${r.min} λεπτά` : "", r.diff || ""].filter(Boolean).join(" · "), nut: r.nut ? { kcal: +r.nut.kcal || 0, p: +r.nut.p || 0, f: +r.nut.f || 0, c: +r.nut.c || 0 } : null, ings, notes, steps, photoId: (String(r.photo || "").match(/_blob\/([0-9a-f]{32})/) || [])[1] || "" };
+}
+function ptlSnap(p){
+  const meals = p.meals || MEALS, recs = {}, showMacros = p.showMacros !== false && !p.qual && p.layout !== "simple";
+  const was = QUAL; QUAL = !!p.qual;
+  try{
+    const days = (p.days || []).map(d => {
+      const o = { meals: {} }, all7 = [];
+      for(const m of meals){
+        const its = d.items?.[m] || [], nm = d.mph?.[m]?.name || "";
+        if(!its.length && !nm) continue;
+        o.meals[m] = { ...(nm ? { name: nm } : {}), items: its.map(it => {
+          if(it.r && !recs[it.r]){ const r = recOf(it.r); if(r) recs[it.r] = ptlRecipe(r); }
+          const x = { lbl: itemLabel(it) };
+          if(it.r && recs[it.r]) x.r = it.r;
+          if((it.note || "").trim()) x.note = it.note.trim();
+          if(it.alts?.length) x.alts = it.alts.map(a => altTxt(a));
+          return x;
+        }), ...(showMacros ? { nut: sumNut(its) } : {}) };
+        all7.push(...its);
+      }
+      if(showMacros) o.nut = sumNut(all7);
+      return o;
+    });
+    return { v: 1, kind: "builder", title: weekLabel(p.start), start: p.start, goal: p.goal || "", meals, showMacros, days, recipes: recs };
+  } finally { QUAL = was; }
+}
+async function ptlCopy(sb, from, to, have){
+  if(have.has(to)) return true;
+  const { data, error } = await sb.storage.from("assets").download(from); if(error || !data) return false;
+  const up = await sb.storage.from("portal").upload(to, data, { contentType: data.type || "image/jpeg", upsert: true });
+  if(!up.error) have.add(to); return !up.error;
+}
+async function ptlLibrary(sb){
+  const foods = [...myFoods, ...GRF].map(f => ({ id: f.id, name: f.name, per: Object.fromEntries(["kcal","p","f","c"].filter(k => f.per?.[k] != null).map(k => [k, Math.round(Number(f.per[k]) * 10) / 10])), ...(f.unit ? { unit: f.unit } : {}) }));
+  const recipes = all.filter(r => r.title).map(r => ({ id: r.id, title: r.title, ...(r.nut?.kcal ? { nut: { kcal: +r.nut.kcal || 0, p: +r.nut.p || 0, f: +r.nut.f || 0, c: +r.nut.c || 0 } } : {}) }));
+  await sb.from("portal_library").upsert({ id: "main", data: { recipes, foods }, updated_at: new Date().toISOString() }, { onConflict: "id" });
+}
+async function ptlPublish(p){
+  const sb = ptlSb(); if(!sb || ptl.busy.has(p.id)) return;
+  ptl.busy.add(p.id); ptl.msg = ""; ptlDecorate();
+  try{
+    const cid = p.client, dir = `c/${cid}`;
+    const ls = await sb.storage.from("portal").list(dir, { limit: 1000 }); const have = new Set((ls.data || []).map(o => `${dir}/${o.name}`));
+    let snap, miss = 0;
+    if(isBuilt(p)){
+      snap = ptlSnap(p);
+      for(const r of Object.values(snap.recipes)){ if(r.photoId){ const to = `${dir}/${r.photoId}`; if(await ptlCopy(sb, r.photoId, to, have)) r.photo = to; else miss++; } delete r.photoId; }
+    } else {
+      if(!p.pdfId) throw new Error("no pdf");
+      const to = `${dir}/${p.pdfId}.pdf`; if(!(await ptlCopy(sb, p.pdfId, to, have))) throw new Error("pdf");
+      const wm = String(p.week || "").match(/(\d{1,2})\.(\d{1,2})\.?\s*[–-]\s*\d{1,2}\.\d{1,2}\.(\d{4})/);
+      const st = p.start || (wm ? `${wm[3]}-${wm[2].padStart(2, "0")}-${wm[1].padStart(2, "0")}` : null) || (() => { const d = new Date(String(p.addedAt || new Date().toISOString()).slice(0, 10) + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
+      snap = { v: 1, kind: "pdf", title: p.week || weekLabel(st), start: st, goal: p.goal || "", meals: [], days: [], recipes: {}, pdf: to };
+    }
+    const { error } = await sb.from("portal_plans").upsert({ id: p.id, client_id: cid, start: snap.start, data: snap, published_at: new Date().toISOString() }, { onConflict: "id" });
+    if(error) throw error;
+    ptlLibrary(sb).catch(() => {});
+    ptl.pub.set(p.id, new Date().toISOString());
+    ptl.msg = `Το πλάνο ${snap.title} είναι στο κινητό του πελάτη.${miss ? ` (${miss} φωτογραφίες δεν αντιγράφηκαν)` : ""}${!ptl.inv && !ptl.cli ? " Δώσε του και πρόσβαση για να το δει." : ""}`;
+  }catch(err){ ptl.msg = "Δεν στάλθηκε. Δοκίμασε ξανά" + (/relation|does not exist|schema/i.test(err?.message || "") ? " — λείπει η ρύθμιση της βάσης (portal.sql)." : "."); }
+  ptl.busy.delete(p.id); if(openClient === p.client){ renderClientPage(); }
+}
+async function ptlUnpublish(id, btn){
+  const sb = ptlSb(); if(!sb) return;
+  if(!btn.classList.contains("arm")){ btn.classList.add("arm"); btn.textContent = "Απόσυρση;"; setTimeout(() => { btn.classList.remove("arm"); btn.textContent = "✕"; }, 5000); return; }
+  await sb.from("portal_plans").delete().eq("id", id); ptl.pub.delete(id); ptl.msg = "Το πλάνο αποσύρθηκε από την εφαρμογή."; renderClientPage();
+}
+/* client's logs */
+const PTL_BODY = [["w","Βάρος","kg"],["waist","Μέση","cm"],["hips","Γοφοί","cm"],["chest","Στήθος","cm"],["arm","Μπράτσο","cm"],["thigh","Μηρός","cm"]];
+const PTL_MOOD = ["😞","🙁","😐","🙂","😄"];
+const ptlN = v => v == null ? "" : String(Math.round(v * 10) / 10).replace(".", ",");
+function ptlLogsHTML(){
+  if(!ptl.logs) return `<div class="msg">Φόρτωση…</div>`;
+  const L = ptl.logs, body = L.filter(r => r.kind === "body").sort((a, b) => a.day.localeCompare(b.day));
+  const today = new Date(); today.setHours(12); const iso = d => d.toISOString().slice(0, 10);
+  let h = `<div class="ptlogs">`;
+  if(body.length){
+    const have = PTL_BODY.filter(b => body.some(r => r.data[b[0]] != null));
+    const w = body.filter(r => r.data.w != null);
+    let svg = "";
+    if(w.length > 1){ const W = 320, H = 90, d0 = new Date(w[0].day), span = Math.max(1, (new Date(w.at(-1).day) - d0) / 864e5); let lo = Math.min(...w.map(r => r.data.w)), hi = Math.max(...w.map(r => r.data.w)); if(hi - lo < 1){ lo -= .5; hi += .5; }
+      const pts = w.map(r => `${(6 + (W - 12) * ((new Date(r.day) - d0) / 864e5) / span).toFixed(1)},${(8 + (H - 16) * (1 - (r.data.w - lo) / (hi - lo))).toFixed(1)}`).join(" ");
+      const P = pts.split(" ").map(x => x.split(",").map(Number)), lab = (xy, v, a) => `<text x="${xy[0]}" y="${xy[1] - 6}" font-size="10" text-anchor="${a}" fill="var(--mute)">${ptlN(v)}</text>`;
+      svg = `<svg class="ptch" viewBox="0 -6 ${W} ${H + 6}" aria-label="Βάρος"><polyline fill="none" stroke="var(--red)" stroke-width="2.2" points="${pts}"/>${P.map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="var(--red)"/>`).join("")}${lab(P[0], w[0].data.w, "start")}${lab(P.at(-1), w.at(-1).data.w, "end")}</svg>`; }
+    const ch = w.length > 1 ? w.at(-1).data.w - w[0].data.w : null;
+    h += `<div class="ptbox"><b>Μετρήσεις</b>${ch != null ? ` <span class="msg" style="display:inline">· βάρος ${ch > 0 ? "+" : ""}${ptlN(ch)} kg από ${esc(fmtDate(w[0].day))}</span>` : ""}${svg}
+      <table class="pttab"><tr><th>Ημ/νία</th>${have.map(b => `<th>${b[1]} (${b[2]})</th>`).join("")}</tr>${[...body].reverse().slice(0, 12).map(r => `<tr><td>${esc(fmtDate(r.day))}</td>${have.map(b => `<td>${ptlN(r.data[b[0]])}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  }
+  const byDay = new Map(); for(const r of L){ if(r.kind === "body") continue; (byDay.get(r.day) || byDay.set(r.day, []).get(r.day)).push(r); }
+  const days = []; for(let i = 0; i < ptl.days; i++){ const d = new Date(today); d.setDate(d.getDate() - i); days.push(iso(d)); }
+  const S = { ok: ["✓", "ptok", "όπως το πλάνο"], swap: ["⇄", "ptsw", "άλλαξε"], skip: ["✕", "ptsk", "παρέλειψε"] };
+  let any = false;
+  for(const day of days){
+    const rs = byDay.get(day); if(!rs?.length) continue; any = true;
+    const dy = rs.find(r => r.kind === "day")?.data || {}, meals = rs.filter(r => r.kind === "meal");
+    const pl = ptlPlanFor(day), order = pl ? (pl.meals || MEALS) : MEALS;
+    meals.sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
+    const dn = ["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"][new Date(day + "T12:00:00").getDay()];
+    h += `<div class="ptday"><div class="ptdh"><b>${dn} ${esc(fmtDate(day))}</b><span>${dy.water != null ? `💧 ${dy.water} ποτ.` : ""}${dy.hunger ? ` · πείνα ${dy.hunger}/5` : ""}${dy.mood ? ` · ${PTL_MOOD[dy.mood - 1]}` : ""}</span></div>
+      ${meals.map(m => { const d = m.data, s = S[d.s]; return `<div class="ptm"><span class="ptk">${esc(m.key === "Έξτρα" ? "Εκτός πλάνου" : m.key)}</span><span>${s ? `<b class="${s[1]}">${s[0]} ${s[2]}</b>` : ""}${(d.sw || []).map(x => `<span class="ptsw2">${esc(x.lbl)}${x.nut?.kcal != null ? ` · ${Math.round(x.nut.kcal)} kcal` : ""}</span>`).join("")}${d.note ? `<i>«${esc(d.note)}»</i>` : ""}${(d.photos || []).length ? `<span class="ptph">${d.photos.map(p => `<img alt="Φωτογραφία γεύματος" data-ptp="${esc(p)}">`).join("")}</span>` : ""}</span></div>`; }).join("")}
+      ${dy.note ? `<div class="ptm"><span class="ptk">Σημείωση</span><i>«${esc(dy.note)}»</i></div>` : ""}</div>`;
+  }
+  if(!any) h += `<div class="msg">Καμία καταγραφή τις τελευταίες ${ptl.days} μέρες.</div>`;
+  h += `<div class="actions" style="margin-top:8px"><button class="btn sm quiet" type="button" data-ptl="older">Παλαιότερες μέρες</button><button class="btn sm quiet" type="button" data-ptl="reload">Ανανέωση</button></div></div>`;
+  return h;
+}
+function ptlPlanFor(day){ return plans.filter(p => isBuilt(p) && p.start && p.start <= day && addDays(p.start, 6) >= day).sort((a, b) => b.start.localeCompare(a.start))[0]; }
+const ptlUrls = new Map();
+async function ptlPhotos(root){
+  const sb = ptlSb(); const imgs = [...root.querySelectorAll("img[data-ptp]")]; if(!sb || !imgs.length) return;
+  const need = [...new Set(imgs.map(i => i.dataset.ptp).filter(p => !ptlUrls.has(p)))];
+  if(need.length){ const { data } = await sb.storage.from("portal").createSignedUrls(need, 3600); (data || []).forEach(d => d.signedUrl && ptlUrls.set(d.path, d.signedUrl)); }
+  imgs.forEach(i => { const u = ptlUrls.get(i.dataset.ptp); if(u){ i.src = u; i.onclick = () => window.open(u, "_blank"); } });
+}
+$("#cliPage").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-ptl-inv]"); if(!f) return; e.preventDefault();
+  const sb = ptlSb(), c = clients.find(x => x.id === openClient), email = f.e.value.trim().toLowerCase(); if(!sb || !c) return;
+  if(!/^\S+@\S+\.\S+$/.test(email)){ f.e.focus(); return; }
+  f.querySelector("button").disabled = true;
+  const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name }, { onConflict: "email" });
+  if(error){ ptl.msg = /exist|relation|schema/i.test(error.message) ? "Λείπει η ρύθμιση της βάσης (portal.sql)." : "Δεν αποθηκεύτηκε: " + error.message; ptlDecorate(); return; }
+  ptl.invForm = false; ptl.share = ptlShareText(c, email); ptl.msg = "Στείλε στον πελάτη το παρακάτω μήνυμα.";
+  ptlLoad(c.id);
+});
+$("#cliPage").addEventListener("click", async e => {
+  const pub = e.target.closest("[data-ptl-pub]"); if(pub){ const p = plans.find(x => x.id === pub.dataset.ptlPub); if(p) ptlPublish(p); return; }
+  const un = e.target.closest("[data-ptl-unpub]"); if(un) return ptlUnpublish(un.dataset.ptlUnpub, un);
+  const b = e.target.closest("[data-ptl]"); if(!b) return;
+  const a = b.dataset.ptl, sb = ptlSb(), c = clients.find(x => x.id === openClient); if(!sb || !c) return;
+  if(a === "invite"){ ptl.invForm = true; ptl.msg = ""; ptlDecorate(); $("#ptlSec input")?.focus(); }
+  if(a === "cancelinv"){ ptl.invForm = false; ptlDecorate(); }
+  if(a === "share"){ ptl.share = ptl.share ? "" : ptlShareText(c, ptl.cli?.email || ptl.inv?.email || ""); ptlDecorate(); }
+  if(a === "copy"){ try{ await navigator.clipboard.writeText(ptl.share); ptl.msg = "Αντιγράφηκε."; }catch(_){ $("#ptlSec textarea")?.select(); } ptlDecorate(); }
+  if(a === "logs"){ ptl.open = !ptl.open; ptlDecorate(); if(ptl.open) ptlLoad(c.id, true); }
+  if(a === "older"){ ptl.days += 14; ptlDecorate(); }
+  if(a === "reload"){ ptl.logs = null; ptlDecorate(); ptlLoad(c.id, true); }
+  if(a === "revoke"){
+    if(!b.classList.contains("arm")){ b.classList.add("arm"); b.innerHTML = ic("del") + "Σίγουρα; Σβήνει λογαριασμό, καταγραφές & φωτογραφίες"; setTimeout(() => { if(b.isConnected){ b.classList.remove("arm"); b.innerHTML = ic("del") + "Αφαίρεση πρόσβασης"; } }, 6000); return; }
+    b.disabled = true;
+    try{
+      for(const dir of [`c/${c.id}`, ptl.cli?.uid].filter(Boolean)){ const { data } = await sb.storage.from("portal").list(dir, { limit: 1000 }); if(data?.length) await sb.storage.from("portal").remove(data.map(o => `${dir}/${o.name}`)); }
+      const { error } = await sb.rpc("portal_delete_client", { cid: c.id }); if(error) throw error;
+      ptl.msg = "Η πρόσβαση και τα δεδομένα της εφαρμογής διαγράφηκαν."; ptl.share = ""; ptl.open = false; ptl.logs = null;
+    }catch(_){ ptl.msg = "Δεν έγινε η διαγραφή. Δοκίμασε ξανά."; }
+    ptlLoad(c.id);
+  }
 });
 </script>
 
