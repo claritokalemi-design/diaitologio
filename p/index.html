@@ -370,7 +370,7 @@ async function mfaGate(){
   let aal = null; try{ aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data; }catch(_){}
   const { data: fl } = await sb.auth.mfa.listFactors().catch(() => ({ data: null }));
   const f = (fl?.totp || []).find(x => x.status === "verified");
-  const { data: req } = await sb.rpc("portal_mfa_required").catch(() => ({ data: true }));
+  let req = true; try{ const r = await sb.rpc("portal_mfa_required"); if(!r.error) req = r.data; }catch(_){}
   mfaState = { has: !!f, req: req !== false };
   if(aal?.currentLevel === "aal2") return true;
   if(f){ mfaCode(f); return false; }
@@ -415,6 +415,10 @@ async function mfaEnroll(forced){
 
 /* ---------------- data ---------------- */
 async function start(u){
+  try{ await startInner(u); }
+  catch(err){ console.error(err); $("#boot").innerHTML = `<div class="card" style="max-width:360px;text-align:center"><p>Κάτι δεν πήγε καλά κατά τη φόρτωση.</p><button class="btn block" type="button" onclick="location.reload()">Δοκίμασε ξανά</button><button class="link" type="button" data-out>Αποσύνδεση</button></div>`; show("boot"); }
+}
+async function startInner(u){
   user = u; show("boot");
   const { data, error } = await sb.from("portal_clients").select("*").eq("uid", u.id).maybeSingle();
   if(error || !data){ show("nolink"); return; }
