@@ -633,6 +633,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cnote{display:grid;grid-template-columns:90px 1fr auto;gap:8px;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
 .cidet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.cidet summary{cursor:pointer;font-size:13.5px}
 .cis{margin-top:8px}.cis h4{margin:0 0 4px;font-size:12.5px;color:var(--red-ink)}.ciq{display:grid;grid-template-columns:minmax(160px,40%) 1fr;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}.ciq span{color:var(--mute)}.ciq b{font-weight:500}
+.dclr{display:block;width:100%;margin:6px 0 0;padding:4px 8px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1928,6 +1929,7 @@ function renderEditor(){
   $("#eGrid").innerHTML = ed.days.map((day, d) => {
     const t = sumNut(dayItems(ed, d));
     return `<section class="dcol" aria-label="${DAYN[d]}"><header><b>${DAYN[d]}</b><span>${dm(addDays(ed.start, d))}</span>
+      <button class="mclr dclr" type="button" data-dclr="${d}" title="Σβήνει όλες τις καταχωρήσεις της ημέρας (τα γεύματα μένουν)">Καθαρισμός ημέρας</button>
       <select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></header>
       ${meals.map(m => { const its = day.items?.[m] || []; if((day.off || []).includes(m) && !its.length) return "";
         const pf = prepFrom(ed, d, m); if(pf) return `<div class="mslot mpl"><div class="ml"><span class="mfold">${esc(m)}</span><button class="moff" type="button" data-mpun="${d}|${esc(m)}" title="Αποσύνδεση: γίνεται κανονικό γεύμα που αλλάζεις ελεύθερα">αποσύνδεση</button></div>
@@ -2117,6 +2119,9 @@ $("#eGrid").addEventListener("click", e => {
   const mphx = e.target.closest("[data-mphx]"); if(mphx){ const [d, m] = mphx.dataset.mphx.split("|"); if(ed.days[+d].mph){ delete ed.days[+d].mph[m]; if(!Object.keys(ed.days[+d].mph).length) delete ed.days[+d].mph; } return touch(); }
   const mpb = e.target.closest("[data-mp]"); if(mpb){ const [d, m] = mpb.dataset.mp.split("|"); openMp(+d, m); return; }
   const mpu = e.target.closest("[data-mpun]"); if(mpu){ const [d, m] = mpu.dataset.mpun.split("|"), f = prepFrom(ed, +d, m); if(f){ const s = ed.days[f[0]].prep[f[1]]; s.to = s.to.filter(([a, b]) => !(a === +d && b === m)); if(!s.to.length) delete ed.days[f[0]].prep[f[1]]; delete ed.days[+d].prepFrom[m]; } return touch(); }
+  const dc = e.target.closest("[data-dclr]"); if(dc){ const day = ed.days[+dc.dataset.dclr];
+    if(!dc.classList.contains("arm")){ dc.classList.add("arm"); dc.textContent = "Σίγουρα; Σβήνει όλη τη μέρα"; clearTimeout(dc._t); dc._t = setTimeout(() => { dc.classList.remove("arm"); dc.textContent = "Καθαρισμός ημέρας"; }, 5000); return; }
+    for(const m of Object.keys(day.items || {})) day.items[m] = []; delete day.mph; return touch(); }
   const mc = e.target.closest("[data-mclr]"); if(mc){ const [d, m] = mc.dataset.mclr.split("|"), day = ed.days[+d];
     if(!mc.classList.contains("arm")){ mc.classList.add("arm"); mc.textContent = "Σίγουρα;"; clearTimeout(mc._t); mc._t = setTimeout(() => { mc.classList.remove("arm"); mc.textContent = "Καθαρισμός"; }, 5000); return; }
     day.items[m] = []; if(day.mph){ delete day.mph[m]; if(!Object.keys(day.mph).length) delete day.mph; } return touch(); }
