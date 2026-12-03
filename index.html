@@ -919,7 +919,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="editor" class="editor" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle">
   <div class="ebar">
     <div class="et"><b id="eTitle"></b><small id="eSave" role="status"></small></div>
-    <label class="ef">Εβδομάδα από<input type="date" id="eStart"></label>
+    <label class="ef" title="Η ημερομηνία από την οποία ισχύει το πλάνο· η Ημέρα 1 είναι αυτή η ημερομηνία">Ισχύει από<input type="date" id="eStart"></label>
     <label class="ef grow">Στόχος<input id="eGoal" autocomplete="off"></label>
     <button class="btn sm ghost" id="eSet" type="button" aria-expanded="false" aria-controls="ePanel" aria-haspopup="true"><span id="eSetI"></span>Ρυθμίσεις πλάνου ▾</button>
     <button class="btn sm ghost" id="eView" type="button">Προεπισκόπηση</button>
@@ -1742,7 +1742,7 @@ $("#fileIn").addEventListener("change", async e => {
 });
 
 /* ---------- plan builder ---------- */
-const DAYN = ["Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο","Κυριακή"];
+const DAYN = ["Ημέρα 1","Ημέρα 2","Ημέρα 3","Ημέρα 4","Ημέρα 5","Ημέρα 6","Ημέρα 7"];
 const PORT = [0.5,0.75,1,1.25,1.5,2];
 const num = s => parseFloat(String(s).replace(",", "."));
 const fmtN = v => String(Math.round(v * 100) / 100).replace(".", ",");
@@ -1750,6 +1750,7 @@ const fmtK = v => Math.round(v).toLocaleString("el-GR");
 function addDays(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
 const dm = iso => iso ? `${iso.slice(8,10)}.${iso.slice(5,7)}` : "";
 const weekLabel = iso => `${dm(iso)} – ${dm(addDays(iso,6))}.${addDays(iso,6).slice(0,4)}`;
+const effLabel = iso => `Ισχύει από ${dm(iso)}.${String(iso).slice(0,4)}`;
 function nextMonday(){ const d = new Date(); d.setHours(12); const k = ((8 - d.getDay()) % 7) || 7; d.setDate(d.getDate() + k); return d.toISOString().slice(0,10); }
 function scaleQ(q, x){ const m = String(q||"").match(/^([\d.,]+)\s*(.*)$/); if(!m || /πρέζα/.test(m[2]) || x === 1) return q; return `${fmtN(num(m[1]) * x)} ${m[2]}`.trim(); }
 const recOf = id => all.find(r => r.id === id);
@@ -1954,7 +1955,7 @@ function slotTail(its, d, m){
   return `${slotCheck(its, m)}
         ${its.length ? (pl?.kind === "src" ? `<button class="mpsrcb" type="button" data-mp="${d}|${esc(m)}">${ic("pot")}<span><b>Meal prep · ${pl.n} μερίδες</b><small>και για: ${esc(pl.txt)} — πάτα για αλλαγή</small></span></button>` : `<button class="svb mpb0" type="button" data-mp="${d}|${esc(m)}">${ic("pot")} Meal prep σε άλλες μέρες…</button>`) : ""}
         ${its.length ? (cpOpen === `${d}|${m}` ? `<div class="cpm" data-cpf="${d}|${esc(m)}"><div class="cpt">Επικόλληση «${esc(m)}» σε:</div>
-          <div class="cpd">${DAYN.map((n, k) => k === d ? "" : `<label><input type="checkbox" value="${k}"> ${n.slice(0,3)}</label>`).join("")}<button class="lk" type="button" data-cpall="1">όλες</button></div>
+          <div class="cpd">${DAYN.map((n, k) => k === d ? "" : `<label><input type="checkbox" value="${k}"> Ημ. ${k + 1}</label>`).join("")}<button class="lk" type="button" data-cpall="1">όλες</button></div>
           <div class="cpd"><label><input type="radio" name="cpmode" value="add" checked> Προσθήκη</label><label><input type="radio" name="cpmode" value="rep"> Αντικατάσταση</label></div>
           <div class="cpd"><button class="btn sm" type="button" data-cpgo="1">Επικόλληση</button><button class="tdel" type="button" data-cpx="1" aria-label="Άκυρο">✕</button></div></div>`
           : `<button class="svb" type="button" data-cp="${d}|${esc(m)}">⧉ Επικόλληση και σε άλλες μέρες</button>`) : ""}
@@ -3416,7 +3417,7 @@ function builtPages(p, c){
   const pages = [];
   // overview
   pages.push(`${pageHead("Η εβδομάδα μου", "Εβδομαδιαίο πλάνο διατροφής")}
-    <div class="chips2"><span><b>Πελάτης:</b> ${esc(c?.name || "")}</span>${p.goal ? `<span><b>Στόχος:</b> ${esc(p.goal)}</span>` : ""}<span><b>Εβδομάδα:</b> ${esc(weekLabel(p.start))}</span></div>
+    <div class="chips2"><span><b>Πελάτης:</b> ${esc(c?.name || "")}</span>${p.goal ? `<span><b>Στόχος:</b> ${esc(p.goal)}</span>` : ""}<span><b>Ισχύει από:</b> ${esc(dm(p.start))}.${esc(String(p.start).slice(0,4))}</span></div>
     <div class="ovg" style="grid-template-columns:96px repeat(7,1fr);grid-template-rows:auto repeat(${meals.length},1fr)">
       <div></div>${DAYN.map((n, d) => `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
       ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => {
@@ -3454,15 +3455,15 @@ function builtPages(p, c){
   });
   // recipe book blocks (paginated later)
   const blocks = recIds.map(id => recOf(id)).filter(Boolean).map((r, i) => {
-    const used = []; p.days.forEach((day, d) => (p.meals || MEALS).forEach(m => { if((day.items?.[m] || []).some(it => it.r === r.id)) used.push(DAYN[d].slice(0,3)); }));
+    const used = []; p.days.forEach((day, d) => (p.meals || MEALS).forEach(m => { if((day.items?.[m] || []).some(it => it.r === r.id)) used.push(d + 1); }));
     const notes = [], steps = [];
     (r.steps || []).forEach(s => { const mm = s.match(/^\d+\.\s*(.*)$/); mm ? steps.push(mm[1]) : notes.push(s); });
-    return `<div class="rb" data-rid="${esc(r.id)}"><img alt="" src="${esc(r.photo)}"><div><div class="rt2"><b>${i + 1}.</b> ${esc(r.title)}</div><div class="ru">${r.min ? `⏱ ${r.min}′ · ${esc(r.diff || "")} · ` : ""}${[...new Set(used)].join(", ")}</div></div>
+    return `<div class="rb" data-rid="${esc(r.id)}"><img alt="" src="${esc(r.photo)}"><div><div class="rt2"><b>${i + 1}.</b> ${esc(r.title)}</div><div class="ru">${r.min ? `⏱ ${r.min}′ · ${esc(r.diff || "")} · ` : ""}${used.length ? `${new Set(used).size > 1 ? "Ημέρες" : "Ημέρα"} ${[...new Set(used)].join(", ")}` : ""}</div></div>
       ${(r.ings || []).length ? `<div class="rig"><b>Υλικά${(r.servings || 1) > 1 ? ` (${r.servings} μερίδες)` : ""}:</b> ${r.ings.map(i => `${esc(i.q || "")} ${esc(i.name)}`.trim()).join(" · ")}</div>` : ""}
       ${notes.map(n => `<p>${esc(n)}</p>`).join("")}${steps.length ? `<ol>${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}</div>`;
   });
   const shop = shopList(p);
-  const shopHTML = `${pageHead("Λίστα για ψώνια", `Εβδομάδα ${esc(weekLabel(p.start))}<br>${who}`)}
+  const shopHTML = `${pageHead("Λίστα για ψώνια", `${esc(effLabel(p.start))} · ${esc(weekLabel(p.start))}<br>${who}`)}
     <div class="shopc">${shop.cats.map(cat => `<div class="cat${cat.items.size <= 12 ? " sm" : ""}"><h4>${esc(cat.n)}</h4>${[...cat.items.values()].map(it => `<div class="si"><i></i><span>${esc(it.nm)}</span><b>${QUAL ? "" : esc(it.qs.join(" + "))}</b></div>`).join("")}</div>`).join("")}
       ${shop.spices.length ? `<div class="cat"><h4>Μπαχαρικά &amp; αρτύματα</h4><div class="sp">${shop.spices.map(esc).join(" · ")}</div></div>` : ""}
       ${shop.free.length ? `<div class="cat"><h4>Επιπλέον</h4>${shop.free.map(([t, n]) => `<div class="si"><i></i><span>${esc(t)}</span><b>${n > 1 ? `×${n}` : ""}</b></div>`).join("")}</div>` : ""}</div>
@@ -3481,7 +3482,7 @@ function onePageHTML(p, c, withIngs){
     return `<div class="oi"><b>${esc(r.title)}</b>${it.dessert ? DSR() : ""}${x !== 1 ? ` ×${fmtN(x)}` : ""}${no}${(it.note || "").trim() ? `<div class="alts">✎ ${esc(it.note.trim())}</div>` : ""}${withIngs && (r.ings || []).length ? `<ul>${r.ings.map(i => `<li>${QUAL ? "" : esc(scaleQ(i.q, x)) + " "}${esc(i.name)}</li>`).join("")}</ul>` : ""}</div>`;
   }).join("");
   const who = `${esc(c?.name || "")}${p.goal ? ` · <em>Στόχος:</em> ${esc(p.goal)}` : ""}`;
-  return `${pageHead("Το πλάνο της εβδομάδας μου", `Εβδομάδα ${esc(weekLabel(p.start))}<br>${who}`)}
+  return `${pageHead("Το πλάνο της εβδομάδας μου", `${esc(effLabel(p.start))} · ${esc(weekLabel(p.start))}<br>${who}`)}
     <div class="one" style="grid-template-columns:78px repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(${meals.length},auto)${mac ? " auto" : ""}">
       <div></div>${DAYN.map((n, d) => `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
       ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => { const its = day.items?.[m] || [], pl = prepLabel(p, dd, m); const smn = mphOf(day, m)?.name; return its.length ? `<div class="oc">${smn ? `<b class="smn">${esc(smn)}</b>` : ""}${pl ? `<em class="mpo">${ic("pot")}${pl.kind === "src" ? `meal prep ×${pl.n}` : "από meal prep"}</em>` : ""}${cell(its)}</div>` : `<div class="oc e"></div>`; }).join("")}`).join("")}
