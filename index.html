@@ -666,6 +666,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eGrid .ddn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#C9BEBC;font-size:16px;font-weight:700;cursor:pointer}#eGrid .ddn:hover{color:#2E7D4F;border-color:#2E7D4F}#eGrid .ddn.on{background:#2E7D4F;border-color:#2E7D4F;color:#fff}
 #eGrid .dcol.ddone{box-shadow:inset 0 0 0 3px #2E7D4F}#eGrid .dcol.ddone>header b::after{content:" ✓";color:#2E7D4F}
 .fe.fav{color:#C9A227;font-size:16px}.fe.fav.on{color:#E0A800}.pkadd{background:#EEF7F0;border:1px solid #BFE0C8;color:#22603A;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pkadd .btn{margin-left:auto}
+.pcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin:4px 0}.pcrow .dl{font-size:12px;color:var(--mute);margin-right:2px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1407,13 +1408,30 @@ function renderChips(){
     + `<span class="count" id="count"></span>`;
 }
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; meal = b.dataset.m; renderChips(); render(); });
-function renderTagChips(){ $("#tchips").innerHTML = `<span class="dl">Ετικέτες:</span>` + TAGS.map(t => `<button class="dchip" type="button" data-tg="${t}" aria-pressed="${rtag.includes(t)}">${t}</button>`).join("") + (rtag.length ? `<button class="lk" type="button" data-tgc="1">Καθαρισμός</button>` : ""); }
+function renderTagChips(){ $("#tchips").innerHTML = pcChips() + `<span class="dl">Ετικέτες:</span>` + TAGS.map(t => `<button class="dchip" type="button" data-tg="${t}" aria-pressed="${rtag.includes(t)}">${t}</button>`).join("") + (rtag.length ? `<button class="lk" type="button" data-tgc="1">Καθαρισμός</button>` : ""); }
 $("#tchips").addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if(b){ const t = b.dataset.tg; rtag = rtag.includes(t) ? rtag.filter(x => x !== t) : [...rtag, t]; } else if(e.target.closest("[data-tgc]")) rtag = []; else return; renderTagChips(); render(); });
 $("#q").addEventListener("input", e => { q = e.target.value; render(); });
 
+/* protein sub-categories for recipes and saved meals (auto from ingredients, manual override r.pcat / sm.pcat) */
+const PCATS = ["Όσπρια","Ψάρι & θαλασσινά","Κοτόπουλο & πουλερικά","Χοιρινό","Κόκκινο κρέας","Αυγά","Γαλακτοκομικά","Χορτοφαγικό"];
+const PCRX = [["Χοιρινό",/χοιριν|ψαρονεφρ|μπεικον|προσουτ|λουκανικ|ζαμπον|πανσετ|pork|bacon|ham\b/],
+  ["Ψάρι & θαλασσινά",/ψαρ|σολομ|τονο|τονοσ|μπακαλιαρ|γαριδ|καλαμαρ|χταπο|τσιπουρ|λαβρακ|ρεγγ|σαρδελ|γαυρ|πεστροφ|γλωσσα|μυδι|σουπιε|salmon|tuna|cod\b|shrimp|fish/],
+  ["Κοτόπουλο & πουλερικά",/κοτοπουλ|γαλοπουλ|chicken|turkey/],
+  ["Κόκκινο κρέας",/μοσχαρ|βοδιν|αρνι|κατσικ|κιμα|μπιφτεκ|beef|lamb/],
+  ["Όσπρια",/φακ[ηεω]|ρεβιθ|φασολ|φαβα|γιγαντ|μαυροματαχ|λουπιν|edamame|lentil|chickpea|bean/],
+  ["Αυγά",/αυγ|αβγ|ασπραδ|egg/],
+  ["Γαλακτοκομικά",/γιαουρτ|τυρ[ιοα]|cottage|κοτατζ|φετα|γαλα (?!καρυδ|αμυγδ|βρωμ|σογ|ρυζ)|κεφιρ|ricotta|ρικοτα|skyr|μοτσαρελ|κεφαλοτυρ/]].map(([c,rx]) => [c, new RegExp("(?<![α-ωa-z])(?:" + rx.source + ")")]);
+function pcatOfNames(names){ const t = " " + norm(names.join(" | ")) + " "; for(const [c, rx] of PCRX) if(rx.test(t)) return c; return "Χορτοφαγικό"; }
+const pcatRec = r => r?.pcat || pcatOfNames((r?.ings || []).map(i => i.name).concat(r?.title || ""));
+const pcatMeal = sm => sm?.pcat || pcatOfNames([sm?.name || ""].concat((sm?.items || []).flatMap(it => it.r ? [recOf(it.r)?.title || "", ...((recOf(it.r)?.ings || []).map(i => i.name))] : [it.f?.name || it.name || it.t || ""])));
+let pcF = "Όλες";
+const pcChips = () => `<span class="pcrow"><span class="dl">Κατηγορία:</span>${["Όλες", ...PCATS].map(c => `<button class="dchip" type="button" data-pc="${c}" aria-pressed="${c === pcF}">${c}</button>`).join("")}</span>`;
+const pcOk = c => pcF === "Όλες" || c === pcF;
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-pc]"); if(!b) return; e.stopPropagation(); pcF = b.dataset.pc;
+  if(!$("#picker").hidden) renderPicker(); if(!$("#vMeal").hidden) renderMealTab(); renderTagChips(); render(); }, true);
 function filtered(){
   const nq = norm(q).trim();
-  return all.filter(r => (meal==="Όλα" || (r.meals||[]).includes(meal)) && (!rtag.length || rtag.every(t => recTags(r).includes(t))) &&
+  return all.filter(r => (meal==="Όλα" || (r.meals||[]).includes(meal)) && pcOk(pcatRec(r)) && (!rtag.length || rtag.every(t => recTags(r).includes(t))) &&
     (!nq || norm(r.title + " " + (r.ings||[]).map(i=>i.name).join(" ")).includes(nq)));
 }
 function meta(r){ return `⏱ ${r.min}′ · ${esc(r.diff)}` + (r.servings>1 ? ` · ${r.servings} μερίδες` : "") + (r.nut?.kcal ? ` · ${r.nut.kcal} kcal${r.servings>1?" / μερίδα":""}` : ""); }
@@ -2260,9 +2278,9 @@ function renderPicker(){
   if(pkMode === "meal"){ $("#pkGrid").classList.add("fl"); $("#pkAmt").hidden = true; $("#pkDiet").hidden = true; $("#pkQ").placeholder = "Αναζήτηση αποθηκευμένου γεύματος"; return renderSavedMeals(); }
   $("#pkAmt").hidden = true; $("#pkDiet").hidden = true;
   $("#pkChips").hidden = false;
-  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMeal}" data-m="${m}">${m}</button>`).join("");
+  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMeal}" data-m="${m}">${m}</button>`).join("") + pcChips();
   const nq = norm(pkQ).trim();
-  let list = all.filter(r => (pkMeal === "Όλα" || (r.meals||[]).includes(pkMeal)) && (!nq || norm(r.title + " " + (r.ings||[]).map(i => i.name).join(" ")).includes(nq)));
+  let list = all.filter(r => (pkMeal === "Όλα" || (r.meals||[]).includes(pkMeal)) && pcOk(pcatRec(r)) && (!nq || norm(r.title + " " + (r.ings||[]).map(i => i.name).join(" ")).includes(nq)));
   const pref = pkRSim && all.find(r => r.id === pkRSim);
   if(pref?.nut?.kcal) list = all.filter(r => r.id !== pref.id).map(r => [simInfo(pref.nut, r.nut), r]).filter(([i]) => i?.ok).sort((a, b) => a[0].score - b[0].score).map(x => x[1]);
   const pd = ed?.diet; const ev = new Map(list.map(r => [r.id, recipeEval(r, pd)])); if(!pref) list.sort((a, b) => (ev.get(a.id).bad.length ? 1 : 0) - (ev.get(b.id).bad.length ? 1 : 0));
@@ -2733,7 +2751,7 @@ function openRc(r, copy){
       photo: r.photo || "", photoId: r.photoId || "", keep: { tags: r.tags || [], tagsOff: r.tagsOff || [], addedAt: r.addedAt, orig: JSON.parse(JSON.stringify(r)) } }
     : { title: "", meals: [], min: "", diff: "Εύκολη", servings: 1, mealprep: false, rows: [], steps: "", photo: "", photoId: "" };
   if(r && copy){ delete rc.id; rc.title = `${r.title} (αντίγραφο)`; rc.photoId = ""; rc.keep.addedAt = null; }
-  rc.q = ""; rc.newPhoto = null; rc.preview = rc.photo;
+  rc.q = ""; rc.newPhoto = null; rc.preview = rc.photo; rc.pcat = r?.pcat || "";
   $("#rcT").textContent = r && copy ? "Αντίγραφο συνταγής" : r ? "Επεξεργασία συνταγής" : "Νέα συνταγή";
   $("#rc").hidden = false; document.body.style.overflow = "hidden"; renderRc(); $("#rcB [data-k=title]")?.focus();
 }
@@ -2770,6 +2788,7 @@ function renderRc(){
     <div class="row2">
       <label class="ef">Χρόνος (λεπτά)<input type="number" min="0" data-k="min" value="${esc(rc.min)}"></label>
       <label class="ef">Δυσκολία<select data-k="diff">${DIFFS.map(d => `<option${rc.diff === d ? " selected" : ""}>${d}</option>`).join("")}</select></label>
+      <label class="ef">Κατηγορία<select data-k="pcat"><option value="">Αυτόματα (${esc(pcatOfNames((rc.rows || []).map(x => x.name || x.f?.name || "").concat(rc.title || "")))})</option>${PCATS.map(c => `<option${rc.pcat === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="ef">Μερίδες<input type="number" min="1" step="1" data-k="servings" value="${esc(rc.servings)}"></label>
       <label class="tgl"><input type="checkbox" data-k="mealprep"${rc.mealprep ? " checked" : ""}> Κατάλληλη για meal prep</label></div>
     <div class="rcph">${rc.preview ? `<img alt="" src="${esc(rc.preview)}">` : `<div class="noph">Χωρίς φωτογραφία</div>`}<div><button class="btn sm ghost" type="button" id="rcPh">${rc.preview ? "Αλλαγή φωτογραφίας" : "+ Φωτογραφία"}</button><div class="phint">Αν δεν βάλεις, φτιάχνεται μια απλή εικόνα με τον τίτλο.</div></div></div>
@@ -2847,7 +2866,7 @@ $("#rcB").addEventListener("submit", async e => {
     if(rc.newPhoto || !photo){ const up = await assets.upload(rc.newPhoto || await titleImage(title)); if(photoId) oldPhoto = photoId; photo = "/_blob/" + up.id; photoId = up.id; }
     let id = rc.id; if(!id){ const base = slug(title).slice(0, 80); id = base; let i = 2; while(all.some(r => r.id === id)) id = `${base}-${i++}`; }
     const o = rc.keep?.orig || {}; delete o.id;
-    const data = { ...o, title, titleSrc: o.title === title ? (o.titleSrc || "") : "", meals: rc.meals, min: Math.max(0, Math.round(num(rc.min) || 0)), diff: rc.diff, ings, steps,
+    const data = { ...o, title, titleSrc: o.title === title ? (o.titleSrc || "") : "", meals: rc.meals, min: Math.max(0, Math.round(num(rc.min) || 0)), diff: rc.diff, pcat: rc.pcat || "", ings, steps,
       nut: n ? { kcal: Math.round(n.kcal), p: Math.round(n.p), f: Math.round(n.f), c: Math.round(n.c), fib: Math.round(n.fib) } : (o.nut || null),
       mealprep: !!rc.mealprep, source: o.source || "Κλαρίτα", photo, photoId, addedAt: rc.keep?.addedAt || new Date().toISOString().slice(0,10), servings: sv,
       fi: JSON.parse(JSON.stringify(rc.rows)), tags: rc.keep?.tags || [], tagsOff: rc.keep?.tagsOff || [], updatedAt: new Date().toISOString() };
@@ -3127,10 +3146,10 @@ function smealRow(sm, pick){
       <span class="fx">${(sm.items || []).map(it => esc(itemLabel(it))).join(" · ")}</span>${sm.note ? `<span class="fx">✎ ${esc(sm.note)}</span>` : ""}${w.length ? `<span class="dn"><b>⚠ ${esc(w.join(" · "))}</b></span>` : ""}</span>
       <span class="fm">${n ? macLine(n) : ""}</span></${pick ? "button" : "div"}>${pick ? "" : `<span class="swb"><button class="btn sm ghost" type="button" data-sme="${esc(sm.id)}">${ic("edit")}Επεξεργασία</button><button class="danger" type="button" data-smd="${esc(sm.id)}">${ic("del")}Διαγραφή</button></span>`}</div>`;
 }
-function smFilter(q, m){ const ws = norm(q).trim().split(/\s+/).filter(Boolean); return smeals.filter(sm => (m === "Όλα" || sm.meal === m) && ws.every(w => norm(sm.name + " " + (sm.items || []).map(itemLabel).join(" ")).includes(w))); }
+function smFilter(q, m){ const ws = norm(q).trim().split(/\s+/).filter(Boolean); return smeals.filter(sm => (m === "Όλα" || sm.meal === m) && pcOk(pcatMeal(sm)) && ws.every(w => norm(sm.name + " " + (sm.items || []).map(itemLabel).join(" ")).includes(w))); }
 function renderSavedMeals(){
   $("#pkChips").hidden = false;
-  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMl}" data-m="${m}">${m}</button>`).join("");
+  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMl}" data-m="${m}">${m}</button>`).join("") + pcChips();
   const list = smFilter(pkQ, pkMl);
   $("#pkGrid").innerHTML = list.length ? `<div class="hint" style="margin-bottom:6px">Πάτα ένα γεύμα για να μπουν όλα του τα υλικά στο ${esc(pk?.m || "")}. Μετά μπορείς να αλλάξεις ποσότητες.</div>` + list.map(sm => smealRow(sm, true)).join("")
     : `<div class="state" style="margin:0"><b>${smeals.length ? "Δεν βρέθηκε γεύμα" : "Δεν έχεις αποθηκευμένα γεύματα ακόμη"}</b>${smeals.length ? "Δοκίμασε «Όλα» ή άλλη λέξη." : "Φτιάξε ένα στην καρτέλα «Γεύματα», ή πάτα «☆ Αποθήκευση ως γεύμα» κάτω από ένα γεύμα στο πλάνο."}</div>`;
@@ -3140,7 +3159,7 @@ function renderMealTab(){
   $("#kMeal").textContent = smeals.length || "";
   if($("#vMeal").hidden) return;
   $("#newMeal").hidden = !db;
-  $("#mchips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===smM}" data-m="${m}">${m}</button>`).join("");
+  $("#mchips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===smM}" data-m="${m}">${m}</button>`).join("") + pcChips();
   const list = smFilter(smQ, smM);
   $("#mlist").innerHTML = (smMsg ? `<div class="hint" style="margin-bottom:8px;color:var(--red-ink);font-weight:600">${esc(smMsg)}</div>` : "") + (list.length ? list.map(sm => smealRow(sm, false)).join("")
     : `<div class="state" style="margin:0"><b>${smeals.length ? "Δεν βρέθηκε γεύμα" : "Δεν έχεις αποθηκευμένα γεύματα ακόμη"}</b>${db ? "Πάτα «+ Νέο γεύμα» ή, μέσα σε ένα πλάνο, «☆ Αποθήκευση ως γεύμα»." : ""}</div>`);
@@ -3158,7 +3177,7 @@ $("#mlist").addEventListener("click", async e => {
 /* meal editor dialog */
 let ml = null;
 function openMl(sm){
-  ml = sm ? { id: sm.id, name: sm.name, meal: sm.meal || "", items: JSON.parse(JSON.stringify(sm.items || [])), createdAt: sm.createdAt, photo: sm.photo || "", photoId: sm.photoId || "", note: sm.note || "" } : { name: "", meal: "", items: [], photo: "", photoId: "", note: "" };
+  ml = sm ? { id: sm.id, name: sm.name, meal: sm.meal || "", items: JSON.parse(JSON.stringify(sm.items || [])), createdAt: sm.createdAt, photo: sm.photo || "", photoId: sm.photoId || "", note: sm.note || "", pcat: sm.pcat || "" } : { name: "", meal: "", items: [], photo: "", photoId: "", note: "" };
   ml.newPhoto = null; ml.preview = ml.photo;
   ml.q = ""; ml.rq = "";
   $("#mlT").textContent = sm ? "Επεξεργασία γεύματος" : "Νέο γεύμα";
@@ -3193,6 +3212,7 @@ function renderMl(){
   $("#mlB").innerHTML = `<form class="rcf0" id="mlForm" novalidate>
     <div class="row2"><label class="ef grow">Όνομα γεύματος<input data-mk="name" value="${esc(ml.name)}" placeholder="π.χ. Γιαούρτι με βρώμη και μπανάνα"></label></div>
     <div class="row2"><span class="dl">Γεύμα:</span>${MEALS.map(m => `<button class="dchip" type="button" data-mm="${m}" aria-pressed="${ml.meal === m}">${m}</button>`).join("")}</div>
+    <div class="row2"><label class="ef">Κατηγορία<select data-mk="pcat"><option value="">Αυτόματα (${esc(pcatMeal({ name: ml.name, items: ml.items }))})</option>${PCATS.map(c => `<option${ml.pcat === c ? " selected" : ""}>${c}</option>`).join("")}</select></label></div>
     <div class="mlph">${ml.preview ? `<img alt="" src="${esc(ml.preview)}">` : `<div class="mlph0">${ic(mealIc(ml.meal || ""))}<span>Χωρίς φωτογραφία</span></div>`}
       <div><button class="btn sm ghost" type="button" id="mlPh">${ml.preview ? "Αλλαγή φωτογραφίας" : "+ Φωτογραφία"}</button>${ml.preview ? ` <button class="btn sm ghost" type="button" id="mlPhX">Αφαίρεση</button>` : ""}
       <div class="hint">Η φωτογραφία φαίνεται στο PDF του πλάνου, όπως στις συνταγές — χωρίς παραπομπή στο βιβλίο συνταγών.</div></div></div>
@@ -3212,6 +3232,7 @@ $("#mlB").addEventListener("input", e => {
   const t = e.target;
   if(t.dataset.mk === "name"){ ml.name = t.value; return; }
   if(t.dataset.mk === "note"){ ml.note = t.value; return; }
+  if(t.dataset.mk === "pcat"){ ml.pcat = t.value; return; }
   if(t.id === "mlQ"){ ml.q = t.value; $("#mlRes").innerHTML = mlFoodRes(); return; }
   if(t.id === "mlR"){ ml.rq = t.value; $("#mlRes").innerHTML = mlRecRes(); return; }
   if(t.dataset.mt != null){ ml.items[+t.dataset.mt].t = t.value; return; }
@@ -3240,7 +3261,7 @@ $("#mlB").addEventListener("submit", async e => {
   try{
     let photo = ml.photo, photoId = ml.photo ? ml.photoId : "";
     if(ml.newPhoto && assets){ const up = await assets.upload(ml.newPhoto); photo = "/_blob/" + up.id; photoId = up.id; }
-    const data = { name, meal: ml.meal, items, note: (ml.note || "").trim(), photo: photo || "", photoId: photoId || "", createdAt: ml.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+    const data = { name, meal: ml.meal, pcat: ml.pcat || "", items, note: (ml.note || "").trim(), photo: photo || "", photoId: photoId || "", createdAt: ml.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
     let nid = ml.id; if(ml.id) await db.collection("meals").doc(ml.id).set(data); else nid = (await db.collection("meals").add(data)).id; smMsg = `Αποθηκεύτηκε: ${name}`; closeMl(); renderMealTab();
     if(pkBack?.kind === "meal" && ed){ const { d, m } = pkBack; pkBack = null; const arr = (ed.days[d].items[m] ||= []), was = arr.length; arr.push(...JSON.parse(JSON.stringify(items))); if(!was) (ed.days[d].mph ||= {})[m] = { sm: nid, name, photo: data.photo, note: data.note }; closePicker(); touch(); } }
   catch(err){ $("#mlSave").disabled = false; $("#mlMsg").textContent = "Δεν αποθηκεύτηκε. Δοκίμασε ξανά."; }
