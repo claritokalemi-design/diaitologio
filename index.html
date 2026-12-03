@@ -1502,18 +1502,18 @@ async function downloadPDF(list, btn){
   const label = btn.textContent; btn.disabled = true; btn.textContent = "Ετοιμάζεται το PDF…"; setMsg("");
   try{
     await ensureLibs(); await document.fonts.ready;
-    const { jsPDF } = window.jspdf; const pdf = new jsPDF({unit:"mm", format:"a4"});
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({unit:"mm", format:"a4", compress:true});
     const root = $("#pdfroot");
     for(let k=0;k<list.length;k++){
       root.innerHTML = sheetHTML(list[k]);
       await Promise.all([...root.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); await inlineImgs(root);
-      const canvas = await html2canvas(root.firstElementChild, {scale:2, backgroundColor:"#ffffff", useCORS:true});
+      const canvas = await html2canvas(root.firstElementChild, {scale:1.6, backgroundColor:"#ffffff", useCORS:true});
       const pageH = Math.floor(canvas.width * 297 / 210);
       for(let y=0, first=true; y < canvas.height; y += pageH, first=false){
         const part = document.createElement("canvas"); part.width = canvas.width; part.height = Math.min(pageH, canvas.height - y);
         part.getContext("2d").drawImage(canvas, 0, y, canvas.width, part.height, 0, 0, canvas.width, part.height);
         if(k>0 || !first) pdf.addPage();
-        pdf.addImage(part.toDataURL("image/jpeg", .9), "JPEG", 0, 0, 210, part.height * 210 / canvas.width);
+        pdf.addImage(part.toDataURL("image/jpeg", .75), "JPEG", 0, 0, 210, part.height * 210 / canvas.width);
       }
     }
     root.innerHTML = "";
@@ -3706,12 +3706,12 @@ async function exportBuilt(p, c, btn, fname){
   try{
     await ensureLibs(); await document.fonts.ready;
     root.innerHTML = ""; const els = mountPages(root, p, c); await waitImgs(root); await inlineImgs(root);
-    const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
+    const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape", compress: true });
     for(let i = 0; i < els.length; i++){
       els[i].style.boxShadow = "none"; els[i].style.borderRadius = "0";
-      const cv = await html2canvas(els[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      const cv = await html2canvas(els[i], { scale: 1.6, backgroundColor: "#ffffff", useCORS: true });
       if(i) pdf.addPage("a4", "landscape");
-      pdf.addImage(cv.toDataURL("image/jpeg", .9), "JPEG", 0, 0, 297, 210);
+      pdf.addImage(cv.toDataURL("image/jpeg", .75), "JPEG", 0, 0, 297, 210);
       /* fillable fields disabled: produced unreadable PDFs */
     }
     await downloads.save({ filename: fname || `Πλάνο διατροφής - ${c?.name || "πελάτης"} - ${weekLabel(p.start)}.pdf`, data: pdf.output("blob") });
