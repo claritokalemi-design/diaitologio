@@ -1424,6 +1424,10 @@ const PCRX = [["Χοιρινό",/χοιριν|ψαρονεφρ|μπεικον|π
 function pcatOfNames(names){ const t = " " + norm(names.join(" | ")) + " "; for(const [c, rx] of PCRX) if(rx.test(t)) return c; return "Χορτοφαγικό"; }
 const pcatRec = r => r?.pcat || pcatOfNames((r?.ings || []).map(i => i.name).concat(r?.title || ""));
 const pcatMeal = sm => sm?.pcat || pcatOfNames([sm?.name || ""].concat((sm?.items || []).flatMap(it => it.r ? [recOf(it.r)?.title || "", ...((recOf(it.r)?.ings || []).map(i => i.name))] : [it.f?.name || it.name || it.t || ""])));
+const COLDRX = /(?<![α-ωa-z])(?:σαλατ|overnight|smoothie|shake|γιαουρτ|φρουτοσαλατ|σαντουιτσ|τορτιγ|ρυζογκοφρετ|cottage|κοτατζ|παγωτ|μπουκιτσ|καπρεζ|χυμο|cheesecake|κρεμα βανιλ|κρεμα σοκολ)/;
+const coldAuto = r => COLDRX.test(norm(r?.title || ""));
+const isCold = r => r?.serve ? r.serve === "Κρύο" : coldAuto(r);
+const mealCold = its => { const rs = (its || []).filter(it => it.r).map(it => recOf(it.r)); return rs.length ? rs.every(isCold) : true; };
 let pcF = "Όλες";
 const pcChips = () => `<span class="pcrow"><span class="dl">Κατηγορία:</span>${["Όλες", ...PCATS].map(c => `<button class="dchip" type="button" data-pc="${c}" aria-pressed="${c === pcF}">${c}</button>`).join("")}</span>`;
 const pcOk = c => pcF === "Όλες" || c === pcF;
@@ -2746,7 +2750,7 @@ function swapClick(e){
 let rc = null;
 const DIFFS = ["Εύκολη","Μέτρια","Δύσκολη"];
 function openRc(r, copy){
-  rc = r ? { id: r.id, title: r.title, meals: [...(r.meals || [])], min: r.min || "", diff: r.diff || "Εύκολη", servings: r.servings || 1, mealprep: !!r.mealprep,
+  rc = r ? { id: r.id, title: r.title, meals: [...(r.meals || [])], min: r.min || "", diff: r.diff || "Εύκολη", servings: r.servings || 1, mealprep: !!r.mealprep, serve: r.serve || "",
       rows: JSON.parse(JSON.stringify(r.fi || (r.ings || []).map(i => ({ q: i.q, name: i.name })))), steps: (r.steps || []).map(x => x.replace(/^\d+\.\s*/, "")).join("\n"),
       photo: r.photo || "", photoId: r.photoId || "", keep: { tags: r.tags || [], tagsOff: r.tagsOff || [], addedAt: r.addedAt, orig: JSON.parse(JSON.stringify(r)) } }
     : { title: "", meals: [], min: "", diff: "Εύκολη", servings: 1, mealprep: false, rows: [], steps: "", photo: "", photoId: "" };
@@ -2790,6 +2794,7 @@ function renderRc(){
       <label class="ef">Δυσκολία<select data-k="diff">${DIFFS.map(d => `<option${rc.diff === d ? " selected" : ""}>${d}</option>`).join("")}</select></label>
       <label class="ef">Κατηγορία<select data-k="pcat"><option value="">Αυτόματα (${esc(pcatOfNames((rc.rows || []).map(x => x.name || x.f?.name || "").concat(rc.title || "")))})</option>${PCATS.map(c => `<option${rc.pcat === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="ef">Μερίδες<input type="number" min="1" step="1" data-k="servings" value="${esc(rc.servings)}"></label>
+      <label class="ef">Σερβίρεται<select data-k="serve"><option value="">Αυτόματα (${coldAuto(rc) ? "Κρύο" : "Ζεστό"})</option>${["Ζεστό","Κρύο"].map(c => `<option${rc.serve === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="tgl"><input type="checkbox" data-k="mealprep"${rc.mealprep ? " checked" : ""}> Κατάλληλη για meal prep</label></div>
     <div class="rcph">${rc.preview ? `<img alt="" src="${esc(rc.preview)}">` : `<div class="noph">Χωρίς φωτογραφία</div>`}<div><button class="btn sm ghost" type="button" id="rcPh">${rc.preview ? "Αλλαγή φωτογραφίας" : "+ Φωτογραφία"}</button><div class="phint">Αν δεν βάλεις, φτιάχνεται μια απλή εικόνα με τον τίτλο.</div></div></div>
     <h4>Υλικά ${+rc.servings > 1 ? `(για ${+rc.servings} μερίδες)` : ""}</h4>
@@ -2868,7 +2873,7 @@ $("#rcB").addEventListener("submit", async e => {
     const o = rc.keep?.orig || {}; delete o.id;
     const data = { ...o, title, titleSrc: o.title === title ? (o.titleSrc || "") : "", meals: rc.meals, min: Math.max(0, Math.round(num(rc.min) || 0)), diff: rc.diff, pcat: rc.pcat || "", ings, steps,
       nut: n ? { kcal: Math.round(n.kcal), p: Math.round(n.p), f: Math.round(n.f), c: Math.round(n.c), fib: Math.round(n.fib) } : (o.nut || null),
-      mealprep: !!rc.mealprep, source: o.source || "Κλαρίτα", photo, photoId, addedAt: rc.keep?.addedAt || new Date().toISOString().slice(0,10), servings: sv,
+      mealprep: !!rc.mealprep, serve: rc.serve || "", source: o.source || "Κλαρίτα", photo, photoId, addedAt: rc.keep?.addedAt || new Date().toISOString().slice(0,10), servings: sv,
       fi: JSON.parse(JSON.stringify(rc.rows)), tags: rc.keep?.tags || [], tagsOff: rc.keep?.tagsOff || [], updatedAt: new Date().toISOString() };
     await db.collection("recipes").doc(id).set(data);
     if(oldPhoto) try{ await assets.delete(oldPhoto); }catch(_){}
@@ -3527,7 +3532,7 @@ function builtPages(p, c){
         const port = its.length === 1 && its[0].r && (its[0].x || 1) !== 1 ? ` · ×${fmtN(its[0].x)} μερίδα` : "";
         return `<div class="dcard"><div class="chd">${esc(m)}<i></i></div>
           ${r0 ? `<img class="cim" alt="" src="${esc(r0.photo)}">` : mp?.photo ? `<img class="cim" alt="" src="${esc(mp.photo)}">` : p.noPhoto === "icon" || p.noPhoto === "strip" ? `<div class="cph ${p.noPhoto}">${ic(mealIc(m))}<span>${esc(m)}</span></div>` : p.noPhoto === "pink" ? `<div class="cph">${esc(m)}</div>` : ""}
-          <div class="cb"><div class="ct">${esc(mp ? mp.name : mealTitle(its, title))}</div>${(() => { const pl = prepLabel(p, d, m); return !pl ? "" : pl.kind === "src" ? `<div class="mpb">${ic("pot")}<span><b>Meal prep: μαγείρεψε ${pl.n} μερίδες</b> — 1 για τώρα και ${pl.n === 2 ? "1 για" : "οι υπόλοιπες για"} ${esc(pl.txt)}. Οι ποσότητες είναι για 1 μερίδα.</span></div>` : `<div class="mpb t">${ic("pot")}<span><b>Από το meal prep:</b> ${esc(pl.txt)} — απλώς ζέστανε και σέρβιρε.</span></div>`; })()}${tm || port ? `<div class="cm">${tm}${port}</div>` : ""}
+          <div class="cb"><div class="ct">${esc(mp ? mp.name : mealTitle(its, title))}</div>${(() => { const pl = prepLabel(p, d, m); return !pl ? "" : pl.kind === "src" ? `<div class="mpb">${ic("pot")}<span><b>Meal prep: μαγείρεψε ${pl.n} μερίδες</b> — 1 για τώρα και ${pl.n === 2 ? "1 για" : "οι υπόλοιπες για"} ${esc(pl.txt)}. Οι ποσότητες είναι για 1 μερίδα.</span></div>` : `<div class="mpb t">${ic("pot")}<span><b>Από το meal prep:</b> ${esc(pl.txt)} — ${mealCold(p.days[d].items?.[m]) ? "βγάλε από το ψυγείο και σέρβιρε κρύο." : "απλώς ζέστανε και σέρβιρε."}</span></div>`; })()}${tm || port ? `<div class="cm">${tm}${port}</div>` : ""}
           <ul>${ings}${mp?.note ? `<li class="free mpnote"><span>✎ ${esc(mp.note)}</span></li>` : ""}</ul>
           ${p.diary && p.layout !== "simple" ? fbHTML() : ""}
           ${mac && n ? `<div class="nb"><div>${fmtK(n.kcal)}<span>kcal</span></div><div>${fmtK(n.p)} g<span>Πρωτ.</span></div><div>${fmtK(n.f)} g<span>Λιπαρά</span></div><div>${fmtK(n.c)} g<span>Υδατ.</span></div><div>${n.fib != null ? fmtK(n.fib) + " g" : "–"}<span>Ίνες</span></div></div>` : ""}
