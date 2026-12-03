@@ -633,7 +633,33 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cnote{display:grid;grid-template-columns:90px 1fr auto;gap:8px;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
 .cidet{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}.cidet summary{cursor:pointer;font-size:13.5px}
 .cis{margin-top:8px}.cis h4{margin:0 0 4px;font-size:12.5px;color:var(--red-ink)}.ciq{display:grid;grid-template-columns:minmax(160px,40%) 1fr;gap:10px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}.ciq span{color:var(--mute)}.ciq b{font-weight:500}
-.dclr{display:block;width:100%;margin:6px 0 0;padding:4px 8px}
+/* ---- dashboard editor ---- */
+#eGrid .dcol{flex:0 0 300px;background:#EFE8E6;border:0;border-radius:18px;padding:8px;gap:8px}
+#eGrid .dcol>header{background:#fff;border:0;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:8px}
+#eGrid .dcol>header b{font-size:17px}#eGrid .dcol>header>span:not(.dhic){font-size:13px}
+#eGrid .dhic{margin-left:auto;display:flex;gap:6px}
+#eGrid .dcopy{position:relative;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:var(--mute);background:#fff;cursor:pointer;font-size:15px}
+#eGrid .dcopy select{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%}
+#eGrid .dclr{width:auto;min-width:30px;height:30px;border-radius:9px;margin:0;padding:0 7px;font-size:14px}
+#eGrid .dtbl{background:#fff;border-radius:14px;padding:6px 12px 8px}
+#eGrid .dtbl table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+#eGrid .dtbl th{font-weight:500;color:var(--mute);font-size:11px;text-align:right;padding:3px 0}
+#eGrid .dtbl td{padding:5px 0;border-top:1px solid #F1E9E7;text-align:right}#eGrid .dtbl td:first-child{text-align:left;font-weight:600}
+#eGrid .dtbl .up{color:#D7262B;font-weight:700}#eGrid .dtbl .dn{color:#C27C0E;font-weight:700}#eGrid .dtbl .ok{color:#2E7D4F;font-weight:700}
+#eGrid .dtnone{font-size:11.5px;color:var(--mute);margin-top:4px}
+#eGrid .mslot{background:#fff;border:0;border-radius:14px;padding:10px 12px}
+#eGrid .mslot.emp{background:#FFF9EC;border:2px dashed #EBC97D}
+#eGrid .ml .mfold{background:#FDECEC;color:var(--red-ink);border-radius:999px;padding:3px 10px;text-transform:none;letter-spacing:0;font-size:12.5px}
+#eGrid .mslot.emp .ml .mfold{background:#FCEBC6;color:#A86400}
+#eGrid .it{grid-template-columns:56px 1fr auto;background:#fff;border:0;border-top:1px solid #F1E9E7;border-radius:0;padding:8px 0 8px 6px}
+#eGrid .it img,#eGrid .it .ph{width:56px;height:56px;border-radius:50%;object-fit:cover;grid-row:1/4}
+#eGrid .it .itt{font-size:14px;font-weight:700;line-height:1.25}
+#eGrid .it .km{font-size:12px}
+#eGrid .it{align-items:start;row-gap:3px}#eGrid .it .itt{align-self:center;padding-top:4px}
+#eGrid .ml{flex-wrap:nowrap;white-space:nowrap}#eGrid .ml .mfold{white-space:nowrap}
+#eGrid .mslot > .svb,#eGrid .mslot > .mpb0{font-size:11.5px;color:var(--mute);padding:2px 0;justify-self:start}
+#eGrid .mslot > .add{border-radius:10px}
+#eGrid .dtot{background:#fff;border-radius:14px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1824,6 +1850,17 @@ function slotCheck(its, m){
   if(T.kMeal && n.kcal > T.kMeal) w.push(`${fmtK(n.kcal)} > ${T.kMeal} kcal`);
   return `<div class="msum${w.length ? " bad" : ""}">${w.length ? "⚠ " + w.join(" · ") : `✓ Π ${fmtK(n.p)} g · Λ ${fmtK(n.f)} g · ${fmtK(n.kcal)} kcal`}</div>`;
 }
+/* dashboard table per day: plan / target / difference */
+function dayTable(t){
+  const T = ed.targets || {}, rows = [["kcal", "Θερμίδες", T.kcal, ""], ["p", "Πρωτεΐνη", tgtP(T), " g"], ["c", "Υδατ.", tgtC(T), " g"], ["f", "Λιπαρά", tgtF(T), " g"]];
+  const has = rows.some(r => r[2] > 0);
+  return `<div class="dtbl"><table><tr><th></th><th>Πλάνο</th>${has ? "<th>Στόχος</th><th>Διαφ.</th>" : ""}</tr>${rows.map(([k, l, v, u]) => { const a = Math.round(t?.[k] || 0);
+    if(!has) return `<tr><td>${l}</td><td>${fmtK(a)}${u || " kcal"}</td></tr>`;
+    if(!(v > 0)) return `<tr><td>${l}</td><td>${fmtK(a)}${u}</td><td>–</td><td></td></tr>`;
+    const tv = Math.round(v), d = a - tv, tol = k === "kcal" ? Math.max(50, tv * .05) : Math.max(5, tv * .1), cls = Math.abs(d) <= tol ? "ok" : d > 0 ? "up" : "dn";
+    return `<tr><td>${l}</td><td>${fmtK(a)}${u}</td><td>${fmtK(tv)}${u}</td><td class="${cls}">${d > 0 ? "+" : ""}${fmtK(d)}${u}</td></tr>`; }).join("")}</table>
+    ${has ? "" : `<div class="dtnone">Βάλε στόχους στις «Ρυθμίσεις πλάνου» για σύγκριση</div>`}</div>`;
+}
 function tgtBars(t){
   const T = ed.targets || {}, rows = [["kcal", "Θερμίδες", T.kcal, " kcal"], ["p", "Πρωτεΐνη", tgtP(T), " g"], ["f", "Λιπαρά", tgtF(T), " g"], ["c", "Υδατάνθρακες", tgtC(T), " g"], ["fib", "Ίνες", T.fib, " g"]].filter(x => x[2] > 0);
   if(!rows.length) return "";
@@ -1929,8 +1966,8 @@ function renderEditor(){
   $("#eGrid").innerHTML = ed.days.map((day, d) => {
     const t = sumNut(dayItems(ed, d));
     return `<section class="dcol" aria-label="${DAYN[d]}"><header><b>${DAYN[d]}</b><span>${dm(addDays(ed.start, d))}</span>
-      <button class="mclr dclr" type="button" data-dclr="${d}" title="Σβήνει όλες τις καταχωρήσεις της ημέρας (τα γεύματα μένουν)">Καθαρισμός ημέρας</button>
-      <select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></header>
+      <span class="dhic"><label class="dcopy" title="Αντιγραφή ημέρας σε άλλη μέρα">⧉<select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></label><button class="mclr dclr" type="button" data-dclr="${d}" title="Καθαρισμός ημέρας: σβήνει όλες τις καταχωρήσεις (τα γεύματα μένουν)">⌫</button></span></header>
+      ${dayTable(t)}
       ${meals.map(m => { const its = day.items?.[m] || []; if((day.off || []).includes(m) && !its.length) return "";
         const pf = prepFrom(ed, d, m); if(pf) return `<div class="mslot mpl"><div class="ml"><span class="mfold">${esc(m)}</span><button class="moff" type="button" data-mpun="${d}|${esc(m)}" title="Αποσύνδεση: γίνεται κανονικό γεύμα που αλλάζεις ελεύθερα">αποσύνδεση</button></div>
           <button class="mpdst" type="button" data-mp="${pf[0]}|${esc(pf[1])}">${ic("pot")}<span><b>Meal prep</b> από ${DAYN[pf[0]]} · ${esc(pf[1])}<small>Αλλάζεις τα τρόφιμα στο αρχικό γεύμα — εδώ ενημερώνονται μόνα τους.</small></span></button>
@@ -2120,7 +2157,7 @@ $("#eGrid").addEventListener("click", e => {
   const mpb = e.target.closest("[data-mp]"); if(mpb){ const [d, m] = mpb.dataset.mp.split("|"); openMp(+d, m); return; }
   const mpu = e.target.closest("[data-mpun]"); if(mpu){ const [d, m] = mpu.dataset.mpun.split("|"), f = prepFrom(ed, +d, m); if(f){ const s = ed.days[f[0]].prep[f[1]]; s.to = s.to.filter(([a, b]) => !(a === +d && b === m)); if(!s.to.length) delete ed.days[f[0]].prep[f[1]]; delete ed.days[+d].prepFrom[m]; } return touch(); }
   const dc = e.target.closest("[data-dclr]"); if(dc){ const day = ed.days[+dc.dataset.dclr];
-    if(!dc.classList.contains("arm")){ dc.classList.add("arm"); dc.textContent = "Σίγουρα; Σβήνει όλη τη μέρα"; clearTimeout(dc._t); dc._t = setTimeout(() => { dc.classList.remove("arm"); dc.textContent = "Καθαρισμός ημέρας"; }, 5000); return; }
+    if(!dc.classList.contains("arm")){ dc.classList.add("arm"); dc.textContent = "Σίγουρα; ⌫"; clearTimeout(dc._t); dc._t = setTimeout(() => { dc.classList.remove("arm"); dc.textContent = "⌫"; }, 5000); return; }
     for(const m of Object.keys(day.items || {})) day.items[m] = []; delete day.mph; return touch(); }
   const mc = e.target.closest("[data-mclr]"); if(mc){ const [d, m] = mc.dataset.mclr.split("|"), day = ed.days[+d];
     if(!mc.classList.contains("arm")){ mc.classList.add("arm"); mc.textContent = "Σίγουρα;"; clearTimeout(mc._t); mc._t = setTimeout(() => { mc.classList.remove("arm"); mc.textContent = "Καθαρισμός"; }, 5000); return; }
