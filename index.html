@@ -665,6 +665,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eGrid .mcph img{width:40px;height:40px}
 #eGrid .ddn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#C9BEBC;font-size:16px;font-weight:700;cursor:pointer}#eGrid .ddn:hover{color:#2E7D4F;border-color:#2E7D4F}#eGrid .ddn.on{background:#2E7D4F;border-color:#2E7D4F;color:#fff}
 #eGrid .dcol.ddone{box-shadow:inset 0 0 0 3px #2E7D4F}#eGrid .dcol.ddone>header b::after{content:" ✓";color:#2E7D4F}
+.fe.fav{color:#C9A227;font-size:16px}.fe.fav.on{color:#E0A800}.pkadd{background:#EEF7F0;border:1px solid #BFE0C8;color:#22603A;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pkadd .btn{margin-left:auto}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -2243,7 +2244,7 @@ function openPicker(d, m){
   $("#pkT").textContent = `${DAYN[d]} · ${m}`;
   $("#picker").hidden = false; renderPicker(); $("#pkQ").focus();
 }
-function closePicker(){ $("#picker").hidden = true; pk = null; pkSel = null; pkForm = null; }
+function closePicker(){ $("#picker").hidden = true; pk = null; pkSel = null; pkForm = null; pkAdded = []; }
 function renderPicker(){
   const sw = !!pk?.swap;
   const rep = pk?.rep != null; $("#pkSeg").hidden = sw || rep; $("#pkFree").hidden = sw || rep;
@@ -2309,7 +2310,9 @@ const rowF = (a, src) => {
   return { id: "u" + a[0], name: a[1], cat: a[2], per, unit: a[11] ? { n: a[11], g: a[12] } : null, src, diet: a.length > 18 ? tagsToDiet(a[18], a[19], a[20]) : null, ...(a[21] ? { compN: a[21] } : {}) };
 };
 const GRF = GRFOODS.map(a => rowF(a, "gr"));
-let myFoods = [], usda = null, usdaWait = null, usdaErr = false;
+let myFoods = [], usda = null, usdaWait = null, usdaErr = false, favs = new Set(), pkAdded = [];
+const FAVC = "★ Αγαπημένα";
+async function saveFavs(){ try{ await db.collection("meta").doc("favs").set({ ids: [...favs] }); }catch(_){} }
 function loadUsda(){
   if(usda || usdaWait) return;
   usdaWait = fetch(USDA_URL).then(r => { if(!r.ok) throw 0; return r.json(); })
@@ -2408,12 +2411,12 @@ const compTxt = f => f.comp?.length ? f.comp.map(c => cmpLabel(c) ? `${cmpLabel(
 const perLine = f => `${fmtK(f.per.kcal)} kcal · Π ${g1(f.per.p)} · Λ ${g1(f.per.f)} · Υ ${g1(f.per.c)}${f.per.fib != null ? ` · Ίνες ${g1(f.per.fib)}` : ""}`;
 
 function renderFoods(){
-  $("#pkChips").innerHTML = ["Όλα", ...FCATS, GRC, "Δικά μου", DRC].map(m => `<button class="chip" type="button" aria-pressed="${m===pkFcat}" data-m="${m}">${m}</button>`).join("");
+  $("#pkChips").innerHTML = ["Όλα", FAVC, ...FCATS, GRC, "Δικά μου", DRC].map(m => `<button class="chip" type="button" aria-pressed="${m===pkFcat}" data-m="${m}">${m}</button>`).join("");
   $("#pkChips").hidden = !!pkForm;
   if(pkForm){ $("#pkAmt").hidden = true; $("#pkDiet").hidden = true; return renderFoodForm(); }
   const ws = norm(pkQ).trim().split(/\s+/).filter(Boolean);
   const hit = f => ws.every(w => norm(f.name).includes(w));
-  const catOk = f => pkFcat === "Όλα" || (pkFcat === GRC ? isGr(f) : pkFcat === DRC ? isDress(f) : pkFcat === "Δικά μου" ? f.src === "my" : FCATS[f.cat] === pkFcat);
+  const catOk = f => pkFcat === "Όλα" || (pkFcat === FAVC ? favs.has(f.id) : pkFcat === GRC ? isGr(f) : pkFcat === DRC ? isDress(f) : pkFcat === "Δικά μου" ? f.src === "my" : FCATS[f.cat] === pkFcat);
   const pdiet = ed?.diet || { keys: [], al: [] }, dOn = dietOn(pdiet), dv = new Map();
   const dOk = f => { if(!dOn) return true; const r = dietEval(f, pdiet); dv.set(f.id, r); return r.pass; };
   $("#pkDiet").hidden = false; $("#pkDiet").innerHTML = dietBarHTML(pdiet);
@@ -2423,9 +2426,12 @@ function renderFoods(){
   if(wantUs && !usda && !usdaErr) loadUsda();
   const us = wantUs && usda ? usda.filter(f => catOk(f) && hit(f) && dOk(f)).map(f => [usdaScore(f, ws[0]), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 80) : [];
   const fsr = pkFSim && foodById(pkFSim);
-  const row = f => `<div class="frow"><button class="fp" type="button" data-f="${esc(f.id)}" aria-pressed="${pkSel?.id === f.id}"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}${f.unit ? `<small>1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g${compTxt(f) ? ` · ${esc(compTxt(f))}` : ""}</small>` : ""}${dietNotesHTML(dv.get(f.id))}</span><span class="fm">${perLine(f)}<br>ανά 100 g</span></button>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈</button>` : ""}${f.src === "my" && db ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : ""}</div>`;
+  const row = f => `<div class="frow"><button class="fp" type="button" data-f="${esc(f.id)}" aria-pressed="${pkSel?.id === f.id}"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}${f.unit ? `<small>1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g${compTxt(f) ? ` · ${esc(compTxt(f))}` : ""}</small>` : ""}${dietNotesHTML(dv.get(f.id))}</span><span class="fm">${perLine(f)}<br>ανά 100 g</span></button>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈</button>` : ""}${f.src === "my" && db ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : ""}${db ? `<button class="fe fav${favs.has(f.id) ? " on" : ""}" type="button" data-fav="${esc(f.id)}" title="${favs.has(f.id) ? "Αφαίρεση από τα αγαπημένα" : "Προσθήκη στα αγαπημένα"}">${favs.has(f.id) ? "★" : "☆"}</button>` : ""}</div>`;
   if(fsr?.per?.kcal){ const L = simFoods(fsr, dOk); $("#pkGrid").innerHTML = simBar(fsr.name, fsr.per, " / 100 g", "data-fsimx") + (L.length ? L.map(row).join("") : `<div class="hint">Δεν βρέθηκε τρόφιμο με παρόμοιες θερμίδες και μακρο.</div>`); return; }
   let h = dietHint(pdiet) + `<div class="fh"><span>${pkFcat === DRC ? "Ντρέσινγκ" : pkFcat === "Δικά μου" ? "Τα τρόφιμά σου" : "Τρόφιμα"}</span>${db ? `<button class="lk" type="button" data-new="1">${pkFcat === DRC ? "+ Νέο ντρέσινγκ" : "+ Νέο τρόφιμο (π.χ. από ετικέτα)"}</button>` : ""}</div>`;
+  if(pkAdded.length) h = `<div class="pkadd">✓ Προστέθηκαν στο ${esc(pk?.m || "")}: ${pkAdded.map(esc).join(" · ")} <button class="btn sm" type="button" data-pkdone="1">Τέλος</button></div>` + h;
+  if(pkFcat === FAVC){ const fl = [...favs].map(id => foodById(id)).filter(f => f && hit(f) && dOk(f)); $("#pkGrid").innerHTML = h + (fl.length ? fl.map(row).join("") : `<div class="state" style="margin:0"><b>Δεν έχεις αγαπημένα ακόμα</b>Πάτα ☆ δίπλα σε ένα τρόφιμο για να το προσθέσεις.</div>`); renderAmt(); return; }
+  if(pkFcat === "Όλα" && !ws.length && favs.size){ const fl = [...favs].map(id => foodById(id)).filter(f => f && dOk(f)); if(fl.length) h += `<div class="fh">★ Αγαπημένα</div>` + fl.map(row).join(""); }
   if(mine.length) h += (pkFcat === "Δικά μου" ? "" : `<div class="fh">Δικά σου</div>`) + mine.map(row).join("");
   if(gr.length) h += (mine.length ? `<div class="fh">Βασικά τρόφιμα</div>` : "") + gr.map(row).join("");
   if(wantUs) h += `<div class="fh">Περισσότερα από USDA (αγγλικές ονομασίες)</div>` + (usda ? (us.length ? us.map(row).join("") : `<div class="fh" style="text-transform:none">Δεν βρέθηκε κάτι στη USDA.</div>`) : `<div class="fh" style="text-transform:none">${usdaErr ? "Η βάση USDA δεν φορτώθηκε." : "Φόρτωση βάσης USDA…"}</div>`);
@@ -2440,7 +2446,7 @@ function renderAmt(){
   box.innerHTML = `<div class="an">${esc(f.name)}</div>
     <div class="ar"><input type="number" id="pkN" min="0" step="any" inputmode="decimal" value="${ed?.qual ? "" : useU ? 1 : 100}" placeholder="—" aria-label="Ποσότητα (κενό = χωρίς ποσότητα)">
       <select id="pkU" aria-label="Μονάδα"><option value="g">g</option>${f.unit ? `<option value="u" selected>${esc(f.unit.n)} (${fmtN(f.unit.g)} g)</option>` : ""}</select>
-      <button class="btn sm" type="button" id="pkAddF">Προσθήκη στο ${esc(pk?.m || "")}</button><span class="pv" id="pkPrev"></span></div>
+      <button class="btn sm" type="button" id="pkAddF">Προσθήκη στο ${esc(pk?.m || "")}</button><button class="btn sm ghost" type="button" id="pkAddM" title="Προσθέτει και μένεις εδώ για να βάλεις κι άλλο τρόφιμο">+ Προσθήκη & επόμενο</button><span class="pv" id="pkPrev"></span></div>
     ${f.src !== "my" && db ? `<div><button class="lk" type="button" id="pkCopy">Αποθήκευση ως δικό μου τρόφιμο (με ελληνικό όνομα)</button></div>` : ""}`;
   amtPrev();
 }
@@ -2451,18 +2457,22 @@ $("#pkAmt").addEventListener("change", e => { if(pkSel && e.target.id === "pkU")
 $("#pkAmt").addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "pkN"){ e.preventDefault(); $("#pkAddF").click(); } });
 $("#pkAmt").addEventListener("click", e => {
   if(!pkSel || !pk) return;
-  if(e.target.id === "pkAddF"){
+  if(e.target.id === "pkAddF" || e.target.id === "pkAddM"){ const more = e.target.id === "pkAddM";
     const { n, u, g } = amtGrams(), empty = $("#pkN").value.trim() === "";
     if(!g && !empty) return $("#pkN").focus();
     const it = { f: snapFood(pkSel), g: empty ? 0 : g }; if(empty) it.noq = true; else if(u) it.u = n;
     if(FRUITN.has(pkSel.name) && !/^(Σνακ|Πρωινό|Δεύτερο)/.test(pk.m)) it.dessert = true;
-    (ed.days[pk.d].items[pk.m] ||= []).push(it); closePicker(); touch();
+    (ed.days[pk.d].items[pk.m] ||= []).push(it); touch();
+    if(!more){ pkAdded = []; return closePicker(); }
+    pkAdded.push(`${empty ? "" : u ? `${fmtN(n)} ${pkSel.unit.n} ` : `${g1(g)} g `}${pkSel.name}`); pkSel = null; pkQ = ""; $("#pkQ").value = ""; renderPicker(); $("#pkQ").focus();
   }
   if(e.target.id === "pkCopy"){ pkForm = { from: pkSel }; pkSel = null; renderPicker(); }
 });
 function foodGridClick(e){
   const nw = e.target.closest("[data-new]"); if(nw){ pkForm = pkFcat === DRC ? { dress: true } : {}; pkSel = null; return renderPicker(); }
   const fe = e.target.closest("[data-fe]"); if(fe){ const f = foodById(fe.dataset.fe); if(f){ pkForm = { edit: f }; pkSel = null; renderPicker(); } return; }
+  const fv = e.target.closest("[data-fav]"); if(fv){ const id = fv.dataset.fav; if(favs.has(id)) favs.delete(id); else favs.add(id); saveFavs(); return renderPicker(); }
+  if(e.target.closest("[data-pkdone]")){ pkAdded = []; return closePicker(); }
   const fs = e.target.closest("[data-fsim]"); if(fs){ pkFSim = fs.dataset.fsim; pkSel = null; renderPicker(); $("#pkGrid").scrollTop = 0; return; }
   if(e.target.closest("[data-fsimx]")){ pkFSim = null; return renderPicker(); }
   const fp = e.target.closest("[data-f]"); if(fp){ pkSel = foodById(fp.dataset.f) || null; $("#pkGrid").querySelectorAll(".fp").forEach(b => b.setAttribute("aria-pressed", b === fp)); renderAmt(); $("#pkN")?.focus(); $("#pkN")?.select(); }
@@ -3732,6 +3742,7 @@ renderChips(); render(); renderClients();
     clients = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderClients();
     if(!migr){ migr = true; migrateV2(); }
   }, () => {});
+  db.collection("meta").doc("favs").get().then(g => { if(g.exists) favs = new Set(g.data().ids || []); }).catch(() => {});
   db.collection("foods").orderBy("name").onSnapshot(snap => {
     myFoods = snap.docs.map(d => ({ ...d.data(), id: "my:" + d.id, src: "my" }));
     if(pkMode === "food" && !$("#picker").hidden && !pkForm) renderPicker();
