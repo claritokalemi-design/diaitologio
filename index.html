@@ -663,6 +663,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eGrid .mslot > .add{border-radius:10px;background:#fff}
 #eGrid .dtot{display:none}
 #eGrid .mcph img{width:40px;height:40px}
+#eGrid .ddn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#C9BEBC;font-size:16px;font-weight:700;cursor:pointer}#eGrid .ddn:hover{color:#2E7D4F;border-color:#2E7D4F}#eGrid .ddn.on{background:#2E7D4F;border-color:#2E7D4F;color:#fff}
+#eGrid .dcol.ddone{box-shadow:inset 0 0 0 3px #2E7D4F}#eGrid .dcol.ddone>header b::after{content:" ✓";color:#2E7D4F}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1815,6 +1817,7 @@ async function newBuilt(cid, from, tpl){
   if(tpl && tpl.days){ p = blankPlan(cid); const c = JSON.parse(JSON.stringify(tpl)); for(const k of ["meals","days","diet","targets","layout","showMacros","safe","tags","qual","diary","print"]) if(c[k] != null) p[k] = c[k]; if(!p.goal && c.goal) p.goal = c.goal; p.fromTemplate = tpl.name; }
   else if(from){ p = JSON.parse(JSON.stringify(planData(from))); p.start = addDays(from.start, 7); p.week = weekLabel(p.start); p.addedAt = new Date().toISOString().slice(0,10); }
   else p = blankPlan(cid);
+  if(from) (p.days || []).forEach(x => { if(x) delete x.done; });
   p.updatedAt = new Date().toISOString();
   try{ const ref = await db.collection("plans").add(p); openEditor({ id: ref.id, ...p }); }
   catch(err){ setCmsg("Δεν ήταν δυνατή η δημιουργία του πλάνου."); }
@@ -1969,8 +1972,8 @@ function renderEditor(){
   const meals = ed.meals || MEALS, mac = ed.showMacros !== false && ed.layout !== "simple";
   $("#eGrid").innerHTML = ed.days.map((day, d) => {
     const t = sumNut(dayItems(ed, d));
-    return `<section class="dcol" aria-label="${DAYN[d]}"><header><b>${DAYN[d]}</b><span>${dm(addDays(ed.start, d))}</span>
-      <span class="dhic"><label class="dcopy" title="Αντιγραφή ημέρας σε άλλη μέρα">⧉<select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></label><button class="mclr dclr" type="button" data-dclr="${d}" title="Καθαρισμός ημέρας: σβήνει όλες τις καταχωρήσεις (τα γεύματα μένουν)">⌫</button></span></header>
+    return `<section class="dcol${day.done ? " ddone" : ""}" aria-label="${DAYN[d]}"><header><b>${DAYN[d]}</b><span>${dm(addDays(ed.start, d))}</span>
+      <span class="dhic"><button class="ddn${day.done ? " on" : ""}" type="button" data-ddone="${d}" title="${day.done ? "Έτοιμη — πάτα για αναίρεση" : "Σημείωσε τη μέρα ως έτοιμη"}" aria-pressed="${!!day.done}">✓</button><label class="dcopy" title="Αντιγραφή ημέρας σε άλλη μέρα">⧉<select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></label><button class="mclr dclr" type="button" data-dclr="${d}" title="Καθαρισμός ημέρας: σβήνει όλες τις καταχωρήσεις (τα γεύματα μένουν)">⌫</button></span></header>
       ${dayTable(t)}
       ${meals.map(m => { const its = day.items?.[m] || []; if((day.off || []).includes(m) && !its.length) return "";
         const pf = prepFrom(ed, d, m); if(pf) return `<div class="mslot mpl"><div class="ml"><span class="mfold">${esc(m)}</span><button class="moff" type="button" data-mpun="${d}|${esc(m)}" title="Αποσύνδεση: γίνεται κανονικό γεύμα που αλλάζεις ελεύθερα">αποσύνδεση</button></div>
@@ -2160,6 +2163,7 @@ $("#eGrid").addEventListener("click", e => {
   const mphx = e.target.closest("[data-mphx]"); if(mphx){ const [d, m] = mphx.dataset.mphx.split("|"); if(ed.days[+d].mph){ delete ed.days[+d].mph[m]; if(!Object.keys(ed.days[+d].mph).length) delete ed.days[+d].mph; } return touch(); }
   const mpb = e.target.closest("[data-mp]"); if(mpb){ const [d, m] = mpb.dataset.mp.split("|"); openMp(+d, m); return; }
   const mpu = e.target.closest("[data-mpun]"); if(mpu){ const [d, m] = mpu.dataset.mpun.split("|"), f = prepFrom(ed, +d, m); if(f){ const s = ed.days[f[0]].prep[f[1]]; s.to = s.to.filter(([a, b]) => !(a === +d && b === m)); if(!s.to.length) delete ed.days[f[0]].prep[f[1]]; delete ed.days[+d].prepFrom[m]; } return touch(); }
+  const dn = e.target.closest("[data-ddone]"); if(dn){ const day = ed.days[+dn.dataset.ddone]; if(day.done) delete day.done; else day.done = true; return touch(); }
   const dc = e.target.closest("[data-dclr]"); if(dc){ const day = ed.days[+dc.dataset.dclr];
     if(!dc.classList.contains("arm")){ dc.classList.add("arm"); dc.textContent = "Σίγουρα; ⌫"; clearTimeout(dc._t); dc._t = setTimeout(() => { dc.classList.remove("arm"); dc.textContent = "⌫"; }, 5000); return; }
     for(const m of Object.keys(day.items || {})) day.items[m] = []; delete day.mph; return touch(); }
