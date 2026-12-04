@@ -1428,14 +1428,18 @@ const COLDRX = /(?<![α-ωa-z])(?:σαλατ|overnight|smoothie|shake|γιαου
 const coldAuto = r => COLDRX.test(norm(r?.title || ""));
 const isCold = r => r?.serve ? r.serve === "Κρύο" : coldAuto(r);
 const mealCold = its => { const rs = (its || []).filter(it => it.r).map(it => recOf(it.r)); return rs.length ? rs.every(isCold) : true; };
+const MAGRX = /(?<![α-ωa-z])(?:μαγειρευτ|λαδερ|σπανακορυζ|πρασορυζ|λαχανορυζ|γεμιστ|φασολακ|μπαμιε|αρακα|μπριαμ|τουρλου|ιμαμ|γιουβετσ|μουσακ|παστιτσ|κοκκινιστ|στιφαδ|φρικασε|γιαχνι|κεφτεδ|σουτζουκ|γιουβαρλακ|φασολαδ|φακε|φακοσουπ|ρεβιθαδ|γιγαντε|κοτοσουπ|κριθαρακ|μπιφτεκ|κασερολ|ψαροσουπ|τραχανοσουπ|σουπα)/;
+const magAuto = r => MAGRX.test(norm(r?.title || ""));
+const isMag = r => r?.mag != null && r.mag !== "" ? !!r.mag : magAuto(r);
+const magMeal = sm => MAGRX.test(norm(sm?.name || "")) || (sm?.items || []).some(it => it.r && isMag(recOf(it.r)));
 let pcF = "Όλες";
-const pcChips = () => `<span class="pcrow"><span class="dl">Κατηγορία:</span>${["Όλες", ...PCATS].map(c => `<button class="dchip" type="button" data-pc="${c}" aria-pressed="${c === pcF}">${c}</button>`).join("")}</span>`;
-const pcOk = c => pcF === "Όλες" || c === pcF;
+const pcChips = () => `<span class="pcrow"><span class="dl">Κατηγορία:</span>${["Όλες", ...PCATS, "Μαγειρευτά"].map(c => `<button class="dchip" type="button" data-pc="${c}" aria-pressed="${c === pcF}">${c}</button>`).join("")}</span>`;
+const pcOk = (c, mg) => pcF === "Όλες" || (pcF === "Μαγειρευτά" ? !!mg : c === pcF);
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-pc]"); if(!b) return; e.stopPropagation(); pcF = b.dataset.pc;
   if(!$("#picker").hidden) renderPicker(); if(!$("#vMeal").hidden) renderMealTab(); renderTagChips(); render(); }, true);
 function filtered(){
   const nq = norm(q).trim();
-  return all.filter(r => (meal==="Όλα" || (r.meals||[]).includes(meal)) && pcOk(pcatRec(r)) && (!rtag.length || rtag.every(t => recTags(r).includes(t))) &&
+  return all.filter(r => (meal==="Όλα" || (r.meals||[]).includes(meal)) && pcOk(pcatRec(r), pcF === "Μαγειρευτά" && isMag(r)) && (!rtag.length || rtag.every(t => recTags(r).includes(t))) &&
     (!nq || norm(r.title + " " + (r.ings||[]).map(i=>i.name).join(" ")).includes(nq)));
 }
 function meta(r){ return `⏱ ${r.min}′ · ${esc(r.diff)}` + (r.servings>1 ? ` · ${r.servings} μερίδες` : "") + (r.nut?.kcal ? ` · ${r.nut.kcal} kcal${r.servings>1?" / μερίδα":""}` : ""); }
@@ -2284,7 +2288,7 @@ function renderPicker(){
   $("#pkChips").hidden = false;
   $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMeal}" data-m="${m}">${m}</button>`).join("") + pcChips();
   const nq = norm(pkQ).trim();
-  let list = all.filter(r => (pkMeal === "Όλα" || (r.meals||[]).includes(pkMeal)) && pcOk(pcatRec(r)) && (!nq || norm(r.title + " " + (r.ings||[]).map(i => i.name).join(" ")).includes(nq)));
+  let list = all.filter(r => (pkMeal === "Όλα" || (r.meals||[]).includes(pkMeal)) && pcOk(pcatRec(r), pcF === "Μαγειρευτά" && isMag(r)) && (!nq || norm(r.title + " " + (r.ings||[]).map(i => i.name).join(" ")).includes(nq)));
   const pref = pkRSim && all.find(r => r.id === pkRSim);
   if(pref?.nut?.kcal) list = all.filter(r => r.id !== pref.id).map(r => [simInfo(pref.nut, r.nut), r]).filter(([i]) => i?.ok).sort((a, b) => a[0].score - b[0].score).map(x => x[1]);
   const pd = ed?.diet; const ev = new Map(list.map(r => [r.id, recipeEval(r, pd)])); if(!pref) list.sort((a, b) => (ev.get(a.id).bad.length ? 1 : 0) - (ev.get(b.id).bad.length ? 1 : 0));
@@ -2750,7 +2754,7 @@ function swapClick(e){
 let rc = null;
 const DIFFS = ["Εύκολη","Μέτρια","Δύσκολη"];
 function openRc(r, copy){
-  rc = r ? { id: r.id, title: r.title, meals: [...(r.meals || [])], min: r.min || "", diff: r.diff || "Εύκολη", servings: r.servings || 1, mealprep: !!r.mealprep, serve: r.serve || "",
+  rc = r ? { id: r.id, title: r.title, meals: [...(r.meals || [])], min: r.min || "", diff: r.diff || "Εύκολη", servings: r.servings || 1, mealprep: !!r.mealprep, serve: r.serve || "", mag: r.mag === true ? "1" : r.mag === false ? "0" : "",
       rows: JSON.parse(JSON.stringify(r.fi || (r.ings || []).map(i => ({ q: i.q, name: i.name })))), steps: (r.steps || []).map(x => x.replace(/^\d+\.\s*/, "")).join("\n"),
       photo: r.photo || "", photoId: r.photoId || "", keep: { tags: r.tags || [], tagsOff: r.tagsOff || [], addedAt: r.addedAt, orig: JSON.parse(JSON.stringify(r)) } }
     : { title: "", meals: [], min: "", diff: "Εύκολη", servings: 1, mealprep: false, rows: [], steps: "", photo: "", photoId: "" };
@@ -2794,6 +2798,7 @@ function renderRc(){
       <label class="ef">Δυσκολία<select data-k="diff">${DIFFS.map(d => `<option${rc.diff === d ? " selected" : ""}>${d}</option>`).join("")}</select></label>
       <label class="ef">Κατηγορία<select data-k="pcat"><option value="">Αυτόματα (${esc(pcatOfNames((rc.rows || []).map(x => x.name || x.f?.name || "").concat(rc.title || "")))})</option>${PCATS.map(c => `<option${rc.pcat === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="ef">Μερίδες<input type="number" min="1" step="1" data-k="servings" value="${esc(rc.servings)}"></label>
+      <label class="ef">Μαγειρευτό<select data-k="mag"><option value="">Αυτόματα (${magAuto(rc) ? "Ναι" : "Όχι"})</option><option value="1"${rc.mag === "1" ? " selected" : ""}>Ναι</option><option value="0"${rc.mag === "0" ? " selected" : ""}>Όχι</option></select></label>
       <label class="ef">Σερβίρεται<select data-k="serve"><option value="">Αυτόματα (${coldAuto(rc) ? "Κρύο" : "Ζεστό"})</option>${["Ζεστό","Κρύο"].map(c => `<option${rc.serve === c ? " selected" : ""}>${c}</option>`).join("")}</select></label>
       <label class="tgl"><input type="checkbox" data-k="mealprep"${rc.mealprep ? " checked" : ""}> Κατάλληλη για meal prep</label></div>
     <div class="rcph">${rc.preview ? `<img alt="" src="${esc(rc.preview)}">` : `<div class="noph">Χωρίς φωτογραφία</div>`}<div><button class="btn sm ghost" type="button" id="rcPh">${rc.preview ? "Αλλαγή φωτογραφίας" : "+ Φωτογραφία"}</button><div class="phint">Αν δεν βάλεις, φτιάχνεται μια απλή εικόνα με τον τίτλο.</div></div></div>
@@ -2873,7 +2878,7 @@ $("#rcB").addEventListener("submit", async e => {
     const o = rc.keep?.orig || {}; delete o.id;
     const data = { ...o, title, titleSrc: o.title === title ? (o.titleSrc || "") : "", meals: rc.meals, min: Math.max(0, Math.round(num(rc.min) || 0)), diff: rc.diff, pcat: rc.pcat || "", ings, steps,
       nut: n ? { kcal: Math.round(n.kcal), p: Math.round(n.p), f: Math.round(n.f), c: Math.round(n.c), fib: Math.round(n.fib) } : (o.nut || null),
-      mealprep: !!rc.mealprep, serve: rc.serve || "", source: o.source || "Κλαρίτα", photo, photoId, addedAt: rc.keep?.addedAt || new Date().toISOString().slice(0,10), servings: sv,
+      mealprep: !!rc.mealprep, serve: rc.serve || "", mag: rc.mag === "1" ? true : rc.mag === "0" ? false : "", source: o.source || "Κλαρίτα", photo, photoId, addedAt: rc.keep?.addedAt || new Date().toISOString().slice(0,10), servings: sv,
       fi: JSON.parse(JSON.stringify(rc.rows)), tags: rc.keep?.tags || [], tagsOff: rc.keep?.tagsOff || [], updatedAt: new Date().toISOString() };
     await db.collection("recipes").doc(id).set(data);
     if(oldPhoto) try{ await assets.delete(oldPhoto); }catch(_){}
@@ -3151,7 +3156,7 @@ function smealRow(sm, pick){
       <span class="fx">${(sm.items || []).map(it => esc(itemLabel(it))).join(" · ")}</span>${sm.note ? `<span class="fx">✎ ${esc(sm.note)}</span>` : ""}${w.length ? `<span class="dn"><b>⚠ ${esc(w.join(" · "))}</b></span>` : ""}</span>
       <span class="fm">${n ? macLine(n) : ""}</span></${pick ? "button" : "div"}>${pick ? "" : `<span class="swb"><button class="btn sm ghost" type="button" data-sme="${esc(sm.id)}">${ic("edit")}Επεξεργασία</button><button class="danger" type="button" data-smd="${esc(sm.id)}">${ic("del")}Διαγραφή</button></span>`}</div>`;
 }
-function smFilter(q, m){ const ws = norm(q).trim().split(/\s+/).filter(Boolean); return smeals.filter(sm => (m === "Όλα" || sm.meal === m) && pcOk(pcatMeal(sm)) && ws.every(w => norm(sm.name + " " + (sm.items || []).map(itemLabel).join(" ")).includes(w))); }
+function smFilter(q, m){ const ws = norm(q).trim().split(/\s+/).filter(Boolean); return smeals.filter(sm => (m === "Όλα" || sm.meal === m) && pcOk(pcatMeal(sm), pcF === "Μαγειρευτά" && magMeal(sm)) && ws.every(w => norm(sm.name + " " + (sm.items || []).map(itemLabel).join(" ")).includes(w))); }
 function renderSavedMeals(){
   $("#pkChips").hidden = false;
   $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMl}" data-m="${m}">${m}</button>`).join("") + pcChips();
