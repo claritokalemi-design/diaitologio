@@ -3988,8 +3988,8 @@ $("#mp").addEventListener("click", e => {
 
 /* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
 const PTL_URL = "https://app.klaritakalemi.com/p/";
-const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
-const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
+const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["shop","Λίστα για ψώνια"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
+const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, mfa: true };
 const ptl = { feat: null, cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
 const ptlSb = () => window.__sb || null;
 async function ptlLoad(cid, withLogs){
@@ -4089,7 +4089,9 @@ function ptlSnap(p){
       if(showMacros) o.nut = sumNut(all7);
       return o;
     });
-    return { v: 1, kind: "builder", title: weekLabel(p.start), start: p.start, goal: p.goal || "", meals, showMacros, days, recipes: recs };
+    let shop = null;
+    try{ const sl = shopList(p); shop = { cats: sl.cats.map(c => ({ n: c.n, items: [...c.items.values()].map(it => [it.nm, it.qs.join(" + ")]) })), spices: sl.spices, free: sl.free.map(([t]) => t) }; }catch(_){}
+    return { v: 1, kind: "builder", title: weekLabel(p.start), start: p.start, goal: p.goal || "", meals, showMacros, days, recipes: recs, ...(shop ? { shop } : {}) };
   } finally { QUAL = was; }
 }
 async function ptlCopy(sb, from, to, have){

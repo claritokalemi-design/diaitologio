@@ -116,6 +116,14 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:-16px;background:var(--surface);padding-top:4px;z-index:2}
 .sheet .x{border:0;background:var(--chip);width:36px;height:36px;border-radius:50%;font-size:16px;flex:none}
 .sheet .hero{width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.shl{list-style:none;padding:0;margin:4px 0 12px}
+.shl li{border-bottom:1px solid var(--line)}
+.shl label{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:15px;cursor:pointer}
+.shl input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+.shl .nm{flex:1}.shl .q{color:var(--muted);font-size:13.5px;text-align:right}
+.shl li.ok .nm,.shl li.ok .q{text-decoration:line-through;color:var(--muted)}
+.shl .del{border:0;background:none;color:var(--muted);font-size:15px;padding:4px 6px}
+.shadd{display:flex;gap:8px;margin:4px 0 14px}.shadd input{flex:1;min-width:0}
 .ing{list-style:none;padding:0;margin:6px 0 14px}
 .ing li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .ing li b{font-weight:600;white-space:nowrap}
@@ -262,7 +270,7 @@ const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCD
 const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const ico = { cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
 
-const DEF_F = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
+const DEF_F = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, mfa: true };
 const EX_ACTS = ["Περπάτημα", "Τρέξιμο", "Ποδήλατο", "Γυμναστήριο / βάρη", "Κολύμβηση", "Γιόγκα / Pilates", "Χορός", "Ομαδικό άθλημα", "Δουλειές σπιτιού / κήπος"];
 const EX_INT = ["ήπια", "μέτρια", "έντονη"], EX_FACE = ["🙁", "😐", "🙂"], EX_EMO = ["ενέργεια", "ηρεμία", "χαρά", "κούραση", "άγχος", "εκνευρισμός"];
 /* intake questionnaire: [id, type, title, options|help, extra] — types t text, p paragraph, mc single, cb multi (+ «Άλλο»), sc scale, d date, n number */
@@ -367,7 +375,7 @@ $("#pwForm").addEventListener("submit", async e => {
   if(error){ m.textContent = "Δεν αποθηκεύτηκε: " + error.message; return; }
   history.replaceState(null, "", location.pathname); start(data.user);
 });
-document.addEventListener("click", async e => { if(e.target.closest("[data-out]")){ await sb.auth.signOut(); location.replace(location.pathname); } });
+document.addEventListener("click", async e => { if(e.target.closest("[data-out]")){ try{ Object.keys(localStorage).filter(k => k.startsWith("shop:")).forEach(k => localStorage.removeItem(k)); }catch(_){} await sb.auth.signOut(); location.replace(location.pathname); } });
 
 /* ---------------- 2FA (εφαρμογή επαλήθευσης) ---------------- */
 let mfaState = { has: false, req: true };
@@ -691,7 +699,7 @@ async function delPhoto(day, key, i){
 /* ---------------- picker: what did you eat ---------------- */
 let pk = null;
 function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
-function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; }
+function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 function pkResults(){
@@ -767,6 +775,7 @@ function renderPlan(){
   const p = plans.find(x => x.id === planSel);
   let h = `<h2>Το πλάνο μου</h2><div class="wk">${plans.slice(0, 12).map(x => `<button type="button" data-pl="${esc(x.id)}" aria-pressed="${x.id === p.id}">${x.id === curP.id ? "Τρέχον · " : ""}${esc(x.title || dShort(x.start))}</button>`).join("")}</div>`;
   if(p.goal) h += `<p class="small muted" style="margin-top:0">Στόχος: ${esc(p.goal)}</p>`;
+  if(F.shop && p.shop) h += `<button class="btn block" type="button" data-shop="${esc(p.id)}" style="margin-bottom:10px">🛒 Λίστα για ψώνια</button>`;
   if(p.pdf) h += `<button class="btn block line" type="button" data-pdf="${esc(p.pdf)}" style="margin-bottom:12px">Άνοιγμα πλάνου σε PDF</button>`;
   if(p.note) h += `<div class="card small">${esc(p.note)}</div>`;
   (p.days || []).forEach((d, i) => {
@@ -781,9 +790,42 @@ function renderPlan(){
 }
 $("#vPlan").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.shop) return openShop(plans.find(p => p.id === b.dataset.shop));
   if(b.dataset.rec) return openRecipe(plans.find(p => p.id === b.dataset.pl), b.dataset.rec);
   if(b.dataset.pl){ planSel = b.dataset.pl; renderPlan(); return; }
   if(b.dataset.pdf) openPdf(b.dataset.pdf);
+});
+/* ---------------- shopping list (ticks stay on this phone only) ---------------- */
+let sh = null;
+function shLoad(id){ try{ const o = JSON.parse(localStorage.getItem("shop:" + id) || "{}"); return { done: o.done || {}, own: Array.isArray(o.own) ? o.own : [] }; }catch(_){ return { done: {}, own: [] }; } }
+function shSave(){ try{ localStorage.setItem("shop:" + sh.p.id, JSON.stringify(sh.st)); }catch(_){} }
+function shGroups(){
+  const s = sh.p.shop || {}, g = (s.cats || []).map(c => ({ n: c.n, items: (c.items || []).map(([nm, q]) => ({ k: c.n + "|" + nm, nm, q })) }));
+  if(s.spices?.length) g.push({ n: "Μπαχαρικά (λίγο, μια πρέζα)", items: s.spices.map(nm => ({ k: "sp|" + nm, nm, q: "" })) });
+  if(s.free?.length) g.push({ n: "Άλλα", items: s.free.map(nm => ({ k: "fr|" + nm, nm, q: "" })) });
+  g.push({ n: "Δικά μου", own: true, items: sh.st.own.map((nm, i) => ({ k: "own|" + nm, nm, q: "", i })) });
+  return g;
+}
+function openShop(p){ if(!p?.shop) return; sh = { p, st: shLoad(p.id) }; renderShop(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; }
+function renderShop(){
+  const gs = shGroups(), all = gs.flatMap(g => g.items), done = all.filter(it => sh.st.done[it.k]).length;
+  $("#sheetIn").innerHTML = `<div class="hd"><h3>🛒 Λίστα για ψώνια</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    <p class="small muted" style="margin-top:0">${esc(sh.p.title || "")} · για όλη την εβδομάδα, 1 άτομο. Τσέκαρε ό,τι αγόρασες ή έχεις ήδη στο σπίτι.</p>
+    <p class="small"><b>${done} / ${all.length}</b> τσεκαρισμένα</p>
+    ${gs.map(g => (g.items.length || g.own) ? `<div class="sec">${esc(g.n)}</div><ul class="shl">${g.items.map(it => `<li class="${sh.st.done[it.k] ? "ok" : ""}"><label><input type="checkbox" data-shk="${esc(it.k)}" ${sh.st.done[it.k] ? "checked" : ""}><span class="nm">${esc(it.nm)}</span>${it.q ? `<span class="q">${esc(it.q)}</span>` : ""}${g.own ? `<button class="del" type="button" data-shdel="${it.i}" aria-label="Αφαίρεση">✕</button>` : ""}</label></li>`).join("")}</ul>
+      ${g.own ? `<form class="shadd" id="shAdd"><input type="text" id="shTxt" placeholder="Πρόσθεσε κάτι, π.χ. χαρτί κουζίνας" maxlength="80"><button class="btn" type="submit">+</button></form>` : ""}` : "").join("")}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-shsend style="flex:1">Αποστολή / αντιγραφή</button><button class="btn line" type="button" data-shclr style="flex:1">Ξετσεκάρισμα όλων</button></div>`;
+}
+function shText(){ return shGroups().map(g => { const its = g.items.filter(it => !sh.st.done[it.k]); return its.length ? `${g.n}:\n${its.map(it => `- ${it.nm}${it.q ? ` (${it.q})` : ""}`).join("\n")}` : ""; }).filter(Boolean).join("\n\n"); }
+$("#sheetIn").addEventListener("change", e => { if(!sh) return; const k = e.target.dataset.shk; if(k == null) return; if(e.target.checked) sh.st.done[k] = 1; else delete sh.st.done[k]; shSave(); const y = $("#sheetIn").parentElement.scrollTop; renderShop(); $("#sheetIn").parentElement.scrollTop = y; });
+$("#sheetIn").addEventListener("submit", e => { if(!sh || e.target.id !== "shAdd") return; e.preventDefault(); const v = $("#shTxt").value.trim(); if(!v) return; if(!sh.st.own.includes(v)) sh.st.own.push(v); shSave(); renderShop(); $("#shTxt").focus(); });
+$("#sheetIn").addEventListener("click", async e => {
+  if(!sh) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.shdel != null){ e.preventDefault(); const nm = sh.st.own[+b.dataset.shdel]; sh.st.own.splice(+b.dataset.shdel, 1); delete sh.st.done["own|" + nm]; shSave(); renderShop(); return; }
+  if(b.dataset.shclr != null){ if(!confirm("Να ξετσεκαριστούν όλα;")) return; sh.st.done = {}; shSave(); renderShop(); return; }
+  if(b.dataset.shsend != null){ const t = shText(); if(!t){ toast("Όλα είναι τσεκαρισμένα."); return; }
+    try{ if(navigator.share){ await navigator.share({ title: "Λίστα για ψώνια", text: t }); return; } }catch(err){ if(err?.name === "AbortError") return; }
+    try{ await navigator.clipboard.writeText(t); toast("Η λίστα αντιγράφηκε."); }catch(_){ toast("Δεν έγινε αντιγραφή."); } }
 });
 async function openPdf(path){ const w = window.open("", "_blank"); await signed([path]); const u = urlC.get(path); if(w && u) w.location = u; else if(u) location.href = u; else { w?.close(); toast("Το PDF δεν άνοιξε."); } }
 
