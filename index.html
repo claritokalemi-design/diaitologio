@@ -625,6 +625,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptcbt{display:grid!important;gap:2px}.ptcbt b{color:var(--mute);font-weight:600}
 .ptl .lk{border:0;background:none;color:var(--red-ink);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .cnew{color:var(--red-ink);font-weight:700}
+.csec{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.csec>summary{cursor:pointer;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;list-style:none}.csec>summary::-webkit-details-marker{display:none}
+.csec>summary::before{content:"▸";margin-right:8px;color:var(--mute)}.csec[open]>summary::before{content:"▾"}
+.csec>summary b{flex:1}.csec .cnt{font-size:12px;color:var(--mute);background:var(--chip);border-radius:999px;padding:1px 8px}
+.csec .cgrid{padding:4px 12px 12px}.cwide{grid-column:1/-1}.cf i{font-style:normal;font-size:11px}
+.cchks{border:0;padding:0;margin:0;min-width:0}.cchkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:3px 14px;margin-bottom:6px}.cchks legend{font-size:12px;color:var(--mute);margin-bottom:4px;padding:0}
+.cchks label{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--ink)}.cchks input[type=checkbox]{accent-color:var(--red)}.cchks input[type=text]{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
 .cdet>summary{list-style:none;cursor:pointer}.cdet>summary::-webkit-details-marker{display:none}
 .cform{margin-top:10px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}.cgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 12px;margin-top:8px}
 .cf{display:grid;gap:3px;font-size:12px;color:var(--mute)}.cf input,.cf select,.cf textarea{font:inherit;font-size:13.5px;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);min-width:0}
@@ -3956,8 +3963,8 @@ $("#mp").addEventListener("click", e => {
 
 /* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
 const PTL_URL = "https://app.klaritakalemi.com/p/";
-const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
-const PTL_DEF = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
+const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
+const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
 const ptl = { feat: null, cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
 const ptlSb = () => window.__sb || null;
 async function ptlLoad(cid, withLogs){
@@ -4104,7 +4111,7 @@ async function ptlUnpublish(id, btn){
   await sb.from("portal_plans").delete().eq("id", id); ptl.pub.delete(id); ptl.msg = "Το πλάνο αποσύρθηκε από την εφαρμογή."; renderClientPage();
 }
 /* client's logs */
-const PTL_BODY = [["w","Βάρος","kg"],["waist","Μέση","cm"],["hips","Γοφοί","cm"],["chest","Στήθος","cm"],["arm","Μπράτσο","cm"],["thigh","Μηρός","cm"]];
+const PTL_BODY = [["w","Βάρος","kg"],["chest","Στήθος","cm"],["waist","Μέση","cm"],["belly","Κοιλιά","cm"],["hips","Γοφοί","cm"],["thigh","Μπούτι","cm"],["arm","Μπράτσο","cm"]];
 const PTL_MOOD = ["😞","🙁","😐","🙂","😄"];
 const ptlN = v => v == null ? "" : String(Math.round(v * 10) / 10).replace(".", ",");
 function ptlLogsHTML(){
@@ -4136,6 +4143,7 @@ function ptlLogsHTML(){
     const dn = ["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"][new Date(day + "T12:00:00").getDay()];
     h += `<div class="ptday"><div class="ptdh"><b>${dn} ${esc(fmtDate(day))}</b><span>${dy.water != null ? `💧 ${dy.water} ποτ.` : ""}${dy.hunger ? ` · πείνα ${dy.hunger}/5` : ""}${dy.mood ? ` · ${PTL_MOOD[dy.mood - 1]}` : ""}</span></div>
       ${meals.map(m => { const d = m.data, s = S[d.s]; return `<div class="ptm"><span class="ptk">${esc(m.key === "Έξτρα" ? "Εκτός πλάνου" : m.key)}</span><span>${s ? `<b class="${s[1]}">${s[0]} ${s[2]}</b>` : ""}${(d.sw || []).map(x => `<span class="ptsw2">${esc(x.lbl)}${x.nut?.kcal != null ? ` · ${Math.round(x.nut.kcal)} kcal` : ""}</span>`).join("")}${d.note ? `<i>«${esc(d.note)}»</i>` : ""}${(d.photos || []).length ? `<span class="ptph">${d.photos.map(p => `<img alt="Φωτογραφία γεύματος" data-ptp="${esc(p)}">`).join("")}</span>` : ""}</span></div>`; }).join("")}
+      ${(dy.ex || []).length || dy.steps || dy.exnote ? `<div class="ptm"><span class="ptk">Κίνηση</span><span>${(dy.ex || []).map(x => `<span class="ptsw2" style="background:#E8F4EC;color:#1f5a37">${esc(x.act || "δραστηριότητα")}${x.min ? ` ${x.min}′` : ""}${x.int != null ? ` · ${["ήπια","μέτρια","έντονη"][x.int]}` : ""}${x.feel != null ? ` ${["🙁","😐","🙂"][x.feel]}` : ""}${(x.emo || []).length ? ` · ${esc(x.emo.join(", "))}` : ""}</span>`).join("")}${dy.steps ? `<span>👣 ${esc(String(dy.steps))} βήματα</span>` : ""}${dy.exnote ? `<i>«${esc(dy.exnote)}»</i>` : ""}</span></div>` : ""}
       ${dy.note ? `<div class="ptm"><span class="ptk">Σημείωση</span><i>«${esc(dy.note)}»</i></div>` : ""}
       ${cbts.map(c => { const d = c.data, row = (l, v) => v ? `<div><b>${l}:</b> ${esc(v)}</div>` : ""; return `<div class="ptm"><span class="ptk">CBT ${esc(d.time || "")}</span><span class="ptcbt">${(d.emo || []).length ? `<div><b>Συναισθήματα:</b> ${esc(d.emo.join(", "))}${d.int ? ` (${d.int}/5)` : ""}</div>` : ""}${row("Κατάσταση", d.sit)}${row("Πείνα πριν", d.hb && d.hb + "/5")}${row("Έφαγε", d.food)}${row("Σκέψη", d.thought)}${row("Αντίδραση", d.beh)}${row("Κορεσμός μετά", d.ha && d.ha + "/5")}${row("Εναλλακτικά", d.alt)}</span></div>`; }).join("")}</div>`;
   }
@@ -4244,17 +4252,23 @@ const PTL_INTAKE = [
 /* ---------- client card (Καρτέλα πελάτη), questionnaire from the app, GDPR tools ---------- */
 const intakeAt = new Map();
 const cards = new Map(); let cardOpen = false, cardMsg = "", cardFor = null, intakeOf = new Map(), gdprCfg = { years: 3 }, cardsAll = null;
-const CARD_F = [["phone","Τηλέφωνο","tel"],["email","Email","email"],["dob","Ημ. γέννησης","date"],["sex","Φύλο","sel:—|Γυναίκα|Άνδρας|Άλλο"],["city","Πόλη / χώρα","text"],["job","Επάγγελμα","text"],
-  ["start","Έναρξη συνεργασίας","date"],["end","Λήξη συνεργασίας","date"],["height","Ύψος (cm)","num"],["wGoal","Βάρος στόχος (kg)","num"],
-  ["glp","GLP-1","sel:—|Όχι|Σεμαγλουτίδη (Ozempic/Wegovy)|Τιρζεπατίδη (Mounjaro)|Άλλο|Σκέφτεται να ξεκινήσει"],["glpDose","Δόση GLP-1","text"],["glpSince","GLP-1 από","text"]];
-const CARD_T = [["dx","Διαγνώσεις / παθήσεις"],["meds","Φάρμακα (όνομα, δόση)"],["supp","Συμπληρώματα"],["allerg","Αλλεργίες / δυσανεξίες"],["dislike","Τροφές που δεν τρώει / προτιμήσεις"],["notes","Γενικές σημειώσεις"]];
-const CARD_M = [["w","Βάρος","kg"],["fat","Λίπος","%"],["mm","Μυϊκή μάζα","kg"],["waist","Μέση","cm"],["hips","Γοφοί","cm"],["bp","Πίεση",""]];
+const CARD_A = [["email","Email","email"],["start","Έναρξη συνεργασίας","date"],["end","Λήξη συνεργασίας","date"]];
+const CARD_M = [["w","Βάρος","kg"],["fat","Λίπος","%"],["mm","Μυϊκή μάζα","kg"],["chest","Στήθος","cm"],["waist","Μέση","cm"],["belly","Κοιλιά","cm"],["hips","Γοφοί","cm"],["thigh","Μπούτι","cm"],["bp","Πίεση",""]];
+/* παλιά πεδία καρτέλας → πεδία ερωτηματολογίου (c.q) */
+function cardMigrate(c){
+  if(!c || c.q) return c; const q = {};
+  for(const k of ["phone","dob","sex","city","job","height","wGoal","meds","supp","allerg","dislike","glpDose","glpSince"]) if(c[k] != null && c[k] !== ""){ q[k] = c[k]; delete c[k]; }
+  if(c.dx){ q.dx_o = c.dx; delete c.dx; }
+  if(c.glp){ q.glp = /σεμαγλ/i.test(c.glp) ? "Ναι – Ozempic / Wegovy (σεμαγλουτίδη)" : /τιρζεπ/i.test(c.glp) ? "Ναι – Mounjaro (τιρζεπατίδη)" : c.glp === "Άλλο" ? "Ναι – άλλο" : /Σκέφτ/.test(c.glp) ? "Σκέφτομαι να ξεκινήσω" : c.glp === "Όχι" ? "Όχι" : undefined; if(q.glp === undefined) delete q.glp; delete c.glp; }
+  c.q = q; return c;
+}
+const qFilled = v => v != null && v !== "" && !(Array.isArray(v) && !v.length);
 const ageOf = d => { if(!d) return null; const b = new Date(d + "T12:00:00"), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if(n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a >= 0 && a < 120 ? a : null; };
 const cnum = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(n) ? n : null; };
 const c1 = v => v == null ? "" : String(Math.round(v * 10) / 10).replace(".", ",");
 async function cardLoad(cid){
   if(!db) return; cardFor = cid;
-  try{ const g = await db.collection("cards").doc(cid).get(); cards.set(cid, g.exists ? g.data() : {}); }catch(_){ cards.set(cid, cards.get(cid) || {}); }
+  try{ const g = await db.collection("cards").doc(cid).get(); cards.set(cid, cardMigrate(g.exists ? g.data() : {})); }catch(_){ cards.set(cid, cards.get(cid) || { q: {} }); }
   await intakeLoad(cid);
   if(openClient === cid) cardDecorate();
 }
@@ -4269,9 +4283,9 @@ async function cardSave(cid, c, msg){
   cardDecorate();
 }
 function cardSummary(c){
-  const a = ageOf(c.dob), m = (c.meas || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), last = [...m].reverse().find(r => r.w != null), h = cnum(c.height);
+  const q = c.q || {}, a = ageOf(q.dob), m = (c.meas || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), last = [...m].reverse().find(r => r.w != null), h = cnum(q.height);
   const bmi = last && h ? last.w / (h / 100) ** 2 : null;
-  return [a != null ? `${a} ετών` : "", c.sex && c.sex !== "—" ? c.sex : "", h ? `${c1(h)} cm` : "", last ? `${c1(last.w)} kg (${fmtDate(last.d)})` : "", bmi ? `ΔΜΣ ${c1(bmi)}` : "", c.glp && !/^(—|Όχι)$/.test(c.glp) ? `GLP-1: ${c.glp}${c.glpDose ? " " + c.glpDose : ""}` : ""].filter(Boolean).join(" · ");
+  return [a != null ? `${a} ετών` : "", q.sex && /^(Γυναίκα|Άνδρας)$/.test(q.sex) ? q.sex : "", h ? `${c1(h)} cm` : "", last ? `${c1(last.w)} kg (${fmtDate(last.d)})` : "", bmi ? `ΔΜΣ ${c1(bmi)}` : "", /^Ναι/.test(q.glp || "") ? `GLP-1${q.glpDose ? " " + q.glpDose : ""}` : ""].filter(Boolean).join(" · ");
 }
 function intakeHTML(cid){
   const it = intakeOf.get(cid); if(!it || !it.data || !Object.keys(it.data).length) return "";
@@ -4283,17 +4297,24 @@ function intakeHTML(cid){
 }
 function cardHTML(cid){
   const c = cards.get(cid); if(!c) return `<div class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">…</span></div>`;
-  const inp = ([k, l, t]) => { const v = c[k] ?? "";
-    if(t.startsWith("sel:")) return `<label class="cf"><span>${l}</span><select data-cf="${k}">${t.slice(4).split("|").map(o => `<option ${String(v) === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
-    return `<label class="cf"><span>${l}</span><input data-cf="${k}" type="${t === "num" ? "text" : t}" ${t === "num" ? 'inputmode="decimal"' : ""} value="${esc(v)}"></label>`; };
-  const meas = (c.meas || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))), h = cnum(c.height);
+  const q = c.q || {};
+  const qf = ([id, type, title, opt]) => { const v = q[id];
+    if(type === "p") return `<label class="cf cwide"><span>${esc(title)}</span><textarea data-cq="${id}" rows="2">${esc(v ?? "")}</textarea></label>`;
+    if(type === "mc") return `<label class="cf"><span>${esc(title)}</span><select data-cq="${id}"><option value="">—</option>${opt.map(o => `<option ${v === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+    if(type === "sc"){ const [lo, hi, l1, l2] = opt; return `<label class="cf"><span>${esc(title)} <i>(${lo} ${esc(l1)} – ${hi} ${esc(l2)})</i></span><select data-cq="${id}" data-num><option value="">—</option>${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map(n => `<option ${v === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>`; }
+    if(type === "cb"){ const sel = Array.isArray(v) ? v : []; return `<fieldset class="cf cwide cchks"><legend>${esc(title)}</legend><div class="cchkg">${opt.map(o => `<label><input type="checkbox" data-cqc="${id}" value="${esc(o)}" ${sel.includes(o) ? "checked" : ""}>${esc(o)}</label>`).join("")}</div><input type="text" data-cq="${id}_o" placeholder="Άλλο…" value="${esc(q[id + "_o"] || "")}" aria-label="Άλλο"></fieldset>`; }
+    return `<label class="cf"><span>${esc(title)}</span><input data-cq="${id}" type="${type === "d" ? "date" : "text"}" ${type === "n" ? 'inputmode="decimal"' : ""} value="${esc(v ?? "")}"></label>`; };
+  const secs = PTL_INTAKE.map(([sec, qs], i) => { const ids = qs.map(x => x[0]), n = ids.filter(id => qFilled(q[id]) || qFilled(q[id + "_o"])).length;
+    return `<details class="csec" data-sec="${i}" ${cardSecOpen.has(i) ? "open" : ""}><summary><b>${esc(sec)}</b><span class="cnt">${n}/${ids.length}</span></summary><div class="cgrid">${qs.map(qf).join("")}</div></details>`; }).join("");
+  const meas = (c.meas || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))), h = cnum(q.height);
   const sess = (c.sess || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d)));
   const diet = c.diet || { keys: [], al: [] };
   const itk = intakeOf.get(cid), fresh = itk?.submitted_at && (c.intakeSeen || "") < (itk.updated_at || itk.submitted_at);
   return `<details class="cdet" ${cardOpen || fresh ? "open" : ""}><summary class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">${fresh ? `<b class="cnew">● Νέο ιστορικό από την εφαρμογή</b> ` : ""}${esc(cardSummary(c)) || "κενή — πάτα για συμπλήρωση"}</span></summary>
     <form class="cform" data-cardform>
-      <div class="cgrid">${CARD_F.map(inp).join("")}</div>
-      <div class="cgrid2">${CARD_T.map(([k, l]) => `<label class="cf"><span>${l}</span><textarea data-cf="${k}" rows="2">${esc(c[k] || "")}</textarea></label>`).join("")}</div>
+      <div class="cgrid">${CARD_A.map(([k, l, t]) => `<label class="cf"><span>${l}</span><input data-cf="${k}" type="${t}" value="${esc(c[k] ?? "")}"></label>`).join("")}<label class="cf cwide"><span>Γενικές σημειώσεις</span><textarea data-cf="notes" rows="2">${esc(c.notes || "")}</textarea></label></div>
+      <div class="phint" style="margin-top:8px">Τα πεδία παρακάτω είναι ίδια με το ερωτηματολόγιο που συμπληρώνει ο πελάτης στην εφαρμογή.</div>
+      ${secs}
       <div class="dbar cdiet" data-cdiet>${dietBarHTML(diet)}</div>
       <div class="phint">Οι περιορισμοί μπαίνουν αυτόματα σε κάθε νέο πλάνο του πελάτη.</div>
       <div class="actions"><button class="btn sm" type="submit">Αποθήκευση καρτέλας</button>${cardMsg ? `<span class="msg" style="display:inline">${esc(cardMsg)}</span>` : ""}</div>
@@ -4326,8 +4347,17 @@ renderClientPage = function(){ _cardRCP(); if(!db || !openClient) return;
   cardDecorate(); };
 const _cardBP = blankPlan;
 blankPlan = function(cid){ const p = _cardBP(cid); const d = cards.get(cid)?.diet; if(d && dietOn(d)) p.diet = JSON.parse(JSON.stringify(d)); return p; };
-function cardRead(form, c){ form.querySelectorAll("[data-cf]").forEach(el => { const v = el.value.trim(); if(v && v !== "—") c[el.dataset.cf] = v; else delete c[el.dataset.cf]; }); return c; }
-$("#cliPage").addEventListener("toggle", e => { if(e.target.classList?.contains("cdet")) cardOpen = e.target.open; }, true);
+const cardSecOpen = new Set();
+function cardRead(form, c){
+  if(!form) return c;
+  form.querySelectorAll("[data-cf]").forEach(el => { const v = el.value.trim(); if(v && v !== "—") c[el.dataset.cf] = v; else delete c[el.dataset.cf]; });
+  const q = { ...(c.q || {}) };
+  form.querySelectorAll("[data-cq]").forEach(el => { const v = el.value.trim(); if(v) q[el.dataset.cq] = el.hasAttribute("data-num") ? +v : v; else delete q[el.dataset.cq]; });
+  const groups = {}; form.querySelectorAll("[data-cqc]").forEach(el => { (groups[el.dataset.cqc] ||= []); if(el.checked) groups[el.dataset.cqc].push(el.value); });
+  for(const [k, arr] of Object.entries(groups)){ if(arr.length) q[k] = arr; else delete q[k]; }
+  c.q = q; return c;
+}
+$("#cliPage").addEventListener("toggle", e => { if(e.target.classList?.contains("cdet")) cardOpen = e.target.open; if(e.target.classList?.contains("csec")){ const i = +e.target.dataset.sec; e.target.open ? cardSecOpen.add(i) : cardSecOpen.delete(i); } }, true);
 $("#cliPage").addEventListener("submit", e => {
   const cid = openClient; if(!cid || !cards.has(cid)) return;
   if(e.target.closest("[data-cardform]")){ e.preventDefault(); const c = cardRead(e.target, { ...cards.get(cid) }); cardSave(cid, c); return; }
@@ -4358,14 +4388,9 @@ $("#cliPage").addEventListener("click", async e => {
   if(b.dataset.card === "erase") return cardErase(cid, b);
 });
 function cardFill(cid){
-  const a = intakeOf.get(cid)?.data || {}, c = cardRead($("[data-cardform]"), { ...cards.get(cid) }); let n = 0;
-  const set = (k, v) => { if(v != null && v !== "" && !(Array.isArray(v) && !v.length) && (c[k] == null || c[k] === "")){ c[k] = Array.isArray(v) ? v.join(", ") : String(v); n++; } };
-  set("phone", a.phone); set("dob", a.dob); set("sex", a.sex === "Προτιμώ να μην απαντήσω" ? null : a.sex); set("city", a.city); set("job", a.job);
-  set("height", a.height); set("wGoal", a.wGoal);
-  set("dx", [...(a.dx || []).filter(x => x !== "Καμία"), a.dx_o].filter(Boolean)); set("meds", a.meds); set("supp", a.supp); set("allerg", a.allerg);
-  set("dislike", a.dislike);
-  if(a.glp && /^Ναι/.test(a.glp)){ set("glp", /σεμαγλουτ/i.test(a.glp) ? "Σεμαγλουτίδη (Ozempic/Wegovy)" : /τιρζεπ/i.test(a.glp) ? "Τιρζεπατίδη (Mounjaro)" : "Άλλο"); set("glpDose", a.glpDose); set("glpSince", a.glpSince); }
-  else if(a.glp === "Όχι") set("glp", "Όχι"); else if(a.glp) set("glp", "Σκέφτεται να ξεκινήσει");
+  const a = intakeOf.get(cid)?.data || {}, c = cardRead($("[data-cardform]"), { ...cards.get(cid) }), q = { ...(c.q || {}) }; let n = 0;
+  for(const [k, v] of Object.entries(a)){ if(k === "weight") continue; if(qFilled(v) && !qFilled(q[k])){ q[k] = Array.isArray(v) ? [...v] : v; n++; } }
+  c.q = q;
   const w = cnum(a.weight); if(w && !(c.meas || []).length){ c.meas = [{ d: String(intakeOf.get(cid)?.submitted_at || new Date().toISOString()).slice(0, 10), w, note: "από το ερωτηματολόγιο" }]; n++; }
   const it = intakeOf.get(cid); if(it) c.intakeSeen = it.updated_at || it.submitted_at;
   cardSave(cid, c, n ? `Συμπληρώθηκαν ${n} πεδία. Τα υπόλοιπα είχαν ήδη τιμή.` : "Δεν υπήρχαν κενά πεδία για συμπλήρωση.");

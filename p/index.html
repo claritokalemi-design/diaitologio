@@ -136,6 +136,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .hist button{border:0;background:none;color:var(--mute)}
 .cbte{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px}
 .cbte .small{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scale.faces button{font-size:24px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2424;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:80;max-width:90vw}
 .loading{min-height:60vh;display:grid;place-items:center;color:var(--mute)}
 </style>
@@ -246,7 +247,7 @@ const DAYN = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη"
 const DAB = ["Δευ", "Τρι", "Τετ", "Πεμ", "Παρ", "Σαβ", "Κυρ"];
 const MON = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
 const EXTRA = "Έξτρα";
-const BODY = [["w", "Βάρος", "kg"], ["waist", "Μέση", "cm"], ["hips", "Γοφοί", "cm"], ["chest", "Στήθος", "cm"], ["arm", "Μπράτσο", "cm"], ["thigh", "Μηρός", "cm"]];
+const BODY = [["w", "Βάρος", "kg"], ["chest", "Στήθος", "cm"], ["waist", "Μέση", "cm"], ["belly", "Κοιλιά", "cm"], ["hips", "Γοφοί", "cm"], ["thigh", "Μπούτι", "cm"]];
 const fmt = (v, d = 1) => v == null || isNaN(v) ? "" : String(Math.round(v * 10 ** d) / 10 ** d).replace(".", ",");
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; };
 /* dates are local ISO yyyy-mm-dd; arithmetic at noon UTC avoids DST jumps */
@@ -259,7 +260,9 @@ const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCD
 const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const ico = { cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
 
-const DEF_F = { meals: true, photos: true, day: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
+const DEF_F = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, mfa: true };
+const EX_ACTS = ["Περπάτημα", "Τρέξιμο", "Ποδήλατο", "Γυμναστήριο / βάρη", "Κολύμβηση", "Γιόγκα / Pilates", "Χορός", "Ομαδικό άθλημα", "Δουλειές σπιτιού / κήπος"];
+const EX_INT = ["ήπια", "μέτρια", "έντονη"], EX_FACE = ["🙁", "😐", "🙂"], EX_EMO = ["ενέργεια", "ηρεμία", "χαρά", "κούραση", "άγχος", "εκνευρισμός"];
 /* intake questionnaire: [id, type, title, options|help, extra] — types t text, p paragraph, mc single, cb multi (+ «Άλλο»), sc scale, d date, n number */
 const INTAKE = [
   ["Στοιχεία", [
@@ -554,6 +557,7 @@ function renderToday(){
     <div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}
     <div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}
     <div class="sec">Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, άσκηση, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
+  if(F.ex) h += exCardHTML(dy);
   $("#vToday").innerHTML = h; fillImgs($("#vToday"));
 }
 $("#vToday").addEventListener("click", e => {
@@ -570,14 +574,58 @@ $("#vToday").addEventListener("click", e => {
   if(ds.rec) return openRecipe(plans.find(p => p.id === ds.pl), ds.rec);
   if(ds.pdf) return openPdf(ds.pdf);
   if(ds.cbt != null) return openCbt(ds.cbt);
+  if(ds.ex != null) return openEx(ds.ex);
   if(ds.intake != null){ view = "Intake"; inSec = 0; render(); scrollTo(0, 0); }
 });
 $("#vToday").addEventListener("input", e => {
   const t = e.target;
   if(t.dataset.note != null){ const lg = { ...(getLog(cur, "meal", t.dataset.note) || {}) }; lg.note = t.value; putLog(cur, "meal", t.dataset.note, clean(lg)); }
+  if(t.dataset.steps != null || t.dataset.exnote != null){ const dy = { ...(getLog(cur, "day") || {}) }; if(t.dataset.steps != null){ const n = parseInt(t.value.replace(/\D/g, ""), 10); dy.steps = isFinite(n) ? n : undefined; } else dy.exnote = t.value; putLog(cur, "day", "", clean(dy)); }
   if(t.dataset.daynote != null){ const dy = { ...(getLog(cur, "day") || {}) }; dy.note = t.value; putLog(cur, "day", "", clean(dy)); }
 });
 const clean = o => { const r = {}; for(const k in o) if(o[k] != null && o[k] !== "" && !(Array.isArray(o[k]) && !o[k].length) && k[0] !== "_") r[k] = o[k]; return r; };
+
+/* ---------------- κίνηση / άσκηση (όπως στο ημερολόγιο του πλάνου) ---------------- */
+function exCardHTML(dy){
+  const L = dy.ex || [];
+  return `<article class="card"><h3>Κίνηση</h3><p class="small muted" style="margin:4px 0 8px">Και ένας περίπατος μετράει.</p>
+    ${L.map((e, i) => `<button class="cbte" type="button" data-ex="${i}"><b>${esc(e.act || "Δραστηριότητα")}</b>${e.min ? ` · ${e.min}′` : ""}${e.int != null ? ` · ${EX_INT[e.int]}` : ""}${e.feel != null ? ` ${EX_FACE[e.feel]}` : ""}<span class="small muted">${esc((e.emo || []).join(", "))}</span></button>`).join("")}
+    <button class="btn sm ghost" type="button" data-ex="new">${ico.plus}<span style="vertical-align:5px"> Προσθήκη δραστηριότητας</span></button>
+    <div class="amt" style="margin-top:12px"><label class="f" style="margin:0">Βήματα σήμερα<input type="text" inputmode="numeric" data-steps value="${esc(dy.steps ?? "")}" placeholder="π.χ. 7500"></label>
+    <label class="f" style="margin:0">Σημειώσεις κίνησης<input type="text" data-exnote value="${esc(dy.exnote || "")}" placeholder="π.χ. πόνος στο γόνατο"></label></div></article>`;
+}
+let ex = null;
+function openEx(idx){
+  const dy = getLog(cur, "day") || {}; ex = idx === "new" ? { i: -1, e: { emo: [] } } : { i: +idx, e: { emo: [], ...(dy.ex || [])[+idx] } };
+  pk = null; cb = null; renderEx(); $("#sheet").hidden = false; document.body.style.overflow = "hidden";
+}
+function renderEx(){
+  const e = ex.e, pick = (k, arr, cls) => `<div class="scale num ${cls || ""}">${arr.map((x, i) => `<button type="button" data-exs="${k}" data-v="${i}" aria-pressed="${e[k] === i}">${x}</button>`).join("")}</div>`;
+  $("#sheetIn").innerHTML = `<div class="hd"><h3>Δραστηριότητα</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    <div class="chips">${EX_ACTS.map(a => `<button type="button" data-exa="${esc(a)}" aria-pressed="${e.act === a}">${esc(a)}</button>`).join("")}</div>
+    <label class="f">Ή γράψε τι έκανες<input type="text" data-exf="act" value="${esc(e.act || "")}" placeholder="π.χ. ανέβηκα σκάλες"></label>
+    <label class="f">Διάρκεια (λεπτά)<input type="text" inputmode="numeric" data-exf="min" value="${esc(e.min ?? "")}" placeholder="π.χ. 30"></label>
+    <div class="sec">Ένταση</div>${pick("int", EX_INT)}
+    <div class="sec" style="margin-top:12px">Πώς ένιωσα</div>${pick("feel", EX_FACE, "faces")}
+    <div class="sec" style="margin-top:12px">Συναίσθημα</div><div class="chips">${EX_EMO.map(m => `<button type="button" data-exe="${m}" aria-pressed="${(e.emo || []).includes(m)}">${m}</button>`).join("")}</div>
+    <div style="display:flex;gap:8px;margin-top:14px">${ex.i >= 0 ? `<button class="btn line danger" type="button" data-exdel>Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-exsave>Αποθήκευση</button></div><div class="msg" id="exMsg"></div>`;
+}
+$("#sheetIn").addEventListener("input", e => { if(!ex) return; const k = e.target.dataset.exf; if(k) ex.e[k] = e.target.value; });
+$("#sheetIn").addEventListener("click", async e => {
+  if(!ex) return; const b = e.target.closest("button"); if(!b) return; const ds = b.dataset;
+  if(ds.exa){ ex.e.act = ex.e.act === ds.exa ? "" : ds.exa; renderEx(); return; }
+  if(ds.exs){ ex.e[ds.exs] = ex.e[ds.exs] === +ds.v ? undefined : +ds.v; renderEx(); return; }
+  if(ds.exe){ const s2 = new Set(ex.e.emo || []); s2.has(ds.exe) ? s2.delete(ds.exe) : s2.add(ds.exe); ex.e.emo = [...s2]; renderEx(); return; }
+  if(ds.exdel != null || ds.exsave != null){
+    const dy = { ...(getLog(cur, "day") || {}) }, L = [...(dy.ex || [])];
+    if(ds.exsave != null){
+      const en = clean({ ...ex.e, act: String(ex.e.act || "").trim(), min: num(ex.e.min) ?? undefined });
+      if(!en.act && !en.min){ $("#exMsg").textContent = "Γράψε τι έκανες ή πόσα λεπτά."; return; }
+      if(ex.i >= 0) L[ex.i] = en; else L.push(en);
+    } else L.splice(ex.i, 1);
+    dy.ex = L; await putLog(cur, "day", "", clean(dy), true); ex = null; closeSheet(); renderToday();
+  }
+});
 
 /* ---------------- CBT diary ---------------- */
 const SC10 = (k, v, lo, hi) => `<div class="scale num" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-cs="${k}" data-v="${n}" aria-pressed="${v === n}">${n}</button>`).join("")}</div><div class="lbl"><span>${lo}</span><span>${hi}</span></div>`;
@@ -641,7 +689,7 @@ async function delPhoto(day, key, i){
 /* ---------------- picker: what did you eat ---------------- */
 let pk = null;
 function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
-function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; }
+function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 function pkResults(){
@@ -758,7 +806,7 @@ function renderProg(){
   let h = `<h2>Πρόοδος</h2><form class="card" id="bForm"><h3>Νέα μέτρηση</h3>
     <label class="f" style="margin-top:10px">Ημερομηνία<input type="date" name="day" value="${today()}" max="${today()}"></label>
     <div class="mets">${BODY.map(([k, l, u]) => `<label class="f">${l} (${u})<input type="text" inputmode="decimal" name="${k}" placeholder="${k === "w" ? "π.χ. 72,5" : ""}"></label>`).join("")}</div>
-    <p class="small muted" style="margin:0 0 10px">Συμπλήρωσε μόνο όσα θέλεις. Καλύτερα το πρωί, πριν το πρωινό.</p>
+    <p class="small muted" style="margin:0 0 10px">Συμπλήρωσε μόνο όσα θέλεις. Βάρος: το πρωί, πριν το πρωινό. Μέση: στο στενότερο σημείο· κοιλιά: στο ύψος του αφαλού· μπούτι: στο φαρδύτερο σημείο.</p>
     <button class="btn block" type="submit">Αποθήκευση μέτρησης</button><div class="msg" id="bMsg"></div></form>`;
   if(rows.length){
     h += `<div class="card chart"><div class="chips">${(have.length ? have : [K]).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === progK}">${l}</button>`).join("")}</div>
