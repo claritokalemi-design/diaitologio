@@ -166,6 +166,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .hist th,.hist td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 .hist th:first-child,.hist td:first-child{text-align:left}
 .hist button{border:0;background:none;color:var(--mute)}
+.hint{font-size:12.5px;color:var(--mute);margin:2px 0 10px}
+.mdel{display:block;margin:10px auto 0;font-size:13.5px}
 .cbte2{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #e3d8f2;background:#FAF7FD;border-radius:14px;padding:10px 12px;margin-bottom:10px}
 .cbte2 .ctm{flex:none;background:#F0EAF7;color:#5b3d86;font-weight:700;font-size:13px;border-radius:10px;padding:6px 8px}
 .cbte2 .cbd{flex:1;min-width:0;display:grid;gap:4px}.cbte2 .rch{font-size:24px;color:#8a6bb8}
@@ -656,15 +658,16 @@ function renderToday(){
           <button type="button" data-s="skip" data-k="${esc(m)}" aria-pressed="${s === "skip"}"><span>✕</span>Παρέλειψα</button></div>
         ${s === "swap" ? swapList(cur, m, lg) : ""}` : ""}
         ${F.photos ? extrasHTML(m, lg) : ""}
-        ${s && mOpen.has(cur + "|" + m) ? `<button class="btn sm ghost block" type="button" data-mclose="${esc(m)}" style="margin-top:10px">Έτοιμο ✓</button>` : ""}</article>`;
+        ${s && mOpen.has(cur + "|" + m) ? `<button class="btn sm ghost block" type="button" data-mclose="${esc(m)}" style="margin-top:10px">Έτοιμο ✓</button>` : ""}
+        ${lg && (s || lg.note || lg.photos?.length || lg.sw?.length) ? `<button class="link danger mdel" type="button" data-mdel="${esc(m)}">🗑 Διαγραφή καταγραφής</button>` : ""}</article>`;
     }
     const ex = getLog(cur, "meal", EXTRA);
-    if(F.meals) h += `<article class="card meal"><h3>${mTag(p ? "Κάτι επιπλέον;" : "Τι έφαγα")}</h3><p class="small muted" style="margin:4px 0 0">${p ? "Ό,τι έφαγες ή ήπιες εκτός πλάνου." : "Γεύματα, σνακ, ροφήματα."}</p>${swapList(cur, EXTRA, ex, true)}${F.photos ? extrasHTML(EXTRA, ex) : ""}</article>`;
+    if(F.meals) h += `<article class="card meal"><h3>${mTag(p ? "Κάτι επιπλέον;" : "Τι έφαγα")}</h3><p class="small muted" style="margin:4px 0 0">${p ? "Ό,τι έφαγες ή ήπιες εκτός πλάνου." : "Γεύματα, σνακ, ροφήματα."}</p>${swapList(cur, EXTRA, ex, true)}${F.photos ? extrasHTML(EXTRA, ex) : ""}${ex && (ex.note || ex.photos?.length || ex.sw?.length) ? `<button class="link danger mdel" type="button" data-mdel="${EXTRA}">🗑 Διαγραφή όλων</button>` : ""}</article>`;
   }
   const sc = (k, vals, lo, hi) => `<div class="scale${vals ? "" : " num"}" role="group">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-sc="${k}" data-v="${v}" aria-pressed="${dy[k] === v}">${vals ? vals[v - 1] : v}</button>`).join("")}</div><div class="lbl"><span>${lo}</span><span>${hi}</span></div>`;
   if(tsec === "day" && F.day) h += `<article class="card"><div class="sec">💧 Νερό · ${w} ${w === 1 ? "ποτήρι" : "ποτήρια"} <span class="muted small">(${fmt(w * .25, 2)} l)</span></div>
     <div class="water"><button class="round" type="button" data-water="-1" aria-label="Ένα ποτήρι λιγότερο">−</button><div class="gl">${Array.from({ length: Math.max(8, w) }, (_, i) => `<span class="${i < w ? "on" : ""}"></span>`).join("")}</div><button class="round" type="button" data-water="1" aria-label="Ένα ποτήρι ακόμη">+</button></div></article>
-    <article class="card"><div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}</article>
+    <article class="card"><div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}<p class="hint" style="margin:0">Πάτα ξανά την ίδια επιλογή για να τη σβήσεις.</p></article>
     <article class="card"><div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}</article>
     <article class="card"><div class="sec">📝 Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
   if(tsec === "ex" && F.ex) h += exCardHTML(dy);
@@ -676,6 +679,7 @@ $("#vToday").addEventListener("click", e => {
   if(ds.day != null){ cur = ds.day === "0" ? today() : addD(cur, +ds.day); renderToday(); return; }
   if(ds.tsec){ tsec = ds.tsec; renderToday(); return; }
   if(ds.mopen){ mOpen.add(cur + "|" + ds.mopen); renderToday(); document.getElementById("m-" + ds.mopen)?.scrollIntoView({ block: "nearest" }); return; }
+  if(ds.mdel){ return delMeal(ds.mdel); }
   if(ds.mclose){ mOpen.delete(cur + "|" + ds.mclose); renderToday(); return; }
   if(ds.jump){ tsec = "meals"; renderToday(); document.getElementById("m-" + ds.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if(ds.s){ const lg = { ...(getLog(cur, "meal", ds.k) || {}) }; lg.s = lg.s === ds.s ? undefined : ds.s; if(lg.s !== "swap") delete lg.sw; putLog(cur, "meal", ds.k, clean(lg)); renderToday(); if(lg.s === "swap" && !lg.sw?.length) openPicker(ds.k); return; }
@@ -705,6 +709,7 @@ function exCardHTML(dy){
   const L = dy.ex || [];
   return `<article class="card"><h3>Κίνηση</h3><p class="small muted" style="margin:4px 0 8px">Και ένας περίπατος μετράει.</p>
     ${L.map((e, i) => `<button class="cbte" type="button" data-ex="${i}"><b>${esc(e.act || "Δραστηριότητα")}</b>${e.min ? ` · ${e.min}′` : ""}${e.int != null ? ` · ${EX_INT[e.int]}` : ""}${e.feel != null ? ` ${EX_FACE[e.feel]}` : ""}<span class="small muted">${esc((e.emo || []).join(", "))}</span></button>`).join("")}
+    ${L.length ? `<p class="hint">✎ Πάτα μια δραστηριότητα για να την αλλάξεις ή να τη διαγράψεις.</p>` : ""}
     <button class="btn sm ghost" type="button" data-ex="new">${ico.plus}<span style="vertical-align:5px"> Προσθήκη δραστηριότητας</span></button>
     <div class="amt" style="margin-top:12px"><label class="f" style="margin:0">Βήματα σήμερα<input type="text" inputmode="numeric" data-steps value="${esc(dy.steps ?? "")}" placeholder="π.χ. 7500"></label>
     <label class="f" style="margin:0">Σημειώσεις κίνησης<input type="text" data-exnote value="${esc(dy.exnote || "")}" placeholder="π.χ. πόνος στο γόνατο"></label></div></article>`;
@@ -723,7 +728,7 @@ function renderEx(){
     <div class="sec">Ένταση</div>${pick("int", EX_INT)}
     <div class="sec" style="margin-top:12px">Πώς ένιωσα</div>${pick("feel", EX_FACE, "faces")}
     <div class="sec" style="margin-top:12px">Συναίσθημα</div><div class="chips">${EX_EMO.map(m => `<button type="button" data-exe="${m}" aria-pressed="${(e.emo || []).includes(m)}">${m}</button>`).join("")}</div>
-    <div style="display:flex;gap:8px;margin-top:14px">${ex.i >= 0 ? `<button class="btn line danger" type="button" data-exdel>Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-exsave>Αποθήκευση</button></div><div class="msg" id="exMsg"></div>`;
+    <div style="display:flex;gap:8px;margin-top:14px">${ex.i >= 0 ? `<button class="btn line danger" type="button" data-exdel>🗑 Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-exsave>Αποθήκευση</button></div><div class="msg" id="exMsg"></div>`;
 }
 $("#sheetIn").addEventListener("input", e => { if(!ex) return; const k = e.target.dataset.exf; if(k) ex.e[k] = e.target.value; });
 $("#sheetIn").addEventListener("click", async e => {
@@ -731,6 +736,7 @@ $("#sheetIn").addEventListener("click", async e => {
   if(ds.exa){ ex.e.act = ex.e.act === ds.exa ? "" : ds.exa; renderEx(); return; }
   if(ds.exs){ ex.e[ds.exs] = ex.e[ds.exs] === +ds.v ? undefined : +ds.v; renderEx(); return; }
   if(ds.exe){ const s2 = new Set(ex.e.emo || []); s2.has(ds.exe) ? s2.delete(ds.exe) : s2.add(ds.exe); ex.e.emo = [...s2]; renderEx(); return; }
+  if(ds.exdel != null && !confirm("Να διαγραφεί αυτή η δραστηριότητα;")) return;
   if(ds.exdel != null || ds.exsave != null){
     const dy = { ...(getLog(cur, "day") || {}) }, L = [...(dy.ex || [])];
     if(ds.exsave != null){
@@ -754,6 +760,7 @@ function cbtCardHTML(){
     <p class="small muted" style="margin:6px 0 12px">Όταν τρως χωρίς πείνα ή νιώθεις κάτι έντονο γύρω από το φαγητό, γράψε τι έγινε. Δεν υπάρχει σωστό ή λάθος — μόνο παρατήρηση.</p>
     ${L.map(e => `<button class="cbte2" type="button" data-cbt="${esc(e.key)}"><span class="ctm">🕐 ${esc(e.time || "–")}</span>
       <span class="cbd">${(e.emo || []).length ? `<span class="echs">${e.emo.map(emoChip).join("")}</span>` : ""}${e.int ? `<span class="small muted">Ένταση ${dots(e.int)}</span>` : ""}${e.thought || e.food ? `<span class="small cpv">${esc(e.thought ? "💭 " + e.thought : "🍽️ " + e.food)}</span>` : ""}</span><span class="rch">›</span></button>`).join("")}
+    ${L.length ? `<p class="hint">✎ Πάτα μια καταγραφή για να την αλλάξεις ή να τη διαγράψεις.</p>` : ""}
     <button class="btn block" type="button" data-cbt="">${ico.plus}<span style="vertical-align:5px"> Νέα καταγραφή</span></button></article>`;
 }
 let cb = null;
@@ -781,9 +788,10 @@ function renderCbt(){
     <div class="cst">${CBT_STEPS.map(([i, l], k) => `<button type="button" data-cst="${k}" class="${k === st ? "on" : k < st ? "done" : ""}" aria-label="Βήμα ${k + 1}: ${l}">${i}</button>`).join("")}</div>
     <div class="csth">Βήμα ${st + 1} από ${CBT_STEPS.length} · <b>${CBT_STEPS[st][1]}</b></div>
     <div class="cbody s${st}">${body}</div>
-    <div class="cnav">${st ? `<button class="btn line" type="button" data-cst="${st - 1}">← Πίσω</button>` : has ? `<button class="btn line danger" type="button" data-cdel>Διαγραφή</button>` : ""}
+    <div class="cnav">${st ? `<button class="btn line" type="button" data-cst="${st - 1}">← Πίσω</button>` : has ? `<button class="btn line danger" type="button" data-cdel>🗑 Διαγραφή</button>` : ""}
       ${last ? `<button class="btn" style="flex:1" type="button" data-csave>Αποθήκευση ✓</button>` : `<button class="btn" style="flex:1" type="button" data-cst="${st + 1}">Επόμενο →</button>`}</div>
-    ${last ? "" : `<button class="link" type="button" data-csave style="display:block;margin:10px auto 0">Αποθήκευση τώρα (τα υπόλοιπα αργότερα)</button>`}`;
+    ${last ? "" : `<button class="link" type="button" data-csave style="display:block;margin:10px auto 0">Αποθήκευση τώρα (τα υπόλοιπα αργότερα)</button>`}
+    ${has && st ? `<button class="link danger" type="button" data-cdel style="display:block;margin:6px auto 0">🗑 Διαγραφή καταγραφής</button>` : ""}`;
 }
 $("#sheetIn").addEventListener("input", e => { if(cb && e.target.dataset.cf) cb[e.target.dataset.cf] = e.target.value; });
 $("#sheetIn").addEventListener("click", async e => {
@@ -791,7 +799,7 @@ $("#sheetIn").addEventListener("click", async e => {
   if(ds.cs){ cb[ds.cs] = cb[ds.cs] === +ds.v ? undefined : +ds.v; renderCbt(); return; }
   if(ds.cst != null){ cb._st = +ds.cst; renderCbt(); $("#sheetIn").parentElement.scrollTop = 0; $("#sheetIn").scrollTop = 0; return; }
   if(ds.emo){ const s2 = new Set(cb.emo || []); s2.has(ds.emo) ? s2.delete(ds.emo) : s2.add(ds.emo); cb.emo = [...s2]; renderCbt(); return; }
-  if(ds.cdel != null){ if(!confirm("Να διαγραφεί η καταγραφή;")) return; await putLog(cur, "cbt", cb.key, null, true); cb = null; closeSheet(); renderToday(); return; }
+  if(ds.cdel != null){ if(!confirm("Να διαγραφεί όλη αυτή η καταγραφή;")) return; await putLog(cur, "cbt", cb.key, null, true); cb = null; closeSheet(); renderToday(); return; }
   if(ds.csave != null){ const { key, _st, ...d } = cb; await putLog(cur, "cbt", key, clean(d), true); cb = null; closeSheet(); renderToday(); }
 });
 
@@ -807,6 +815,12 @@ $("#photoIn").addEventListener("change", async e => {
     if(view === "Today") renderToday();
   }catch(err){ toast("Η φωτογραφία δεν ανέβηκε."); }
 });
+async function delMeal(key){
+  const lg = getLog(cur, "meal", key); if(!lg) return;
+  if(!confirm("Να διαγραφεί όλη η καταγραφή" + (key === EXTRA ? "" : " για «" + key + "»") + ";" + (lg.photos?.length ? " Θα σβηστούν και οι φωτογραφίες." : ""))) return;
+  await putLog(cur, "meal", key, null, true); if(lg.photos?.length) sb.storage.from(CFG.bucket).remove(lg.photos);
+  mOpen.delete(cur + "|" + key); renderToday(); toast("Η καταγραφή διαγράφηκε.");
+}
 async function delPhoto(day, key, i){
   if(!confirm("Να διαγραφεί η φωτογραφία;")) return;
   const lg = { ...getLog(day, "meal", key) }, p = lg.photos[i];
@@ -961,33 +975,36 @@ function chartSVG(rows, k, unit){
     ${pts.map(p => `<circle cx="${x(p)}" cy="${y(p[k])}" r="3.6" fill="#fff" stroke="#E3262B" stroke-width="2"/>`).join("")}
     <text x="${L}" y="${H - 6}" font-size="10" fill="#6F6565">${esc(dShort(d0))}</text><text x="${W - R}" y="${H - 6}" font-size="10" text-anchor="end" fill="#6F6565">${esc(dShort(pts.at(-1).day))}</text></svg>`;
 }
+let bEdit = null;
 function renderProg(){
   const rows = bodyRows(), K = BODY.find(b => b[0] === progK), have = BODY.filter(b => rows.some(r => r[b[0]] != null));
   const first = rows.find(r => r[progK] != null), last = [...rows].reverse().find(r => r[progK] != null);
   const ch = first && last && first !== last ? last[progK] - first[progK] : null;
-  let h = `<h2>Πρόοδος</h2><form class="card" id="bForm"><h3>Νέα μέτρηση</h3>
+  let h = `<h2>Πρόοδος</h2><form class="card" id="bForm"><h3>${bEdit ? "✎ Αλλαγή μέτρησης" : "Νέα μέτρηση"}</h3>
     <label class="f" style="margin-top:10px">Ημερομηνία<input type="date" name="day" value="${today()}" max="${today()}"></label>
     <div class="mets">${BODY.map(([k, l, u]) => `<label class="f">${l} (${u})<input type="text" inputmode="decimal" name="${k}" placeholder="${k === "w" ? "π.χ. 72,5" : ""}"></label>`).join("")}</div>
     <p class="small muted" style="margin:0 0 10px">Συμπλήρωσε μόνο όσα θέλεις. Βάρος: το πρωί, πριν το πρωινό. Μέση: στο στενότερο σημείο· κοιλιά: στο ύψος του αφαλού· μπούτι: στο φαρδύτερο σημείο.</p>
-    <button class="btn block" type="submit">Αποθήκευση μέτρησης</button><div class="msg" id="bMsg"></div></form>`;
+    <button class="btn block" type="submit">${bEdit ? "Αποθήκευση αλλαγών" : "Αποθήκευση μέτρησης"}</button>${bEdit ? `<button class="link" type="button" data-bcancel style="display:block;margin:6px auto 0">Ακύρωση</button>` : ""}<div class="msg" id="bMsg"></div></form>`;
   if(rows.length){
     h += `<div class="card chart"><div class="chips">${(have.length ? have : [K]).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === progK}">${l}</button>`).join("")}</div>
       ${ch != null ? `<p style="margin:2px 0 8px"><b>${ch > 0 ? "+" : ""}${fmt(ch)} ${K[2]}</b> <span class="small muted">από ${esc(dShort(first.day))}</span></p>` : ""}${chartSVG(rows, progK, K[2])}</div>
       <div class="card"><h3 style="margin-bottom:6px">Ιστορικό</h3><table class="hist"><thead><tr><th>Ημ/νία</th>${have.map(b => `<th>${b[1]}</th>`).join("")}<th></th></tr></thead><tbody>
-      ${[...rows].reverse().map(r => `<tr><td>${esc(dShort(r.day))}</td>${have.map(b => `<td>${fmt(r[b[0]])}</td>`).join("")}<td><button type="button" data-bdel="${esc(r.day)}" aria-label="Διαγραφή μέτρησης">✕</button></td></tr>`).join("")}</tbody></table></div>`;
+      ${[...rows].reverse().map(r => `<tr><td>${esc(dShort(r.day))}</td>${have.map(b => `<td>${fmt(r[b[0]])}</td>`).join("")}<td style="white-space:nowrap"><button type="button" data-bedit="${esc(r.day)}" aria-label="Αλλαγή μέτρησης">✎</button><button type="button" data-bdel="${esc(r.day)}" aria-label="Διαγραφή μέτρησης">🗑</button></td></tr>`).join("")}</tbody></table></div>`;
   }
   $("#vProg").innerHTML = h;
 }
 $("#vProg").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.k){ progK = b.dataset.k; renderProg(); }
+  if(b.dataset.bedit){ bEdit = b.dataset.bedit; renderProg(); const f = $("#bForm"), v = getLog(bEdit, "body") || {}; f.day.value = bEdit; for(const [k] of BODY) if(v[k] != null) f[k].value = fmt(v[k]); f.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if(b.dataset.bcancel != null){ bEdit = null; renderProg(); return; }
   if(b.dataset.bdel){ if(!confirm("Να διαγραφεί η μέτρηση της " + dShort(b.dataset.bdel) + ";")) return; await putLog(b.dataset.bdel, "body", "", null, true); renderProg(); }
 });
 $("#vProg").addEventListener("submit", async e => {
-  e.preventDefault(); const f = e.target, day = f.day.value || today(), o = { ...(getLog(day, "body") || {}) }; let any = false;
+  e.preventDefault(); const f = e.target, day = f.day.value || today(), o = bEdit ? {} : { ...(getLog(day, "body") || {}) }; let any = false;
   for(const [k] of BODY){ const v = num(f[k].value); if(f[k].value.trim() === "") continue; if(v == null || v <= 0 || v > 400){ $("#bMsg").textContent = "Έλεγξε τις τιμές."; return f[k].focus(); } o[k] = v; any = true; }
   if(!any){ $("#bMsg").textContent = "Γράψε τουλάχιστον μία τιμή."; return; }
-  await putLog(day, "body", "", o, true); if(o[progK] == null) progK = Object.keys(o)[0]; renderProg(); toast("Η μέτρηση αποθηκεύτηκε.");
+  await putLog(day, "body", "", o, true); if(bEdit && bEdit !== day) await putLog(bEdit, "body", "", null, true); bEdit = null; if(o[progK] == null) progK = Object.keys(o)[0]; renderProg(); toast("Η μέτρηση αποθηκεύτηκε.");
 });
 
 /* ---------------- intake questionnaire ---------------- */
