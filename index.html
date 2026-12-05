@@ -472,6 +472,8 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .ppage .ph .sub b{color:#1E1A1A}
 .ppage .ph .sub em{font-style:normal;color:#E3262B;font-weight:700}
 .ppage .pn{position:absolute;right:34px;bottom:8px;font-size:10.5px;color:#6F6565}
+.ppage .aiq{position:absolute;left:34px;bottom:9px;font-size:9px;color:#8A8080}
+.ps .aicap{font-size:10px;color:#8A8080;text-align:right;margin:2px 0 6px}
 .ppage .chips2{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .ppage .chips2 span{background:#F3EEEE;border-radius:999px;padding:5px 12px;font-size:12.5px}
 .ppage .chips2 b{color:#B81D22}
@@ -1528,7 +1530,7 @@ function ensureLibs(){
 }
 function sheetHTML(r){
   return `<div class="ps"><div class="ph"><img src="${LOGO}" alt=""><div><div class="n">Κλαρίτα Καλέμι</div><div class="s">Διαιτολόγος · Διατροφολόγος, B.Sc.</div><div class="m">klaritakalemi.diet@gmail.com</div></div></div>
-    <img class="pic" src="${esc(r.photo)}" alt="">${bodyHTML(r).replace('id="dTitle"','')}</div>`;
+    <img class="pic" src="${esc(r.photo)}" alt="">${r.photo ? `<div class="aicap">Εικόνα: εικονογράφηση με τεχνητή νοημοσύνη (AI)</div>` : ""}${bodyHTML(r).replace('id="dTitle"','')}</div>`;
 }
 async function downloadPDF(list, btn){
   const msg = $("#msg");
@@ -3606,6 +3608,8 @@ function legendHTML(p, cls){
 function mountPages(box, p, c){
   QUAL = !!p.qual; try{ return mountPages0(box, p, c); } finally{ QUAL = false; }
 }
+const AI_NOTE = "Φωτογραφίες φαγητών: εικονογράφηση με τεχνητή νοημοσύνη (AI)";
+const aiNote = el => el.querySelector(".oc img, img.cim, .rb > img, .mphc img") ? `<div class="aiq">${AI_NOTE}</div>` : "";
 function mountPages0(box, p, c){
   const simple = p.layout === "simple"; if(simple || p.qual) p = { ...p, showMacros: false };
   const { pages, blocks, shopHTML, who } = builtPages(p, c);
@@ -3622,7 +3626,7 @@ function mountPages0(box, p, c){
       fresh();
       blocks.forEach(b => { body.insertAdjacentHTML("beforeend", b); if(body.scrollHeight > body.clientHeight + 1 && body.children.length > 1){ body.lastElementChild.remove(); fresh(); body.insertAdjacentHTML("beforeend", b); } });
     }
-    if(els.length > 1) els.forEach((e, i) => e.insertAdjacentHTML("beforeend", `<div class="pn">${i + 1}</div>`));
+    els.forEach((e, i) => e.insertAdjacentHTML("beforeend", (els.length > 1 ? `<div class="pn">${i + 1}</div>` : "") + aiNote(e)));
     return els;
   }
   pages.forEach((h, i) => {
@@ -3665,7 +3669,7 @@ function mountPages0(box, p, c){
     });
   }
   fitShop(mk(shopHTML), mk);
-  els.forEach((el, i) => el.insertAdjacentHTML("beforeend", `<div class="pn">${i + 1}</div>`));
+  els.forEach((el, i) => el.insertAdjacentHTML("beforeend", `<div class="pn">${i + 1}</div>` + aiNote(el)));
   return els;
 }
 /* shopping list never spills sideways: shrink the text, then continue on another page */

@@ -137,6 +137,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .cbte{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px}
 .cbte .small{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scale.faces button{font-size:24px}
+.aif{margin:0 0 12px;position:relative}.aif .hero{margin:0}.aif figcaption{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 8px;border-radius:999px}
+.aiw{position:relative;display:block}.aiw i{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2424;color:#fff;padding:9px 16px;border-radius:999px;font-size:14px;z-index:80;max-width:90vw}
 .loading{min-height:60vh;display:grid;place-items:center;color:var(--mute)}
 </style>
@@ -749,7 +751,7 @@ $("#sheetIn").addEventListener("click", e => {
 function openRecipe(p, id){
   const r = p?.recipes?.[id]; if(!r) return; pk = null;
   $("#sheetIn").innerHTML = `<div class="hd"><h3>${esc(r.title)}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
-    ${r.photo ? `<img class="hero" alt="" data-p="${esc(r.photo)}">` : ""}
+    ${r.photo ? `<figure class="aif"><img class="hero" alt="" data-p="${esc(r.photo)}"><figcaption>Εικονογράφηση με AI</figcaption></figure>` : ""}
     ${r.meta ? `<p class="small muted">${esc(r.meta)}</p>` : ""}
     ${F.kcal && p.showMacros && r.nut?.kcal ? `<p class="small"><b>Ανά μερίδα:</b> ${Math.round(r.nut.kcal)} kcal · Π ${fmt(r.nut.p)} g · Λ ${fmt(r.nut.f)} g · Υ ${fmt(r.nut.c)} g</p>` : ""}
     <div class="sec">Υλικά για 1 μερίδα</div><ul class="ing">${(r.ings || []).map(i => `<li><span>${esc(i.name)}</span><b>${esc(i.q || "")}</b></li>`).join("")}</ul>
@@ -774,7 +776,7 @@ function renderPlan(){
       ${meals.map(m => { const ml = d.meals[m]; return `<div style="margin-top:10px"><div class="sec" style="margin:0">${esc(m)}${ml.name ? ` · <span style="color:var(--red-ink)">${esc(ml.name)}</span>` : ""}</div>${itemsHTML(ml.items, p)}</div>`; }).join("")}</details>`;
   });
   const recs = Object.entries(p.recipes || {});
-  if(recs.length) h += `<h2 style="margin-top:20px">Συνταγές της εβδομάδας</h2><div class="recs">${recs.map(([id, r]) => `<button class="rc" type="button" data-rec="${esc(id)}" data-pl="${esc(p.id)}">${r.photo ? `<img alt="" data-p="${esc(r.photo)}" loading="lazy">` : `<div class="noimg"></div>`}<span>${esc(r.title)}</span></button>`).join("")}</div>`;
+  if(recs.length) h += `<h2 style="margin-top:20px">Συνταγές της εβδομάδας</h2><div class="recs">${recs.map(([id, r]) => `<button class="rc" type="button" data-rec="${esc(id)}" data-pl="${esc(p.id)}">${r.photo ? `<span class="aiw"><img alt="" data-p="${esc(r.photo)}" loading="lazy"><i>AI</i></span>` : `<div class="noimg"></div>`}<span>${esc(r.title)}</span></button>`).join("")}</div>`;
   $("#vPlan").innerHTML = h; fillImgs($("#vPlan"));
 }
 $("#vPlan").addEventListener("click", async e => {
