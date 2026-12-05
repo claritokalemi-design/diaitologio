@@ -166,6 +166,21 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .hist th,.hist td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 .hist th:first-child,.hist td:first-child{text-align:left}
 .hist button{border:0;background:none;color:var(--mute)}
+.cbte2{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid #e3d8f2;background:#FAF7FD;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.cbte2 .ctm{flex:none;background:#F0EAF7;color:#5b3d86;font-weight:700;font-size:13px;border-radius:10px;padding:6px 8px}
+.cbte2 .cbd{flex:1;min-width:0;display:grid;gap:4px}.cbte2 .rch{font-size:24px;color:#8a6bb8}
+.cpv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.echs{display:flex;flex-wrap:wrap;gap:4px}.ech{background:#fff;border:1px solid #e3d8f2;border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:600}
+.dots{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#E5DDEE}.dots i.on{background:#8a6bb8}
+.cbtc h3{font-size:16.5px}
+.cst{display:flex;gap:6px;margin:2px 0 8px}.cst button{flex:1;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:19px;opacity:.55}
+.cst button.done{background:#F0EAF7;border-color:#d9cbee;opacity:1}.cst button.on{background:#8a6bb8;border-color:#8a6bb8;opacity:1;box-shadow:0 2px 6px rgba(91,61,134,.3)}
+.csth{font-size:13.5px;color:var(--mute);margin-bottom:12px}.csth b{color:var(--ink)}
+.cbody{background:#FAF7FD;border:1px solid #ece4f6;border-radius:14px;padding:14px 14px 4px;margin-bottom:14px}
+.cq{font-size:16px;font-weight:700;color:var(--ink);margin:2px 0 4px}
+.cbody label.f{margin-bottom:14px}
+.cnav{display:flex;gap:8px}
+.chips.emos{margin:8px 0 14px}.chips.emos button{padding:8px 12px;font-size:14px;display:inline-flex;gap:5px;align-items:center}
 .cbte{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:14px}
 .cbte .small{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scale.faces button{font-size:24px}
@@ -730,41 +745,54 @@ $("#sheetIn").addEventListener("click", async e => {
 /* ---------------- CBT diary ---------------- */
 const SC10 = (k, v, lo, hi) => `<div class="scale num" role="group">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-cs="${k}" data-v="${n}" aria-pressed="${v === n}">${n}</button>`).join("")}</div><div class="lbl"><span>${lo}</span><span>${hi}</span></div>`;
 function cbtList(day){ return [...logs.entries()].filter(([k]) => { const [d, kind] = k.split("|"); return d === day && kind === "cbt"; }).map(([k, v]) => ({ key: k.split("|")[2], ...v })).sort((a, b) => String(a.time).localeCompare(String(b.time))); }
+const EMO_I = { "χαρά": "😊", "ηρεμία": "😌", "ενέργεια": "⚡", "κούραση": "😴", "άγχος": "😰", "θυμός": "😠", "λύπη": "😢", "μοναξιά": "🫥", "βαρεμάρα": "😑", "ενοχή": "😔", "ντροπή": "😳", "πίεση": "🤯" };
+const emoChip = m => `<span class="ech">${EMO_I[m] || "•"} ${esc(m)}</span>`;
+const dots = (v, n = 5) => v ? `<span class="dots" aria-label="${v} από ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>` : "";
 function cbtCardHTML(){
   const L = cbtList(cur);
-  return `<article class="card"><h3>Ημερολόγιο σκέψεων & συναισθημάτων</h3>
-    <p class="small muted" style="margin:4px 0 8px">Όταν τρως χωρίς πείνα ή νιώθεις έντονα κάτι γύρω από το φαγητό, γράψε τι έγινε.</p>
-    ${L.map(e => `<button class="cbte" type="button" data-cbt="${esc(e.key)}"><b>${esc(e.time || "")}</b> ${esc((e.emo || []).join(", "))}${e.int ? ` <span class="muted">(${e.int}/5)</span>` : ""}<span class="small muted">${esc(e.thought || e.sit || "")}</span></button>`).join("")}
-    <button class="btn sm ghost" type="button" data-cbt="">${ico.plus}<span style="vertical-align:5px"> Νέα καταγραφή</span></button></article>`;
+  return `<article class="card cbtc"><h3>💭 Ημερολόγιο σκέψεων & συναισθημάτων</h3>
+    <p class="small muted" style="margin:6px 0 12px">Όταν τρως χωρίς πείνα ή νιώθεις κάτι έντονο γύρω από το φαγητό, γράψε τι έγινε. Δεν υπάρχει σωστό ή λάθος — μόνο παρατήρηση.</p>
+    ${L.map(e => `<button class="cbte2" type="button" data-cbt="${esc(e.key)}"><span class="ctm">🕐 ${esc(e.time || "–")}</span>
+      <span class="cbd">${(e.emo || []).length ? `<span class="echs">${e.emo.map(emoChip).join("")}</span>` : ""}${e.int ? `<span class="small muted">Ένταση ${dots(e.int)}</span>` : ""}${e.thought || e.food ? `<span class="small cpv">${esc(e.thought ? "💭 " + e.thought : "🍽️ " + e.food)}</span>` : ""}</span><span class="rch">›</span></button>`).join("")}
+    <button class="btn block" type="button" data-cbt="">${ico.plus}<span style="vertical-align:5px"> Νέα καταγραφή</span></button></article>`;
 }
 let cb = null;
+const CBT_STEPS = [["🕐", "Πότε & πού"], ["🍽️", "Πείνα & φαγητό"], ["💗", "Συναισθήματα"], ["💭", "Σκέψη & αντίδραση"], ["🌱", "Μετά"]];
 function openCbt(key){
   const now = new Date();
   cb = key ? { key, ...getLog(cur, "cbt", key) } : { key: "t" + Date.now().toString(36), time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`, emo: [] };
-  pk = null; renderCbt(); $("#sheet").hidden = false; document.body.style.overflow = "hidden";
+  cb._st = 0; pk = null; renderCbt(); $("#sheet").hidden = false; document.body.style.overflow = "hidden";
 }
 function renderCbt(){
-  const e = cb, ta = (k, ph) => `<textarea data-cf="${k}" placeholder="${ph}">${esc(e[k] || "")}</textarea>`;
-  $("#sheetIn").innerHTML = `<div class="hd"><h3>Ημερολόγιο σκέψεων</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
-    <label class="f">Ώρα<input type="time" data-cf="time" value="${esc(e.time || "")}"></label>
-    <label class="f">Τι συνέβαινε; (πού ήμουν, με ποιον, τι έκανα)${ta("sit", "π.χ. στο σπίτι μόνη, μετά από δύσκολη μέρα στη δουλειά")}</label>
-    <div class="sec">Πείνα πριν</div>${SC10("hb", e.hb, "καθόλου", "πολλή")}
-    <label class="f">Τι έφαγα ή ήπια${ta("food", "π.χ. μισό πακέτο μπισκότα")}</label>
-    <div class="sec">Τι ένιωθα;</div><div class="chips">${EMOS.map(m => `<button type="button" data-emo="${m}" aria-pressed="${(e.emo || []).includes(m)}">${m}</button>`).join("")}</div>
-    <div class="sec">Πόσο έντονα;</div>${SC10("int", e.int, "λίγο", "πάρα πολύ")}
-    <label class="f">Τι σκεφτόμουν εκείνη τη στιγμή;${ta("thought", "π.χ. «Το αξίζω μετά από τέτοια μέρα»")}</label>
-    <label class="f">Τι έκανα / πώς αντέδρασα;${ta("beh", "π.χ. έφαγα όρθια, γρήγορα, μπροστά στην τηλεόραση")}</label>
-    <div class="sec">Κορεσμός μετά</div>${SC10("ha", e.ha, "ακόμη πείνα", "πολύ βαρύ στομάχι")}
-    <label class="f">Τι θα μπορούσα να σκεφτώ ή να κάνω διαφορετικά;${ta("alt", "π.χ. «Είμαι κουρασμένη, χρειάζομαι ξεκούραση, όχι φαγητό» — βόλτα 10′")}</label>
-    <div style="display:flex;gap:8px;margin-top:6px">${getLog(cur, "cbt", e.key) ? `<button class="btn line danger" type="button" data-cdel>Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-csave>Αποθήκευση</button></div>`;
+  const e = cb, st = e._st || 0, ta = (k, ph) => `<textarea data-cf="${k}" placeholder="${ph}">${esc(e[k] || "")}</textarea>`, q = t => `<div class="cq">${t}</div>`;
+  const body = [
+    () => `<label class="f">${q("Τι ώρα ήταν;")}<input type="time" data-cf="time" value="${esc(e.time || "")}"></label>
+      <label class="f">${q("Τι συνέβαινε;")}<span class="small muted">Πού ήσουν, με ποιον, τι έκανες</span>${ta("sit", "π.χ. στο σπίτι μόνη, μετά από δύσκολη μέρα στη δουλειά")}</label>`,
+    () => `${q("Πόση πείνα είχες πριν;")}${SC10("hb", e.hb, "καθόλου", "πολλή")}
+      <label class="f">${q("Τι έφαγες ή ήπιες;")}${ta("food", "π.χ. μισό πακέτο μπισκότα")}</label>`,
+    () => `${q("Τι ένιωθες;")}<span class="small muted">Διάλεξε όσα ταιριάζουν</span><div class="chips emos">${EMOS.map(m => `<button type="button" data-emo="${m}" aria-pressed="${(e.emo || []).includes(m)}"><span>${EMO_I[m] || ""}</span>${m}</button>`).join("")}</div>
+      ${q("Πόσο έντονα;")}${SC10("int", e.int, "λίγο", "πάρα πολύ")}`,
+    () => `<label class="f">${q("Τι σκεφτόσουν εκείνη τη στιγμή;")}${ta("thought", "π.χ. «Το αξίζω μετά από τέτοια μέρα»")}</label>
+      <label class="f">${q("Τι έκανες / πώς αντέδρασες;")}${ta("beh", "π.χ. έφαγα όρθια, γρήγορα, μπροστά στην τηλεόραση")}</label>`,
+    () => `${q("Πώς ένιωθε το στομάχι σου μετά;")}${SC10("ha", e.ha, "ακόμη πείνα", "πολύ βαρύ")}
+      <label class="f">${q("Τι θα μπορούσες να σκεφτείς ή να κάνεις διαφορετικά;")}<span class="small muted">Προαιρετικό — μία μικρή ιδέα αρκεί</span>${ta("alt", "π.χ. «Είμαι κουρασμένη, χρειάζομαι ξεκούραση, όχι φαγητό» — βόλτα 10′")}</label>`][st]();
+  const last = st === CBT_STEPS.length - 1, has = !!getLog(cur, "cbt", e.key);
+  $("#sheetIn").innerHTML = `<div class="hd"><h3>💭 Ημερολόγιο σκέψεων</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    <div class="cst">${CBT_STEPS.map(([i, l], k) => `<button type="button" data-cst="${k}" class="${k === st ? "on" : k < st ? "done" : ""}" aria-label="Βήμα ${k + 1}: ${l}">${i}</button>`).join("")}</div>
+    <div class="csth">Βήμα ${st + 1} από ${CBT_STEPS.length} · <b>${CBT_STEPS[st][1]}</b></div>
+    <div class="cbody s${st}">${body}</div>
+    <div class="cnav">${st ? `<button class="btn line" type="button" data-cst="${st - 1}">← Πίσω</button>` : has ? `<button class="btn line danger" type="button" data-cdel>Διαγραφή</button>` : ""}
+      ${last ? `<button class="btn" style="flex:1" type="button" data-csave>Αποθήκευση ✓</button>` : `<button class="btn" style="flex:1" type="button" data-cst="${st + 1}">Επόμενο →</button>`}</div>
+    ${last ? "" : `<button class="link" type="button" data-csave style="display:block;margin:10px auto 0">Αποθήκευση τώρα (τα υπόλοιπα αργότερα)</button>`}`;
 }
 $("#sheetIn").addEventListener("input", e => { if(cb && e.target.dataset.cf) cb[e.target.dataset.cf] = e.target.value; });
 $("#sheetIn").addEventListener("click", async e => {
   if(!cb) return; const b = e.target.closest("button"); if(!b) return; const ds = b.dataset;
   if(ds.cs){ cb[ds.cs] = cb[ds.cs] === +ds.v ? undefined : +ds.v; renderCbt(); return; }
+  if(ds.cst != null){ cb._st = +ds.cst; renderCbt(); $("#sheetIn").parentElement.scrollTop = 0; $("#sheetIn").scrollTop = 0; return; }
   if(ds.emo){ const s2 = new Set(cb.emo || []); s2.has(ds.emo) ? s2.delete(ds.emo) : s2.add(ds.emo); cb.emo = [...s2]; renderCbt(); return; }
   if(ds.cdel != null){ if(!confirm("Να διαγραφεί η καταγραφή;")) return; await putLog(cur, "cbt", cb.key, null, true); cb = null; closeSheet(); renderToday(); return; }
-  if(ds.csave != null){ const { key, ...d } = cb; await putLog(cur, "cbt", key, clean(d), true); cb = null; closeSheet(); renderToday(); }
+  if(ds.csave != null){ const { key, _st, ...d } = cb; await putLog(cur, "cbt", key, clean(d), true); cb = null; closeSheet(); renderToday(); }
 });
 
 /* photos */

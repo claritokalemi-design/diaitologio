@@ -651,6 +651,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pbar{display:inline-block;width:70px;height:7px;border-radius:9px;background:#ECE4E4;vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%;background:#7fb3e0}
 .pex{font-size:13.5px;padding:3px 0}.pex small{display:block;color:var(--mute)}
 .pcbt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}.pcbt:last-child{margin-bottom:0}.pcbt .plh{margin-bottom:6px}
+.pctm{background:#F0EAF7;color:#5b3d86;border-radius:8px;padding:2px 9px}
+.pcs{border-top:1px dashed #e3d8f2;padding:7px 0 6px}.pcsh{font-size:12px;font-weight:700;color:#5b3d86;text-transform:none;margin-bottom:4px}
+.pdots{display:inline-flex;gap:3px;vertical-align:middle}.pdots i{width:9px;height:9px;border-radius:50%;background:#E5DDEE}.pdots i.on{background:#8a6bb8}
 .ptcbt{display:grid!important;gap:2px}.ptcbt b{color:var(--mute);font-weight:600}
 .ptl .lk{border:0;background:none;color:var(--red-ink);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .cnew{color:var(--red-ink);font-weight:700}
@@ -4213,7 +4216,15 @@ function ptlLogsHTML(){
     const exH = exs.length || dy.steps || dy.exnote ? `<div class="pb mv"><div class="pbh">🚶 Κίνηση</div>${exs.map(x => `<div class="pex"><b>${esc(x.act || "Δραστηριότητα")}</b>${x.min ? ` · ${x.min}′` : ""}${x.int != null ? ` · ${["ήπια","μέτρια","έντονη"][x.int]}` : ""}${x.feel != null ? ` ${["🙁","😐","🙂"][x.feel]}` : ""}${(x.emo || []).length ? `<small>${esc(x.emo.join(", "))}</small>` : ""}</div>`).join("")}
         ${dy.steps ? `<div class="pex">👣 ${esc(String(dy.steps))} βήματα</div>` : ""}${dy.exnote ? `<div class="pq">💬 ${esc(dy.exnote)}</div>` : ""}</div>` : "";
     const cbtH = cbts.length ? `<div class="pb cb"><div class="pbh">💭 Σκέψεις & συναισθήματα (CBT)</div>${cbts.map(c => { const d = c.data, row = (l, v) => v ? `<dt>${l}</dt><dd>${esc(v)}</dd>` : "";
-        return `<div class="pcbt"><div class="plh"><b>🕐 ${esc(d.time || "")}</b>${(d.emo || []).length ? `<span class="pst cb">${esc(d.emo.join(", "))}${d.int ? ` · ${d.int}/5` : ""}</span>` : ""}</div><dl class="pdl">${row("Κατάσταση", d.sit)}${row("Πείνα πριν", d.hb && d.hb + "/5")}${row("Έφαγε", d.food)}${row("Σκέψη", d.thought)}${row("Αντίδραση", d.beh)}${row("Κορεσμός μετά", d.ha && d.ha + "/5")}${row("Εναλλακτικά", d.alt)}</dl></div>`; }).join("")}</div>` : "";
+        const dt = v => v ? `<span class="pdots">${[1,2,3,4,5].map(i => `<i class="${i <= v ? "on" : ""}"></i>`).join("")}</span> ${v}/5` : "";
+        const stp = (ic, t, rows) => rows.some(Boolean) ? `<div class="pcs"><div class="pcsh">${ic} ${t}</div><dl class="pdl">${rows.join("")}</dl></div>` : "";
+        const rowH = (l, v) => v ? `<dt>${l}</dt><dd>${v}</dd>` : "";
+        return `<div class="pcbt"><div class="plh"><b class="pctm">🕐 ${esc(d.time || "")}</b>${(d.emo || []).map(m => `<span class="pst cb">${PTL_EMO[m] || ""} ${esc(m)}</span>`).join("")}</div>
+          ${stp("🕐", "Πότε & πού", [row("Κατάσταση", d.sit)])}
+          ${stp("🍽️", "Πείνα & φαγητό", [rowH("Πείνα πριν", dt(d.hb)), row("Έφαγε", d.food)])}
+          ${stp("💗", "Συναισθήματα", [rowH("Ένταση", dt(d.int))])}
+          ${stp("💭", "Σκέψη & αντίδραση", [row("Σκέψη", d.thought), row("Αντίδραση", d.beh)])}
+          ${stp("🌱", "Μετά", [rowH("Κορεσμός", dt(d.ha)), row("Εναλλακτικά", d.alt)])}</div>`; }).join("")}</div>` : "";
     h += `<details class="ptday2${fut ? " fut" : ""}" ${nOpen++ < 2 ? "open" : ""}><summary><span class="pdt"><b>${dn}</b> ${esc(fmtDate(day))}${fut ? ` <em>μελλοντική ημερομηνία</em>` : ""}</span><span class="psum">${sum}</span></summary>
       <div class="pgrid">${mealsH}${dayH}${exH}${cbtH}</div></details>`;
   }
@@ -4258,6 +4269,7 @@ const LB = (() => {
   };
 })();
 const ptlEmo = m => { const n = String(m).toLowerCase(); return n.includes("πρωιν") ? "☕" : n.includes("δεκατ") ? "🍎" : n.includes("μεσημ") ? "🍲" : n.includes("απογευ") ? "🥜" : n.includes("βραδ") ? "🌙" : n.includes("σνακ") ? "🍏" : n.includes("έξτρα") ? "➕" : "🍽️"; };
+const PTL_EMO = { "χαρά": "😊", "ηρεμία": "😌", "ενέργεια": "⚡", "κούραση": "😴", "άγχος": "😰", "θυμός": "😠", "λύπη": "😢", "μοναξιά": "🫥", "βαρεμάρα": "😑", "ενοχή": "😔", "ντροπή": "😳", "πίεση": "🤯" };
 const ptlUrls = new Map();
 async function ptlPhotos(root){
   const sb = ptlSb(); const imgs = [...root.querySelectorAll("img[data-ptp]")]; if(!sb || !imgs.length) return;
