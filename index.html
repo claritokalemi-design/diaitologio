@@ -624,6 +624,33 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptph{display:flex;gap:6px;flex-wrap:wrap;width:100%}.ptph img{width:72px;height:72px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:var(--chip)}
 .ptfeat{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
 .ptfeat label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.ptfeat input{accent-color:var(--red);width:16px;height:16px}
+.ptday2{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;overflow:hidden}
+.ptday2>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:10px 14px;background:var(--bg)}
+.ptday2>summary::-webkit-details-marker{display:none}
+.ptday2>summary::before{content:"▸";color:var(--mute);margin-right:-6px;transition:transform .15s}.ptday2[open]>summary::before{transform:rotate(90deg)}
+.ptday2[open]>summary{border-bottom:1px solid var(--line)}
+.pdt{flex:1;font-size:15px}.pdt em{font-style:normal;color:var(--red);font-weight:600;font-size:12.5px;margin-left:6px}
+.ptday2.fut{border-color:#e9c771}
+.psum{display:flex;flex-wrap:wrap;gap:5px}
+.pc{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:#F3EEEE;color:#4a4040}
+.pc.ok{background:#E5F3EA;color:#2E7D4F}.pc.sw{background:#FFF4DA;color:#8a5e00}.pc.sk{background:#ECE6E6;color:#5a5050}.pc.wa{background:#E6F1FB;color:#1d5a8c}.pc.mv{background:#E8F4EC;color:#1f5a37}.pc.cb{background:#F0EAF7;color:#5b3d86}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:12px 14px 14px}
+.pb{border-radius:10px;padding:10px 12px;background:#FCFAFA;border:1px solid var(--line);border-top:4px solid #E3262B}
+.pb.dayb{border-top-color:#7fb3e0}.pb.mv{border-top-color:#7cc49a}.pb.cb{border-top-color:#a58bd0}
+.pbh{font-weight:700;font-size:14px;margin-bottom:8px}
+.pmt{background:#FCEBEA;color:#B81D22;border-radius:999px;padding:2px 11px 2px 8px}
+.pmeal{border-left:4px solid #ddd2d2;padding:6px 0 8px 10px;margin-bottom:8px}.pmeal:last-child{margin-bottom:0}
+.pmeal.ok{border-left-color:#7cc49a}.pmeal.swap{border-left-color:#e9c771}.pmeal.skip{border-left-color:#bfb3b3}
+.plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px}
+.pst{font-size:12.5px;font-weight:600;border-radius:6px;padding:1px 8px;background:#F3EEEE}
+.pst.ok{background:#E5F3EA;color:#2E7D4F}.pst.swap{background:#FFF4DA;color:#8a5e00}.pst.skip{background:#ECE6E6;color:#5a5050}.pst.cb{background:#F0EAF7;color:#5b3d86}
+.pswl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.pswl span{background:#FFF4DA;color:#6b4a00;border-radius:6px;padding:1px 8px;font-size:13px}
+.pq{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13.5px;line-height:1.45}
+.pb .ptph{margin-top:8px}.pb .ptph img{width:110px;height:110px;border-radius:8px}
+.pdl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:13.5px}.pdl dt{color:var(--mute);font-weight:600}.pdl dd{margin:0}
+.pbar{display:inline-block;width:70px;height:7px;border-radius:9px;background:#ECE4E4;vertical-align:middle;overflow:hidden}.pbar i{display:block;height:100%;background:#7fb3e0}
+.pex{font-size:13.5px;padding:3px 0}.pex small{display:block;color:var(--mute)}
+.pcbt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}.pcbt:last-child{margin-bottom:0}.pcbt .plh{margin-bottom:6px}
 .ptcbt{display:grid!important;gap:2px}.ptcbt b{color:var(--mute);font-weight:600}
 .ptl .lk{border:0;background:none;color:var(--red-ink);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
 .cnew{color:var(--red-ink);font-weight:700}
@@ -4162,29 +4189,81 @@ function ptlLogsHTML(){
   const days = [...byDay.keys()].filter(d => d > iso(today)).sort().reverse(); for(let i = 0; i < ptl.days; i++){ const d = new Date(today); d.setDate(d.getDate() - i); days.push(iso(d)); }
   const S = { ok: ["✓", "ptok", "όπως το πλάνο"], swap: ["⇄", "ptsw", "άλλαξε"], skip: ["✕", "ptsk", "παρέλειψε"] };
   let any = false;
+  let nOpen = 0;
   for(const day of days){
     const rs = byDay.get(day); if(!rs?.length) continue; any = true;
     const dy = rs.find(r => r.kind === "day")?.data || {}, meals = rs.filter(r => r.kind === "meal"), cbts = rs.filter(r => r.kind === "cbt").sort((a, b) => String(a.data.time).localeCompare(String(b.data.time)));
     const pl = ptlPlanFor(day), order = pl ? (pl.meals || MEALS) : MEALS;
     meals.sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
-    const dn = ["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"][new Date(day + "T12:00:00").getDay()];
-    h += `<div class="ptday"><div class="ptdh"><b>${dn} ${esc(fmtDate(day))}${day > iso(today) ? ` <span style="color:var(--red);font-weight:600">· μελλοντική ημερομηνία</span>` : ""}</b><span>${dy.water != null ? `💧 ${dy.water} ποτ.` : ""}${dy.hunger ? ` · πείνα ${dy.hunger}/5` : ""}${dy.mood ? ` · ${PTL_MOOD[dy.mood - 1]}` : ""}</span></div>
-      ${meals.map(m => { const d = m.data, s = S[d.s]; return `<div class="ptm"><span class="ptk">${esc(m.key === "Έξτρα" ? "Εκτός πλάνου" : m.key)}</span><span>${s ? `<b class="${s[1]}">${s[0]} ${s[2]}</b>` : ""}${(d.sw || []).map(x => `<span class="ptsw2">${esc(x.lbl)}${x.nut?.kcal != null ? ` · ${Math.round(x.nut.kcal)} kcal` : ""}</span>`).join("")}${d.note ? `<i>«${esc(d.note)}»</i>` : ""}${(d.photos || []).length ? `<span class="ptph">${d.photos.map(p => `<img alt="Φωτογραφία γεύματος" data-ptp="${esc(p)}">`).join("")}</span>` : ""}</span></div>`; }).join("")}
-      ${(dy.ex || []).length || dy.steps || dy.exnote ? `<div class="ptm"><span class="ptk">Κίνηση</span><span>${(dy.ex || []).map(x => `<span class="ptsw2" style="background:#E8F4EC;color:#1f5a37">${esc(x.act || "δραστηριότητα")}${x.min ? ` ${x.min}′` : ""}${x.int != null ? ` · ${["ήπια","μέτρια","έντονη"][x.int]}` : ""}${x.feel != null ? ` ${["🙁","😐","🙂"][x.feel]}` : ""}${(x.emo || []).length ? ` · ${esc(x.emo.join(", "))}` : ""}</span>`).join("")}${dy.steps ? `<span>👣 ${esc(String(dy.steps))} βήματα</span>` : ""}${dy.exnote ? `<i>«${esc(dy.exnote)}»</i>` : ""}</span></div>` : ""}
-      ${dy.note ? `<div class="ptm"><span class="ptk">Σημείωση</span><i>«${esc(dy.note)}»</i></div>` : ""}
-      ${cbts.map(c => { const d = c.data, row = (l, v) => v ? `<div><b>${l}:</b> ${esc(v)}</div>` : ""; return `<div class="ptm"><span class="ptk">CBT ${esc(d.time || "")}</span><span class="ptcbt">${(d.emo || []).length ? `<div><b>Συναισθήματα:</b> ${esc(d.emo.join(", "))}${d.int ? ` (${d.int}/5)` : ""}</div>` : ""}${row("Κατάσταση", d.sit)}${row("Πείνα πριν", d.hb && d.hb + "/5")}${row("Έφαγε", d.food)}${row("Σκέψη", d.thought)}${row("Αντίδραση", d.beh)}${row("Κορεσμός μετά", d.ha && d.ha + "/5")}${row("Εναλλακτικά", d.alt)}</span></div>`; }).join("")}</div>`;
+    const dn = ["Κυριακή","Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη","Παρασκευή","Σάββατο"][new Date(day + "T12:00:00").getDay()];
+    const cnt = k => meals.filter(m => m.data.s === k).length, nph = meals.reduce((n, m) => n + (m.data.photos || []).length, 0), exs = dy.ex || [];
+    const chip = (cls, t) => `<span class="pc ${cls}">${t}</span>`;
+    const sum = [cnt("ok") ? chip("ok", `✓ ${cnt("ok")}`) : "", cnt("swap") ? chip("sw", `⇄ ${cnt("swap")}`) : "", cnt("skip") ? chip("sk", `✕ ${cnt("skip")}`) : "",
+      dy.water != null ? chip("wa", `💧 ${dy.water}`) : "", dy.hunger ? chip("", `πείνα ${dy.hunger}/5`) : "", dy.mood ? chip("", PTL_MOOD[dy.mood - 1]) : "",
+      nph ? chip("", `📷 ${nph}`) : "", exs.length || dy.steps ? chip("mv", `🚶 ${exs.length ? exs.length : ""}${dy.steps ? ` · ${esc(String(dy.steps))} βήμ.` : ""}`) : "", cbts.length ? chip("cb", `💭 ${cbts.length}`) : ""].join("");
+    const fut = day > iso(today);
+    const mealsH = meals.length ? `<div class="pb meal"><div class="pbh">🍽️ Γεύματα</div>${meals.map(m => { const d = m.data, st = d.s || "none", s = S[d.s];
+        return `<div class="pmeal ${st}"><div class="plh"><b class="pmt">${ptlEmo(m.key)} ${esc(m.key === "Έξτρα" ? "Εκτός πλάνου" : m.key)}</b>${s ? `<span class="pst ${st}">${s[0]} ${s[2]}</span>` : ""}</div>
+          ${(d.sw || []).length ? `<div class="pswl">${d.sw.map(x => `<span>${esc(x.lbl)}${x.nut?.kcal != null ? ` · ${Math.round(x.nut.kcal)} kcal` : ""}</span>`).join("")}</div>` : ""}
+          ${d.note ? `<div class="pq">💬 ${esc(d.note)}</div>` : ""}
+          ${(d.photos || []).length ? `<div class="ptph">${d.photos.map(p => `<img alt="Φωτογραφία γεύματος" data-ptp="${esc(p)}">`).join("")}</div>` : ""}</div>`; }).join("")}</div>` : "";
+    const dayH = dy.water != null || dy.hunger || dy.mood || dy.note ? `<div class="pb dayb"><div class="pbh">🙂 Η μέρα</div><dl class="pdl">
+        ${dy.water != null ? `<dt>Νερό</dt><dd>💧 ${dy.water} ποτήρια</dd>` : ""}${dy.hunger ? `<dt>Πείνα</dt><dd><span class="pbar"><i style="width:${dy.hunger * 20}%"></i></span> ${dy.hunger}/5</dd>` : ""}${dy.mood ? `<dt>Διάθεση</dt><dd>${PTL_MOOD[dy.mood - 1]}</dd>` : ""}</dl>
+        ${dy.note ? `<div class="pq">💬 ${esc(dy.note)}</div>` : ""}</div>` : "";
+    const exH = exs.length || dy.steps || dy.exnote ? `<div class="pb mv"><div class="pbh">🚶 Κίνηση</div>${exs.map(x => `<div class="pex"><b>${esc(x.act || "Δραστηριότητα")}</b>${x.min ? ` · ${x.min}′` : ""}${x.int != null ? ` · ${["ήπια","μέτρια","έντονη"][x.int]}` : ""}${x.feel != null ? ` ${["🙁","😐","🙂"][x.feel]}` : ""}${(x.emo || []).length ? `<small>${esc(x.emo.join(", "))}</small>` : ""}</div>`).join("")}
+        ${dy.steps ? `<div class="pex">👣 ${esc(String(dy.steps))} βήματα</div>` : ""}${dy.exnote ? `<div class="pq">💬 ${esc(dy.exnote)}</div>` : ""}</div>` : "";
+    const cbtH = cbts.length ? `<div class="pb cb"><div class="pbh">💭 Σκέψεις & συναισθήματα (CBT)</div>${cbts.map(c => { const d = c.data, row = (l, v) => v ? `<dt>${l}</dt><dd>${esc(v)}</dd>` : "";
+        return `<div class="pcbt"><div class="plh"><b>🕐 ${esc(d.time || "")}</b>${(d.emo || []).length ? `<span class="pst cb">${esc(d.emo.join(", "))}${d.int ? ` · ${d.int}/5` : ""}</span>` : ""}</div><dl class="pdl">${row("Κατάσταση", d.sit)}${row("Πείνα πριν", d.hb && d.hb + "/5")}${row("Έφαγε", d.food)}${row("Σκέψη", d.thought)}${row("Αντίδραση", d.beh)}${row("Κορεσμός μετά", d.ha && d.ha + "/5")}${row("Εναλλακτικά", d.alt)}</dl></div>`; }).join("")}</div>` : "";
+    h += `<details class="ptday2${fut ? " fut" : ""}" ${nOpen++ < 2 ? "open" : ""}><summary><span class="pdt"><b>${dn}</b> ${esc(fmtDate(day))}${fut ? ` <em>μελλοντική ημερομηνία</em>` : ""}</span><span class="psum">${sum}</span></summary>
+      <div class="pgrid">${mealsH}${dayH}${exH}${cbtH}</div></details>`;
   }
   if(!any) h += `<div class="msg">Καμία καταγραφή τις τελευταίες ${ptl.days} μέρες.</div>`;
   h += `<div class="actions" style="margin-top:8px"><button class="btn sm quiet" type="button" data-ptl="older">Παλαιότερες μέρες</button><button class="btn sm quiet" type="button" data-ptl="reload">Ανανέωση</button></div></div>`;
   return h;
 }
 function ptlPlanFor(day){ return plans.filter(p => isBuilt(p) && p.start && p.start <= day && addDays(p.start, 6) >= day).sort((a, b) => b.start.localeCompare(a.start))[0]; }
+/* photo viewer: tap/click to zoom in and out, drag or scroll to move, pinch on phones */
+const LB = (() => {
+  const st = document.createElement("style");
+  st.textContent = `.lbx{position:fixed;inset:0;z-index:9999;background:rgba(15,10,10,.92);display:flex;flex-direction:column}
+.lbx .lbt{display:flex;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+.lbx .lbt button{border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 15px system-ui,sans-serif;min-width:44px;height:44px;padding:0 14px;cursor:pointer}
+.lbx .lbs{flex:1;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-in}
+.lbx .lbs img{max-width:96vw;max-height:calc(100vh - 80px);object-fit:contain;user-select:none;-webkit-user-drag:none;display:block}
+.lbx.z .lbs{place-items:start;cursor:grab}.lbx.z .lbs img{max-width:none;max-height:none}`;
+  document.head.appendChild(st);
+  let el = null, img, sc, k = 1, drag = null;
+  function zoom(n, cx, cy){
+    const r = img.getBoundingClientRect(), fx = cx == null ? .5 : (cx - r.left) / r.width, fy = cy == null ? .5 : (cy - r.top) / r.height;
+    k = Math.max(1, Math.min(5, n)); el.classList.toggle("z", k > 1);
+    if(k > 1){ const w = Math.min(innerWidth * .96, img.naturalWidth * (innerHeight - 80) / img.naturalHeight || innerWidth) * k; img.style.width = w + "px"; img.style.height = "auto";
+      requestAnimationFrame(() => { sc.scrollLeft = fx * img.offsetWidth - sc.clientWidth / 2; sc.scrollTop = fy * img.offsetHeight - sc.clientHeight / 2; }); }
+    else { img.style.width = ""; img.style.height = ""; }
+    el.querySelector("[data-lbk]").textContent = Math.round(k * 100) + "%";
+  }
+  addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; sc.scrollLeft = drag.l - dx; sc.scrollTop = drag.t - dy; });
+  addEventListener("pointerup", () => setTimeout(() => { drag = null; }, 0));
+  function close(){ el?.remove(); el = null; document.removeEventListener("keydown", key); }
+  function key(e){ if(e.key === "Escape") close(); if(e.key === "+" || e.key === "=") zoom(k + .5); if(e.key === "-") zoom(k - .5); }
+  return function open(src){
+    if(!src) return; close();
+    el = document.createElement("div"); el.className = "lbx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Φωτογραφία");
+    el.innerHTML = `<div class="lbt"><button type="button" data-lbz="-" aria-label="Σμίκρυνση">−</button><button type="button" data-lbk>100%</button><button type="button" data-lbz="+" aria-label="Μεγέθυνση">+</button><button type="button" data-lbx aria-label="Κλείσιμο">✕</button></div><div class="lbs"><img alt="Φωτογραφία"></div>`;
+    img = el.querySelector("img"); sc = el.querySelector(".lbs"); img.src = src; k = 1; document.body.appendChild(el); document.addEventListener("keydown", key);
+    el.addEventListener("click", e => { const b = e.target.closest("button");
+      if(b?.dataset.lbx != null) return close(); if(b?.dataset.lbz) return zoom(k + (b.dataset.lbz === "+" ? .75 : -.75)); if(b?.dataset.lbk != null) return zoom(1);
+      if(e.target === img){ if(drag?.moved) return; zoom(k > 1 ? 1 : 2.5, e.clientX, e.clientY); } else if(e.target === sc && k === 1) close(); });
+    sc.addEventListener("wheel", e => { if(!e.ctrlKey && k === 1 && e.deltaY > 0) return; e.preventDefault(); zoom(k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    sc.addEventListener("pointerdown", e => { if(k === 1 || e.pointerType === "touch") return; drag = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
+  };
+})();
+const ptlEmo = m => { const n = String(m).toLowerCase(); return n.includes("πρωιν") ? "☕" : n.includes("δεκατ") ? "🍎" : n.includes("μεσημ") ? "🍲" : n.includes("απογευ") ? "🥜" : n.includes("βραδ") ? "🌙" : n.includes("σνακ") ? "🍏" : n.includes("έξτρα") ? "➕" : "🍽️"; };
 const ptlUrls = new Map();
 async function ptlPhotos(root){
   const sb = ptlSb(); const imgs = [...root.querySelectorAll("img[data-ptp]")]; if(!sb || !imgs.length) return;
   const need = [...new Set(imgs.map(i => i.dataset.ptp).filter(p => !ptlUrls.has(p)))];
   if(need.length){ const { data } = await sb.storage.from("portal").createSignedUrls(need, 3600); (data || []).forEach(d => d.signedUrl && ptlUrls.set(d.path, d.signedUrl)); }
-  imgs.forEach(i => { const u = ptlUrls.get(i.dataset.ptp); if(u){ i.src = u; i.onclick = () => window.open(u, "_blank"); } });
+  imgs.forEach(i => { const u = ptlUrls.get(i.dataset.ptp); if(u){ i.src = u; i.onclick = () => LB(u); i.title = "Μεγέθυνση"; } });
 }
 $("#cliPage").addEventListener("change", async e => {
   const k = e.target.dataset?.ptf; if(!k || !ptl.feat || ptl.cid !== openClient) return;

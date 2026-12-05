@@ -74,7 +74,14 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .its{list-style:none;padding:0;margin:8px 0 10px}
 .its li{padding:6px 0;border-top:1px dashed var(--line);font-size:14.5px}
 .its li:first-child{border-top:0}
-.its .rec{background:none;border:0;padding:0;text-align:left;color:var(--ink);text-decoration:underline;text-decoration-color:#e3a3a5;text-underline-offset:3px}
+.its .rec{width:100%;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #f2b8ba;border-radius:12px;padding:6px 10px 6px 6px;text-align:left;color:var(--ink);box-shadow:0 1px 2px rgba(227,38,43,.08)}
+.its .rec:active{background:var(--red-soft)}
+.its .rec img,.its .rec .ri{width:46px;height:46px;border-radius:9px;object-fit:cover;flex:none;background:var(--red-soft);display:grid;place-items:center;font-size:22px}
+.its .rec .rt{flex:1;min-width:0}.its .rec .rt b{display:block;font-weight:600;font-size:14.5px}.its .rec .rt small{display:block;color:var(--red-ink);font-size:12px;font-weight:600}
+.its .rec .rth{flex:none}.its .rec .rth i{right:2px;bottom:2px;font-size:8px;padding:0 4px}
+.its .rec .rch{font-size:26px;line-height:1;color:var(--red);flex:none}
+.mtag{display:inline-flex;align-items:center;gap:6px;background:var(--red-soft);color:var(--red-ink);border-radius:999px;padding:4px 12px 4px 9px;font-weight:700}
+.mtag span{font-size:1.05em}
 .its .nt,.its .alt{display:block;font-size:12.5px;color:var(--mute)}
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .st button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px 4px;font-size:13px;font-weight:600;display:grid;justify-items:center;gap:2px;min-height:52px;color:var(--mute)}
@@ -88,7 +95,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .more{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .ph{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 .ph .p{position:relative}
-.ph img{width:86px;height:86px;object-fit:cover;border-radius:10px;background:var(--chip)}
+.ph img{width:86px;height:86px;object-fit:cover;border-radius:10px;background:var(--chip);cursor:zoom-in}
 .ph .p button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px;line-height:1}
 .scale{display:flex;gap:6px}
 .scale button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:44px;font-size:20px;padding:4px 0}
@@ -100,6 +107,23 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .water .gl span{width:20px;height:26px;border:2px solid #9cc3e6;border-top:0;border-radius:0 0 6px 6px}
 .water .gl span.on{background:#cfe5f8}
 .sec{font-weight:600;font-size:14px;margin:4px 0 6px}
+.ov{padding:12px 14px}.ovh{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
+.ovm{display:flex;gap:6px;margin-top:10px;overflow-x:auto}
+.ovp{flex:1;min-width:64px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 4px;display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--mute)}
+.ovp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}.ovp i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px dashed #d8cccc}
+.ovp.ok i{background:var(--ok-soft);border:2px solid #9ccfb0;color:var(--ok)}.ovp.swap i{background:var(--sw-soft);border:2px solid #e9c771;color:var(--sw)}.ovp.skip i{background:var(--chip);border:2px solid #cfc3c3;color:var(--ink)}
+.tsec{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:calc(52px + env(safe-area-inset-top));z-index:10;background:var(--bg);padding:6px 0}
+.tsec button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 2px;font-size:12.5px;font-weight:600;color:var(--mute);display:grid;justify-items:center;gap:1px;min-height:52px}
+.tsec button span{font-size:18px}
+.tsec button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.meal.ok{border-left:5px solid #9ccfb0}.meal.swap{border-left:5px solid #e9c771}.meal.skip{border-left:5px solid #cfc3c3}
+.meal.mini{padding:0}.mrow{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px 14px;text-align:left}
+.mrow .mt{flex:1;min-width:0}.mrow .mt b{display:block;font-size:15.5px}.mrow .mt small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .ed{font-size:13px;color:var(--red-ink);font-weight:600}
+.badge{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.swap{background:var(--sw-soft);color:var(--sw)}.badge.skip{background:var(--chip);color:var(--ink)}
+.sec.q{margin-top:4px}
+.fut{border-color:#e9c771;background:var(--sw-soft)}
 .saved{font-size:12px;color:var(--ok);height:16px;text-align:right}
 .empty{text-align:center;color:var(--mute);padding:26px 10px}
 /* plan */
@@ -486,6 +510,42 @@ async function signed(paths){
   const need = [...new Set(paths.filter(p => p && !urlC.has(p)))];
   if(need.length){ const { data } = await sb.storage.from(CFG.bucket).createSignedUrls(need, 6 * 3600); (data || []).forEach(d => d.signedUrl && urlC.set(d.path, d.signedUrl)); }
 }
+/* photo viewer: tap/click to zoom in and out, drag or scroll to move, pinch on phones */
+const LB = (() => {
+  const st = document.createElement("style");
+  st.textContent = `.lbx{position:fixed;inset:0;z-index:9999;background:rgba(15,10,10,.92);display:flex;flex-direction:column}
+.lbx .lbt{display:flex;justify-content:flex-end;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+.lbx .lbt button{border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 15px system-ui,sans-serif;min-width:44px;height:44px;padding:0 14px;cursor:pointer}
+.lbx .lbs{flex:1;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom;cursor:zoom-in}
+.lbx .lbs img{max-width:96vw;max-height:calc(100vh - 80px);object-fit:contain;user-select:none;-webkit-user-drag:none;display:block}
+.lbx.z .lbs{place-items:start;cursor:grab}.lbx.z .lbs img{max-width:none;max-height:none}`;
+  document.head.appendChild(st);
+  let el = null, img, sc, k = 1, drag = null;
+  function zoom(n, cx, cy){
+    const r = img.getBoundingClientRect(), fx = cx == null ? .5 : (cx - r.left) / r.width, fy = cy == null ? .5 : (cy - r.top) / r.height;
+    k = Math.max(1, Math.min(5, n)); el.classList.toggle("z", k > 1);
+    if(k > 1){ const w = Math.min(innerWidth * .96, img.naturalWidth * (innerHeight - 80) / img.naturalHeight || innerWidth) * k; img.style.width = w + "px"; img.style.height = "auto";
+      requestAnimationFrame(() => { sc.scrollLeft = fx * img.offsetWidth - sc.clientWidth / 2; sc.scrollTop = fy * img.offsetHeight - sc.clientHeight / 2; }); }
+    else { img.style.width = ""; img.style.height = ""; }
+    el.querySelector("[data-lbk]").textContent = Math.round(k * 100) + "%";
+  }
+  addEventListener("pointermove", e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; sc.scrollLeft = drag.l - dx; sc.scrollTop = drag.t - dy; });
+  addEventListener("pointerup", () => setTimeout(() => { drag = null; }, 0));
+  function close(){ el?.remove(); el = null; document.removeEventListener("keydown", key); }
+  function key(e){ if(e.key === "Escape") close(); if(e.key === "+" || e.key === "=") zoom(k + .5); if(e.key === "-") zoom(k - .5); }
+  return function open(src){
+    if(!src) return; close();
+    el = document.createElement("div"); el.className = "lbx"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Φωτογραφία");
+    el.innerHTML = `<div class="lbt"><button type="button" data-lbz="-" aria-label="Σμίκρυνση">−</button><button type="button" data-lbk>100%</button><button type="button" data-lbz="+" aria-label="Μεγέθυνση">+</button><button type="button" data-lbx aria-label="Κλείσιμο">✕</button></div><div class="lbs"><img alt="Φωτογραφία"></div>`;
+    img = el.querySelector("img"); sc = el.querySelector(".lbs"); img.src = src; k = 1; document.body.appendChild(el); document.addEventListener("keydown", key);
+    el.addEventListener("click", e => { const b = e.target.closest("button");
+      if(b?.dataset.lbx != null) return close(); if(b?.dataset.lbz) return zoom(k + (b.dataset.lbz === "+" ? .75 : -.75)); if(b?.dataset.lbk != null) return zoom(1);
+      if(e.target === img){ if(drag?.moved) return; zoom(k > 1 ? 1 : 2.5, e.clientX, e.clientY); } else if(e.target === sc && k === 1) close(); });
+    sc.addEventListener("wheel", e => { if(!e.ctrlKey && k === 1 && e.deltaY > 0) return; e.preventDefault(); zoom(k * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    sc.addEventListener("pointerdown", e => { if(k === 1 || e.pointerType === "touch") return; drag = { x: e.clientX, y: e.clientY, l: sc.scrollLeft, t: sc.scrollTop, moved: false }; });
+  };
+})();
+document.addEventListener("click", e => { const i = e.target.closest(".ph img, .ptph img, img.hero"); if(i?.src && !i.src.startsWith("data:,")) LB(i.src); });
 async function fillImgs(root){
   const imgs = [...root.querySelectorAll("img[data-p]")]; await signed(imgs.map(i => i.dataset.p));
   imgs.forEach(i => { const u = urlC.get(i.dataset.p); if(u) i.src = u; });
@@ -508,6 +568,7 @@ const nutTxt = n => F.kcal && n && n.kcal != null ? `${Math.round(n.kcal)} kcal`
 
 /* ---------------- render ---------------- */
 function render(){
+  if(view === "Intake" && intake.at) view = "Today";
   for(const v of ["Today", "Plan", "Prog", "Acc", "Intake"]) $("#v" + v).hidden = v !== view;
   $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Acc: renderAcc, Intake: renderIntake })[view]();
@@ -517,7 +578,7 @@ $("#bn").addEventListener("click", e => { const b = e.target.closest("button"); 
 function itemsHTML(items, p){
   return `<ul class="its">${(items || []).map(it => {
     const r = it.r && p.recipes?.[it.r];
-    const label = r ? `<button class="rec" type="button" data-rec="${esc(it.r)}" data-pl="${esc(p.id)}">${esc(it.lbl)}</button>` : esc(it.lbl);
+    const label = r ? `<button class="rec" type="button" data-rec="${esc(it.r)}" data-pl="${esc(p.id)}">${r.photo ? `<span class="aiw rth"><img alt="" data-p="${esc(r.photo)}"><i>AI</i></span>` : `<span class="ri">📖</span>`}<span class="rt"><b>${esc(it.lbl)}</b><small>Συνταγή · δες υλικά & εκτέλεση</small></span><span class="rch">›</span></button>` : esc(it.lbl);
     return `<li>${label}${it.note ? `<span class="nt">${esc(it.note)}</span>` : ""}${(it.alts || []).map(a => `<span class="alt">ή ${esc(a)}</span>`).join("")}</li>`;
   }).join("") || `<li class="muted">—</li>`}</ul>`;
 }
@@ -534,45 +595,74 @@ function extrasHTML(key, lg){
     ${lg?.photos?.length ? `<div class="ph">${lg.photos.map((p, i) => `<div class="p"><img alt="Φωτογραφία γεύματος" data-p="${esc(p)}"><button type="button" aria-label="Διαγραφή φωτογραφίας" data-phdel="${i}" data-k="${esc(key)}">✕</button></div>`).join("")}</div>` : ""}
     <div ${open ? "" : "hidden"} style="margin-top:10px"><textarea data-note="${esc(key)}" placeholder="Σημείωση για την Klarita (πώς ένιωσες, τι δυσκολεύτηκες…)">${esc(lg?.note || "")}</textarea></div>`;
 }
+const mealEmo = m => { const n = String(m).toLowerCase(); return n.includes("πρωιν") ? "☕" : n.includes("δεκατ") ? "🍎" : n.includes("μεσημ") ? "🍲" : n.includes("απογευ") ? "🥜" : n.includes("βραδ") ? "🌙" : n.includes("σνακ") ? "🍏" : n.includes("προπον") || n.includes("άσκησ") ? "💪" : n.includes("έξτρα") || n.includes("επιπλέον") ? "➕" : "🍽️"; };
+const mTag = m => `<span class="mtag"><span>${mealEmo(m)}</span>${esc(m)}</span>`;
+let tsec = "meals"; const mOpen = new Set();
+const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
 function renderToday(){
-  const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today();
-  const meals = p ? (p.meals || DEF_MEALS) : [];
+  const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
+  const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
   let h = `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
   if(F.intake && !intake.at) h += `<div class="card" style="border-color:var(--red)"><b>Συμπλήρωσε το ιστορικό σου</b><p class="small muted" style="margin:4px 0 10px">Περίπου 15 λεπτά — βοηθά την Klarita να προσαρμόσει το πλάνο σε σένα. Μπορείς να σταματήσεις και να συνεχίσεις αργότερα.</p><button class="btn sm" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Ξεκίνα"}</button></div>`;
-  if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
-  if(!p) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.<br><span class="small">Μπορείς παρ' όλα αυτά να γράψεις τι έφαγες και πώς ήταν η μέρα σου.</span></div>`;
-  for(const m of meals){
-    const ml = d?.meals?.[m]; if(!ml || (!ml.items?.length && !ml.name)) continue;
-    const lg = getLog(cur, "meal", m), s = lg?.s;
-    h += `<article class="card meal"><h3>${esc(m)}${F.kcal && p.showMacros && ml.nut?.kcal ? `<small>${nutTxt(ml.nut)}</small>` : ""}</h3>${ml.name ? `<div class="mn">${esc(ml.name)}</div>` : ""}
-      ${itemsHTML(ml.items, p)}
-      ${F.meals ? `<div class="st" role="group" aria-label="Πώς πήγε το ${esc(m)}">
-        <button type="button" data-s="ok" data-k="${esc(m)}" aria-pressed="${s === "ok"}"><span>✓</span>Το έφαγα</button>
-        <button type="button" data-s="swap" data-k="${esc(m)}" aria-pressed="${s === "swap"}"><span>⇄</span>Άλλαξα</button>
-        <button type="button" data-s="skip" data-k="${esc(m)}" aria-pressed="${s === "skip"}"><span>✕</span>Παρέλειψα</button></div>
-      ${s === "swap" ? swapList(cur, m, lg) : ""}` : ""}
-      ${F.photos ? extrasHTML(m, lg) : ""}</article>`;
+  if(fut){
+    h += `<div class="card fut"><b>📅 Αυτή η μέρα δεν έχει έρθει ακόμη</b><p class="small" style="margin:4px 0 10px">Εδώ βλέπεις τι έχει το πλάνο. Θα μπορείς να γράψεις τι έφαγες όταν έρθει η μέρα.</p><button class="btn sm" type="button" data-day="0">Πήγαινε στο σήμερα</button></div>`;
+    if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
+    for(const m of meals){ const ml = d.meals[m]; h += `<article class="card meal"><h3>${mTag(m)}${F.kcal && p.showMacros && ml.nut?.kcal ? `<small>${nutTxt(ml.nut)}</small>` : ""}</h3>${ml.name ? `<div class="mn">${esc(ml.name)}</div>` : ""}${itemsHTML(ml.items, p)}</article>`; }
+    if(!meals.length && !p?.pdf) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.</div>`;
+    $("#vToday").innerHTML = h; fillImgs($("#vToday")); return;
   }
-  const ex = getLog(cur, "meal", EXTRA);
-  if(F.meals) h += `<article class="card meal"><h3>${p ? "Κάτι επιπλέον;" : "Τι έφαγα"}</h3><p class="small muted" style="margin:4px 0 0">${p ? "Ό,τι έφαγες ή ήπιες εκτός πλάνου." : "Γεύματα, σνακ, ροφήματα."}</p>${swapList(cur, EXTRA, ex, true)}${F.photos ? extrasHTML(EXTRA, ex) : ""}</article>`;
-  if(F.cbt) h += cbtCardHTML();
-  const dy = getLog(cur, "day") || {};
+  const dy = getLog(cur, "day") || {}, w = dy.water || 0;
+  /* overview: one glance, what is done and what is left */
+  if(F.meals && meals.length){
+    const done = meals.filter(m => getLog(cur, "meal", m)?.s).length;
+    h += `<div class="card ov"><div class="ovh"><b>${done === meals.length ? "Όλα τα γεύματα καταγράφηκαν 🎉" : `${done} από ${meals.length} γεύματα καταγράφηκαν`}</b>${F.day ? `<span>💧 ${w}</span>` : ""}</div>
+      <div class="ovm">${meals.map(m => { const s = getLog(cur, "meal", m)?.s; return `<button type="button" class="ovp ${s || "no"}" data-jump="${esc(m)}"><i>${s ? ST_I[s][0] : mealEmo(m)}</i><span>${esc(m)}</span></button>`; }).join("")}</div></div>`;
+  }
+  const tabs = [["meals", "🍽️", "Γεύματα", F.meals || F.photos], ["day", "🙂", "Η μέρα μου", F.day], ["ex", "🚶", "Κίνηση", F.ex], ["cbt", "💭", "Σκέψεις", F.cbt]].filter(t => t[3]);
+  if(!tabs.some(t => t[0] === tsec)) tsec = tabs[0]?.[0];
+  if(tabs.length > 1) h += `<div class="tsec" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" data-tsec="${k}" aria-selected="${k === tsec}"><span>${i}</span>${l}</button>`).join("")}</div>`;
+  if(tsec === "meals"){
+    if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
+    if(!p) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.<br><span class="small">Μπορείς παρ' όλα αυτά να γράψεις τι έφαγες και πώς ήταν η μέρα σου.</span></div>`;
+    for(const m of meals){
+      const ml = d.meals[m], lg = getLog(cur, "meal", m), s = lg?.s, small = s && !(s === "swap" && !lg.sw?.length) && !mOpen.has(cur + "|" + m);
+      if(small){
+        const nph = lg.photos?.length || 0;
+        h += `<article class="card meal mini ${s}" id="m-${esc(m)}"><button type="button" class="mrow" data-mopen="${esc(m)}"><span class="badge ${s}">${ST_I[s][0]}</span><span class="mt"><b>${mTag(m)}</b><small>${ST_I[s][1]}${s === "swap" ? ": " + esc(lg.sw.map(x => x.lbl).join(", ")) : ""}${nph ? ` · 📷 ${nph}` : ""}${lg.note ? " · 📝" : ""}</small></span><span class="ed">Αλλαγή</span></button></article>`;
+        continue;
+      }
+      h += `<article class="card meal ${s || ""}" id="m-${esc(m)}"><h3>${mTag(m)}${F.kcal && p.showMacros && ml.nut?.kcal ? `<small>${nutTxt(ml.nut)}</small>` : ""}</h3>${ml.name ? `<div class="mn">${esc(ml.name)}</div>` : ""}
+        ${itemsHTML(ml.items, p)}
+        ${F.meals ? `<div class="sec q">Πώς πήγε;</div><div class="st" role="group" aria-label="Πώς πήγε το ${esc(m)}">
+          <button type="button" data-s="ok" data-k="${esc(m)}" aria-pressed="${s === "ok"}"><span>✓</span>Το έφαγα</button>
+          <button type="button" data-s="swap" data-k="${esc(m)}" aria-pressed="${s === "swap"}"><span>⇄</span>Άλλαξα</button>
+          <button type="button" data-s="skip" data-k="${esc(m)}" aria-pressed="${s === "skip"}"><span>✕</span>Παρέλειψα</button></div>
+        ${s === "swap" ? swapList(cur, m, lg) : ""}` : ""}
+        ${F.photos ? extrasHTML(m, lg) : ""}
+        ${s && mOpen.has(cur + "|" + m) ? `<button class="btn sm ghost block" type="button" data-mclose="${esc(m)}" style="margin-top:10px">Έτοιμο ✓</button>` : ""}</article>`;
+    }
+    const ex = getLog(cur, "meal", EXTRA);
+    if(F.meals) h += `<article class="card meal"><h3>${mTag(p ? "Κάτι επιπλέον;" : "Τι έφαγα")}</h3><p class="small muted" style="margin:4px 0 0">${p ? "Ό,τι έφαγες ή ήπιες εκτός πλάνου." : "Γεύματα, σνακ, ροφήματα."}</p>${swapList(cur, EXTRA, ex, true)}${F.photos ? extrasHTML(EXTRA, ex) : ""}</article>`;
+  }
   const sc = (k, vals, lo, hi) => `<div class="scale${vals ? "" : " num"}" role="group">${[1, 2, 3, 4, 5].map(v => `<button type="button" data-sc="${k}" data-v="${v}" aria-pressed="${dy[k] === v}">${vals ? vals[v - 1] : v}</button>`).join("")}</div><div class="lbl"><span>${lo}</span><span>${hi}</span></div>`;
-  const w = dy.water || 0;
-  if(F.day) h += `<article class="card"><h3>Η μέρα μου</h3>
-    <div class="sec" style="margin-top:12px">Νερό · ${w} ${w === 1 ? "ποτήρι" : "ποτήρια"} <span class="muted small">(${fmt(w * .25, 2)} l)</span></div>
-    <div class="water"><button class="round" type="button" data-water="-1" aria-label="Ένα ποτήρι λιγότερο">−</button><div class="gl">${Array.from({ length: Math.max(8, w) }, (_, i) => `<span class="${i < w ? "on" : ""}"></span>`).join("")}</div><button class="round" type="button" data-water="1" aria-label="Ένα ποτήρι ακόμη">+</button></div>
-    <div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}
-    <div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}
-    <div class="sec">Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, άσκηση, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
-  if(F.ex) h += exCardHTML(dy);
+  if(tsec === "day" && F.day) h += `<article class="card"><div class="sec">💧 Νερό · ${w} ${w === 1 ? "ποτήρι" : "ποτήρια"} <span class="muted small">(${fmt(w * .25, 2)} l)</span></div>
+    <div class="water"><button class="round" type="button" data-water="-1" aria-label="Ένα ποτήρι λιγότερο">−</button><div class="gl">${Array.from({ length: Math.max(8, w) }, (_, i) => `<span class="${i < w ? "on" : ""}"></span>`).join("")}</div><button class="round" type="button" data-water="1" aria-label="Ένα ποτήρι ακόμη">+</button></div></article>
+    <article class="card"><div class="sec">Πείνα μέσα στη μέρα</div>${sc("hunger", null, "καθόλου", "πολύ")}</article>
+    <article class="card"><div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}</article>
+    <article class="card"><div class="sec">📝 Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
+  if(tsec === "ex" && F.ex) h += exCardHTML(dy);
+  if(tsec === "cbt" && F.cbt) h += cbtCardHTML();
   $("#vToday").innerHTML = h; fillImgs($("#vToday"));
 }
 $("#vToday").addEventListener("click", e => {
   const t = e.target.closest("button"); if(!t) return; const ds = t.dataset;
   if(ds.day != null){ cur = ds.day === "0" ? today() : addD(cur, +ds.day); renderToday(); return; }
+  if(ds.tsec){ tsec = ds.tsec; renderToday(); return; }
+  if(ds.mopen){ mOpen.add(cur + "|" + ds.mopen); renderToday(); document.getElementById("m-" + ds.mopen)?.scrollIntoView({ block: "nearest" }); return; }
+  if(ds.mclose){ mOpen.delete(cur + "|" + ds.mclose); renderToday(); return; }
+  if(ds.jump){ tsec = "meals"; renderToday(); document.getElementById("m-" + ds.jump)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if(ds.s){ const lg = { ...(getLog(cur, "meal", ds.k) || {}) }; lg.s = lg.s === ds.s ? undefined : ds.s; if(lg.s !== "swap") delete lg.sw; putLog(cur, "meal", ds.k, clean(lg)); renderToday(); if(lg.s === "swap" && !lg.sw?.length) openPicker(ds.k); return; }
   if(ds.pick) return openPicker(ds.pick);
   if(ds.swdel != null){ const lg = { ...getLog(cur, "meal", ds.k) }; lg.sw = (lg.sw || []).filter((_, i) => i !== +ds.swdel); putLog(cur, "meal", ds.k, clean(lg)); renderToday(); return; }
@@ -782,7 +872,7 @@ function renderPlan(){
     const day = addD(p.start, i), meals = (p.meals || DEF_MEALS).filter(m => d.meals?.[m]?.items?.length || d.meals?.[m]?.name);
     if(!meals.length) return;
     h += `<details class="card" ${day === today() ? "open" : ""}><summary><b>${esc(dLong(day))}</b>${F.kcal && p.showMacros && d.nut?.kcal ? ` <span class="small muted">· ${nutTxt(d.nut)}</span>` : ""}</summary>
-      ${meals.map(m => { const ml = d.meals[m]; return `<div style="margin-top:10px"><div class="sec" style="margin:0">${esc(m)}${ml.name ? ` · <span style="color:var(--red-ink)">${esc(ml.name)}</span>` : ""}</div>${itemsHTML(ml.items, p)}</div>`; }).join("")}</details>`;
+      ${meals.map(m => { const ml = d.meals[m]; return `<div style="margin-top:10px"><div class="sec" style="margin:0">${mTag(m)}${ml.name ? ` · <span style="color:var(--red-ink)">${esc(ml.name)}</span>` : ""}</div>${itemsHTML(ml.items, p)}</div>`; }).join("")}</details>`;
   });
   const recs = Object.entries(p.recipes || {});
   if(recs.length) h += `<h2 style="margin-top:20px">Συνταγές της εβδομάδας</h2><div class="recs">${recs.map(([id, r]) => `<button class="rc" type="button" data-rec="${esc(id)}" data-pl="${esc(p.id)}">${r.photo ? `<span class="aiw"><img alt="" data-p="${esc(r.photo)}" loading="lazy"><i>AI</i></span>` : `<div class="noimg"></div>`}<span>${esc(r.title)}</span></button>`).join("")}</div>`;
@@ -924,7 +1014,7 @@ function renderAcc(){
     ${standalone ? "" : `<div class="card"><h3>Βάλε την εφαρμογή στο κινητό</h3>
       ${installEv ? `<button class="btn block" style="margin-top:10px" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin-bottom:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`}</div>`}
-    ${F.intake || intake.at ? `<div class="card"><h3>Το ιστορικό μου</h3><p class="small muted">${intake.at ? `Στάλθηκε ${esc(new Date(intake.at).toLocaleDateString("el-GR"))}. Μπορείς να το διορθώσεις όποτε θέλεις.` : "Δεν έχει σταλεί ακόμη."}</p><button class="btn sm line" type="button" data-intake>${intake.at ? "Προβολή / διόρθωση" : "Συμπλήρωση"}</button></div>` : ""}
+    ${F.intake && !intake.at ? `<div class="card"><h3>Το ιστορικό μου</h3><p class="small muted">Δεν έχει σταλεί ακόμη.</p><button class="btn sm line" type="button" data-intake>Συμπλήρωση</button></div>` : ""}
     <div class="card"><h3>Σύνδεση δύο βημάτων</h3>${mfaState.has ? `<p class="small" style="margin-bottom:0">✓ Ενεργή. Σε κάθε νέα σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</p>` : `<p class="small muted">Προστατεύει τα δεδομένα σου ακόμη κι αν κάποιος μάθει τον κωδικό σου.</p><button class="btn sm" type="button" data-mfa>Ενεργοποίηση</button>`}</div>
     <form class="card" id="cpw"><h3>Αλλαγή κωδικού</h3><label class="f" style="margin-top:10px">Νέος κωδικός<input type="password" name="p" autocomplete="new-password"></label><button class="btn sm ghost" type="submit">Αλλαγή</button><div class="msg" id="cpwMsg"></div></form>
     <div class="card"><h3>Τα δεδομένά μου</h3><p class="small muted">Συγκατάθεση: ${esc(me.consent_at ? new Date(me.consent_at).toLocaleDateString("el-GR") : "")}</p>
