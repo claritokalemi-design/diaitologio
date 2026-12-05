@@ -624,6 +624,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptfeat label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.ptfeat input{accent-color:var(--red);width:16px;height:16px}
 .ptcbt{display:grid!important;gap:2px}.ptcbt b{color:var(--mute);font-weight:600}
 .ptl .lk{border:0;background:none;color:var(--red-ink);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.cnew{color:var(--red-ink);font-weight:700}
 .cdet>summary{list-style:none;cursor:pointer}.cdet>summary::-webkit-details-marker{display:none}
 .cform{margin-top:10px}.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}.cgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 12px;margin-top:8px}
 .cf{display:grid;gap:3px;font-size:12px;color:var(--mute)}.cf input,.cf select,.cf textarea{font:inherit;font-size:13.5px;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface);min-width:0}
@@ -4241,6 +4242,7 @@ const PTL_INTAKE = [
     ["more", "p", "Υπάρχει κάτι άλλο που θα ήθελες να ξέρω;"]]]
 ];
 /* ---------- client card (Καρτέλα πελάτη), questionnaire from the app, GDPR tools ---------- */
+const intakeAt = new Map();
 const cards = new Map(); let cardOpen = false, cardMsg = "", cardFor = null, intakeOf = new Map(), gdprCfg = { years: 3 }, cardsAll = null;
 const CARD_F = [["phone","Τηλέφωνο","tel"],["email","Email","email"],["dob","Ημ. γέννησης","date"],["sex","Φύλο","sel:—|Γυναίκα|Άνδρας|Άλλο"],["city","Πόλη / χώρα","text"],["job","Επάγγελμα","text"],
   ["start","Έναρξη συνεργασίας","date"],["end","Λήξη συνεργασίας","date"],["height","Ύψος (cm)","num"],["wGoal","Βάρος στόχος (kg)","num"],
@@ -4253,8 +4255,13 @@ const c1 = v => v == null ? "" : String(Math.round(v * 10) / 10).replace(".", ",
 async function cardLoad(cid){
   if(!db) return; cardFor = cid;
   try{ const g = await db.collection("cards").doc(cid).get(); cards.set(cid, g.exists ? g.data() : {}); }catch(_){ cards.set(cid, cards.get(cid) || {}); }
-  const sb = ptlSb(); if(sb){ try{ const { data } = await sb.from("portal_intake").select("data,submitted_at,updated_at").eq("client_id", cid).maybeSingle(); intakeOf.set(cid, data || null); }catch(_){} }
+  await intakeLoad(cid);
   if(openClient === cid) cardDecorate();
+}
+async function intakeLoad(cid){
+  const sb = ptlSb(); if(!sb) return false; intakeAt.set(cid, Date.now());
+  try{ const { data, error } = await sb.from("portal_intake").select("data,submitted_at,updated_at").eq("client_id", cid).maybeSingle(); if(error) return false;
+    const old = intakeOf.get(cid); intakeOf.set(cid, data || null); return (old?.updated_at || "") !== (data?.updated_at || ""); }catch(_){ return false; }
 }
 async function cardSave(cid, c, msg){
   try{ await db.collection("cards").doc(cid).set(c); cards.set(cid, c); if(cardsAll){ const i = cardsAll.findIndex(x => x.id === cid); if(i >= 0) cardsAll[i] = { id: cid, ...c }; else cardsAll.push({ id: cid, ...c }); } cardMsg = msg || "Αποθηκεύτηκε."; }
@@ -4270,8 +4277,9 @@ function intakeHTML(cid){
   const it = intakeOf.get(cid); if(!it || !it.data || !Object.keys(it.data).length) return "";
   const a = it.data, val = (id, t) => { let v = a[id]; if(Array.isArray(v)) v = v.join(", ") + (a[id + "_o"] ? ", " + a[id + "_o"] : ""); else if(t === "d") v = fmtDate(v); return v == null || v === "" ? (a[id + "_o"] || "") : String(v); };
   const rows = PTL_INTAKE.filter(s => !s[2] || s[2](a)).map(([sec, qs]) => { const r = qs.map(([id, t, title]) => { const v = val(id, t); return v ? `<div class="ciq"><span>${esc(title)}</span><b>${esc(v)}</b></div>` : ""; }).join(""); return r ? `<div class="cis"><h4>${esc(sec)}</h4>${r}</div>` : ""; }).join("");
-  return `<details class="cidet"><summary><b>Ιστορικό από την εφαρμογή</b> <span class="msg" style="display:inline">${it.submitted_at ? `στάλθηκε ${esc(fmtDate(it.submitted_at))}` : "μισοσυμπληρωμένο"}${it.updated_at && it.submitted_at && it.updated_at > it.submitted_at ? ` · διορθώθηκε ${esc(fmtDate(it.updated_at))}` : ""}</span></summary>
-    <div class="actions" style="margin:6px 0"><button class="btn sm ghost" type="button" data-card="fill">Μεταφορά στα κενά πεδία της καρτέλας</button></div>${rows}</details>`;
+  const c = cards.get(cid) || {}, fresh = it.submitted_at && (c.intakeSeen || "") < (it.updated_at || it.submitted_at);
+  return `<details class="cidet" ${fresh ? "open" : ""}><summary><b>Ιστορικό από την εφαρμογή</b> <span class="msg" style="display:inline">${it.submitted_at ? `στάλθηκε ${esc(fmtDate(it.submitted_at))}` : "μισοσυμπληρωμένο"}${it.updated_at && it.submitted_at && it.updated_at > it.submitted_at ? ` · διορθώθηκε ${esc(fmtDate(it.updated_at))}` : ""}</span></summary>
+    <div class="actions" style="margin:6px 0"><button class="btn sm" type="button" data-card="fill">Μεταφορά στα κενά πεδία της καρτέλας</button>${fresh ? `<button class="btn sm quiet" type="button" data-card="seen">Το διάβασα</button>` : ""}<button class="btn sm quiet" type="button" data-card="reintake">Ανανέωση</button></div>${rows}</details>`;
 }
 function cardHTML(cid){
   const c = cards.get(cid); if(!c) return `<div class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">…</span></div>`;
@@ -4281,7 +4289,8 @@ function cardHTML(cid){
   const meas = (c.meas || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d))), h = cnum(c.height);
   const sess = (c.sess || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d)));
   const diet = c.diet || { keys: [], al: [] };
-  return `<details class="cdet" ${cardOpen ? "open" : ""}><summary class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">${esc(cardSummary(c)) || "κενή — πάτα για συμπλήρωση"}</span></summary>
+  const itk = intakeOf.get(cid), fresh = itk?.submitted_at && (c.intakeSeen || "") < (itk.updated_at || itk.submitted_at);
+  return `<details class="cdet" ${cardOpen || fresh ? "open" : ""}><summary class="pthd"><h3>${ic("edit")}Καρτέλα πελάτη</h3><span class="msg" style="display:inline">${fresh ? `<b class="cnew">● Νέο ιστορικό από την εφαρμογή</b> ` : ""}${esc(cardSummary(c)) || "κενή — πάτα για συμπλήρωση"}</span></summary>
     <form class="cform" data-cardform>
       <div class="cgrid">${CARD_F.map(inp).join("")}</div>
       <div class="cgrid2">${CARD_T.map(([k, l]) => `<label class="cf"><span>${l}</span><textarea data-cf="${k}" rows="2">${esc(c[k] || "")}</textarea></label>`).join("")}</div>
@@ -4311,7 +4320,10 @@ function cardDecorate(){
   sec.innerHTML = cardHTML(openClient);
 }
 const _cardRCP = renderClientPage;
-renderClientPage = function(){ _cardRCP(); if(!db || !openClient) return; if(cardFor !== openClient){ cardOpen = false; cardMsg = ""; cardLoad(openClient); } cardDecorate(); };
+renderClientPage = function(){ _cardRCP(); if(!db || !openClient) return;
+  if(cardFor !== openClient){ cardOpen = false; cardMsg = ""; cardLoad(openClient); }
+  else if(Date.now() - (intakeAt.get(openClient) || 0) > 20000){ const cid = openClient; intakeLoad(cid).then(ch => { if(ch && openClient === cid) cardDecorate(); }); }
+  cardDecorate(); };
 const _cardBP = blankPlan;
 blankPlan = function(cid){ const p = _cardBP(cid); const d = cards.get(cid)?.diet; if(d && dietOn(d)) p.diet = JSON.parse(JSON.stringify(d)); return p; };
 function cardRead(form, c){ form.querySelectorAll("[data-cf]").forEach(el => { const v = el.value.trim(); if(v && v !== "—") c[el.dataset.cf] = v; else delete c[el.dataset.cf]; }); return c; }
@@ -4340,6 +4352,8 @@ $("#cliPage").addEventListener("click", async e => {
     c[key] = arr.filter(x => x !== target); cardSave(cid, c, "Διαγράφηκε."); return; }
   const b = e.target.closest("[data-card]"); if(!b) return;
   if(b.dataset.card === "fill") return cardFill(cid);
+  if(b.dataset.card === "seen"){ const c = cardRead($("[data-cardform]"), { ...cards.get(cid) }), it = intakeOf.get(cid); if(it) c.intakeSeen = it.updated_at || it.submitted_at; return cardSave(cid, c, "Σημειώθηκε ως διαβασμένο."); }
+  if(b.dataset.card === "reintake"){ b.disabled = true; await intakeLoad(cid); cardMsg = intakeOf.get(cid) ? "Ανανεώθηκε." : "Δεν υπάρχει ιστορικό από την εφαρμογή ακόμη."; return cardDecorate(); }
   if(b.dataset.card === "export") return cardExport(cid, b);
   if(b.dataset.card === "erase") return cardErase(cid, b);
 });
@@ -4353,6 +4367,7 @@ function cardFill(cid){
   if(a.glp && /^Ναι/.test(a.glp)){ set("glp", /σεμαγλουτ/i.test(a.glp) ? "Σεμαγλουτίδη (Ozempic/Wegovy)" : /τιρζεπ/i.test(a.glp) ? "Τιρζεπατίδη (Mounjaro)" : "Άλλο"); set("glpDose", a.glpDose); set("glpSince", a.glpSince); }
   else if(a.glp === "Όχι") set("glp", "Όχι"); else if(a.glp) set("glp", "Σκέφτεται να ξεκινήσει");
   const w = cnum(a.weight); if(w && !(c.meas || []).length){ c.meas = [{ d: String(intakeOf.get(cid)?.submitted_at || new Date().toISOString()).slice(0, 10), w, note: "από το ερωτηματολόγιο" }]; n++; }
+  const it = intakeOf.get(cid); if(it) c.intakeSeen = it.updated_at || it.submitted_at;
   cardSave(cid, c, n ? `Συμπληρώθηκαν ${n} πεδία. Τα υπόλοιπα είχαν ήδη τιμή.` : "Δεν υπήρχαν κενά πεδία για συμπλήρωση.");
 }
 async function cardExport(cid, b){
