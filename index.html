@@ -4159,7 +4159,7 @@ function ptlLogsHTML(){
       <table class="pttab"><tr><th>Ημ/νία</th>${have.map(b => `<th>${b[1]} (${b[2]})</th>`).join("")}</tr>${[...body].reverse().slice(0, 12).map(r => `<tr><td>${esc(fmtDate(r.day))}</td>${have.map(b => `<td>${ptlN(r.data[b[0]])}</td>`).join("")}</tr>`).join("")}</table></div>`;
   }
   const byDay = new Map(); for(const r of L){ if(r.kind === "body") continue; (byDay.get(r.day) || byDay.set(r.day, []).get(r.day)).push(r); }
-  const days = []; for(let i = 0; i < ptl.days; i++){ const d = new Date(today); d.setDate(d.getDate() - i); days.push(iso(d)); }
+  const days = [...byDay.keys()].filter(d => d > iso(today)).sort().reverse(); for(let i = 0; i < ptl.days; i++){ const d = new Date(today); d.setDate(d.getDate() - i); days.push(iso(d)); }
   const S = { ok: ["✓", "ptok", "όπως το πλάνο"], swap: ["⇄", "ptsw", "άλλαξε"], skip: ["✕", "ptsk", "παρέλειψε"] };
   let any = false;
   for(const day of days){
@@ -4168,7 +4168,7 @@ function ptlLogsHTML(){
     const pl = ptlPlanFor(day), order = pl ? (pl.meals || MEALS) : MEALS;
     meals.sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
     const dn = ["Κυρ","Δευ","Τρί","Τετ","Πέμ","Παρ","Σάβ"][new Date(day + "T12:00:00").getDay()];
-    h += `<div class="ptday"><div class="ptdh"><b>${dn} ${esc(fmtDate(day))}</b><span>${dy.water != null ? `💧 ${dy.water} ποτ.` : ""}${dy.hunger ? ` · πείνα ${dy.hunger}/5` : ""}${dy.mood ? ` · ${PTL_MOOD[dy.mood - 1]}` : ""}</span></div>
+    h += `<div class="ptday"><div class="ptdh"><b>${dn} ${esc(fmtDate(day))}${day > iso(today) ? ` <span style="color:var(--red);font-weight:600">· μελλοντική ημερομηνία</span>` : ""}</b><span>${dy.water != null ? `💧 ${dy.water} ποτ.` : ""}${dy.hunger ? ` · πείνα ${dy.hunger}/5` : ""}${dy.mood ? ` · ${PTL_MOOD[dy.mood - 1]}` : ""}</span></div>
       ${meals.map(m => { const d = m.data, s = S[d.s]; return `<div class="ptm"><span class="ptk">${esc(m.key === "Έξτρα" ? "Εκτός πλάνου" : m.key)}</span><span>${s ? `<b class="${s[1]}">${s[0]} ${s[2]}</b>` : ""}${(d.sw || []).map(x => `<span class="ptsw2">${esc(x.lbl)}${x.nut?.kcal != null ? ` · ${Math.round(x.nut.kcal)} kcal` : ""}</span>`).join("")}${d.note ? `<i>«${esc(d.note)}»</i>` : ""}${(d.photos || []).length ? `<span class="ptph">${d.photos.map(p => `<img alt="Φωτογραφία γεύματος" data-ptp="${esc(p)}">`).join("")}</span>` : ""}</span></div>`; }).join("")}
       ${(dy.ex || []).length || dy.steps || dy.exnote ? `<div class="ptm"><span class="ptk">Κίνηση</span><span>${(dy.ex || []).map(x => `<span class="ptsw2" style="background:#E8F4EC;color:#1f5a37">${esc(x.act || "δραστηριότητα")}${x.min ? ` ${x.min}′` : ""}${x.int != null ? ` · ${["ήπια","μέτρια","έντονη"][x.int]}` : ""}${x.feel != null ? ` ${["🙁","😐","🙂"][x.feel]}` : ""}${(x.emo || []).length ? ` · ${esc(x.emo.join(", "))}` : ""}</span>`).join("")}${dy.steps ? `<span>👣 ${esc(String(dy.steps))} βήματα</span>` : ""}${dy.exnote ? `<i>«${esc(dy.exnote)}»</i>` : ""}</span></div>` : ""}
       ${dy.note ? `<div class="ptm"><span class="ptk">Σημείωση</span><i>«${esc(dy.note)}»</i></div>` : ""}
