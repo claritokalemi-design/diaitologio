@@ -148,6 +148,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .shl li.ok .nm,.shl li.ok .q{text-decoration:line-through;color:var(--muted)}
 .shl .del{border:0;background:none;color:var(--muted);font-size:15px;padding:4px 6px}
 .shadd{display:flex;gap:8px;margin:4px 0 14px}.shadd input{flex:1;min-width:0}
+.sec.mps{background:var(--red-soft);color:var(--red-ink);border-radius:10px;padding:7px 10px}
 .ing{list-style:none;padding:0;margin:6px 0 14px}
 .ing li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .ing li b{font-weight:600;white-space:nowrap}
@@ -894,7 +895,8 @@ function openRecipe(p, id){
     ${r.photo ? `<figure class="aif"><img class="hero" alt="" data-p="${esc(r.photo)}"><figcaption>Εικονογράφηση με AI</figcaption></figure>` : ""}
     ${r.meta ? `<p class="small muted">${esc(r.meta)}</p>` : ""}
     ${F.kcal && p.showMacros && r.nut?.kcal ? `<p class="small"><b>Ανά μερίδα:</b> ${Math.round(r.nut.kcal)} kcal · Π ${fmt(r.nut.p)} g · Λ ${fmt(r.nut.f)} g · Υ ${fmt(r.nut.c)} g</p>` : ""}
-    <div class="sec">Υλικά για 1 μερίδα</div><ul class="ing">${(r.ings || []).map(i => `<li><span>${esc(i.name)}</span><b>${esc(i.q || "")}</b></li>`).join("")}</ul>
+    ${(r.prep?.list || []).map(u => `<div class="sec mps">🍲 Meal prep ${esc(u.lbl)} — υλικά για ${u.n} μερίδες</div><ul class="ing">${u.ings.map(i => `<li><span>${esc(i.name)}</span><b>${esc(i.q || "")}</b></li>`).join("")}</ul>`).join("")}
+    ${r.prep?.only ? "" : `<div class="sec">Υλικά για 1 μερίδα</div><ul class="ing">${(r.ings || []).map(i => `<li><span>${esc(i.name)}</span><b>${esc(i.q || "")}</b></li>`).join("")}</ul>`}
     ${r.steps?.length ? `<div class="sec">Εκτέλεση</div>${r.notes?.length ? r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("") : ""}<ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}`;
   $("#sheet").hidden = false; document.body.style.overflow = "hidden"; fillImgs($("#sheetIn"));
 }
