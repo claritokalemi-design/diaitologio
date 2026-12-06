@@ -868,6 +868,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .it .rvt{cursor:pointer}.it .rvt:hover{text-decoration:underline}
 .ml{display:flex;align-items:center;gap:6px}.mfold{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:2px 4px 2px 0;cursor:pointer;border-radius:6px}.mfold:hover{background:var(--chip)}.ml .mcs{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 /* calm, predictable layout (ND-friendly) */
+.pkft{background:none!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;color:var(--mute)!important;font-weight:600}
+.frow .fm{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.frow .fm .fk{font-size:15px;color:var(--ink)}.frow .fm small{font-size:11.5px;color:var(--mute)}
+@media (hover:hover){.frow .fe:not(.fav.on){opacity:.25;transition:opacity .15s}.frow:hover .fe,.frow:focus-within .fe{opacity:1}}
+.frow .fn{font-size:15px}
+#pkGrid .fh{margin-top:6px}
 .tabs{flex-wrap:wrap}
 .tab{font-size:15.5px;padding:13px 16px 12px}
 .tab .ti{font-size:17px;line-height:1}
@@ -2455,7 +2460,7 @@ function renderPicker(){
     : `<div class="state" style="margin:0;grid-column:1/-1"><b>Δεν βρέθηκε συνταγή</b>Δοκίμασε «Όλα» ή άλλη λέξη.</div>`;
   if(pref) $("#pkGrid").insertAdjacentHTML("afterbegin", `<div style="grid-column:1/-1">${simBar(pref.title, pref.nut, " / μερίδα", "data-rsimx")}</div>`);
 }
-$("#pkChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; if(pkMode === "food") pkFcat = b.dataset.m; else if(pkMode === "meal") pkMl = b.dataset.m; else pkMeal = b.dataset.m; renderPicker(); });
+$("#pkChips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; if(b.dataset.pkft){ pkFOpen = !pkFOpen; renderPicker(); return; } if(pkMode === "food") pkFcat = b.dataset.m; else if(pkMode === "meal") pkMl = b.dataset.m; else pkMeal = b.dataset.m; renderPicker(); });
 ["click","change"].forEach(t => $("#pkDiet").addEventListener(t, e => { if(!ed) return; ed.diet ||= { keys: [], al: [] }; if(dietBarEvent(e, ed.diet)){ const open = !!$("#pkDiet details")?.open; touch(); renderPicker(); if(open) $("#pkDiet details").open = true; } }));
 $("#pkSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; pkMode = b.dataset.mode; pkSel = null; pkForm = null; renderPicker(); $("#pkQ").focus(); });
 $("#pkQ").addEventListener("input", e => { pkQ = e.target.value; renderPicker(); });
@@ -2595,8 +2600,11 @@ const altTxt = a => `${foodQ(a)} ${a.name || a.f.name}`.trim();
 const compTxt = f => f.comp?.length ? f.comp.map(c => cmpLabel(c) ? `${cmpLabel(c)} (${g1(c.g)} g) ${c.f.name}` : `${g1(c.g)} g ${c.f.name}`).join(" · ") : f.compN?.length ? f.compN.map(([n, g]) => `${fmtN(g)} g ${n}`).join(" · ") : "";
 const perLine = f => `${fmtK(f.per.kcal)} kcal · Π ${g1(f.per.p)} · Λ ${g1(f.per.f)} · Υ ${g1(f.per.c)}${f.per.fib != null ? ` · Ίνες ${g1(f.per.fib)}` : ""}`;
 
+let pkFOpen = false;
 function renderFoods(){
-  $("#pkChips").innerHTML = ["Όλα", FAVC, ...FCATS, GRC, "Δικά μου", DRC].map(m => `<button class="chip" type="button" aria-pressed="${m===pkFcat}" data-m="${m}">${m}</button>`).join("");
+  const MAIN = ["Όλα", FAVC, "Δικά μου"], pdv = ed?.diet || {}, nAct = (MAIN.includes(pkFcat) ? 0 : 1) + (pdv.keys || []).length + (pdv.al || []).length;
+  $("#pkChips").innerHTML = (pkFOpen ? ["Όλα", FAVC, ...FCATS, GRC, "Δικά μου", DRC] : MAIN.concat(MAIN.includes(pkFcat) ? [] : [pkFcat])).map(m => `<button class="chip" type="button" aria-pressed="${m===pkFcat}" data-m="${m}">${m}</button>`).join("")
+    + `<button class="chip pkft" type="button" data-pkft="1" aria-expanded="${pkFOpen}">${pkFOpen ? "Λιγότερα ▴" : `⚙ Κατηγορίες & περιορισμοί${nAct ? ` (${nAct})` : ""} ▾`}</button>`;
   $("#pkChips").hidden = !!pkForm;
   if(pkForm){ $("#pkAmt").hidden = true; $("#pkDiet").hidden = true; return renderFoodForm(); }
   const ws = norm(pkQ).trim().split(/\s+/).filter(Boolean);
@@ -2604,14 +2612,14 @@ function renderFoods(){
   const catOk = f => pkFcat === "Όλα" || (pkFcat === FAVC ? favs.has(f.id) : pkFcat === GRC ? isGr(f) : pkFcat === DRC ? isDress(f) : pkFcat === "Δικά μου" ? f.src === "my" : FCATS[f.cat] === pkFcat);
   const pdiet = ed?.diet || { keys: [], al: [] }, dOn = dietOn(pdiet), dv = new Map();
   const dOk = f => { if(!dOn) return true; const r = dietEval(f, pdiet); dv.set(f.id, r); return r.pass; };
-  $("#pkDiet").hidden = false; $("#pkDiet").innerHTML = dietBarHTML(pdiet);
+  $("#pkDiet").hidden = !pkFOpen; $("#pkDiet").innerHTML = dietBarHTML(pdiet);
   const mine = myFoods.filter(f => catOk(f) && hit(f) && dOk(f));
   const gr = pkFcat === "Δικά μου" ? [] : GRF.filter(f => catOk(f) && hit(f) && dOk(f));
   const latin = /[a-z]/.test(ws.join("")), wantUs = latin && ws.join("").length >= 3 && pkFcat !== "Δικά μου" && pkFcat !== DRC && pkFcat !== GRC;
   if(wantUs && !usda && !usdaErr) loadUsda();
   const us = wantUs && usda ? usda.filter(f => catOk(f) && hit(f) && dOk(f)).map(f => [usdaScore(f, ws[0]), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 80) : [];
   const fsr = pkFSim && foodById(pkFSim);
-  const row = f => `<div class="frow"><button class="fp" type="button" data-f="${esc(f.id)}" aria-pressed="${pkSel?.id === f.id}"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}${f.unit ? `<small>1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g${compTxt(f) ? ` · ${esc(compTxt(f))}` : ""}</small>` : ""}${dietNotesHTML(dv.get(f.id))}</span><span class="fm">${perLine(f)}<br>ανά 100 g</span></button>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈</button>` : ""}${f.src === "my" && db ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : ""}${db ? `<button class="fe fav${favs.has(f.id) ? " on" : ""}" type="button" data-fav="${esc(f.id)}" title="${favs.has(f.id) ? "Αφαίρεση από τα αγαπημένα" : "Προσθήκη στα αγαπημένα"}">${favs.has(f.id) ? "★" : "☆"}</button>` : ""}</div>`;
+  const row = f => `<div class="frow"><button class="fp" type="button" data-f="${esc(f.id)}" aria-pressed="${pkSel?.id === f.id}"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}${f.unit ? `<small>1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g${compTxt(f) ? ` · ${esc(compTxt(f))}` : ""}</small>` : ""}${dietNotesHTML(dv.get(f.id))}</span><span class="fm">${f.per?.kcal != null ? `<b class="fk">${fmtK(f.per.kcal)} kcal</b><small>Π ${g1(f.per.p)} · Λ ${g1(f.per.f)} · Υ ${g1(f.per.c)} · ανά 100 g</small>` : `${perLine(f)}<br>ανά 100 g`}</span></button>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈</button>` : ""}${f.src === "my" && db ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : ""}${db ? `<button class="fe fav${favs.has(f.id) ? " on" : ""}" type="button" data-fav="${esc(f.id)}" title="${favs.has(f.id) ? "Αφαίρεση από τα αγαπημένα" : "Προσθήκη στα αγαπημένα"}">${favs.has(f.id) ? "★" : "☆"}</button>` : ""}</div>`;
   if(fsr?.per?.kcal){ const L = simFoods(fsr, dOk); $("#pkGrid").innerHTML = simBar(fsr.name, fsr.per, " / 100 g", "data-fsimx") + (L.length ? L.map(row).join("") : `<div class="hint">Δεν βρέθηκε τρόφιμο με παρόμοιες θερμίδες και μακρο.</div>`); return; }
   let h = dietHint(pdiet) + `<div class="fh"><span>${pkFcat === DRC ? "Ντρέσινγκ" : pkFcat === "Δικά μου" ? "Τα τρόφιμά σου" : "Τρόφιμα"}</span>${db ? `<button class="lk" type="button" data-new="1">${pkFcat === DRC ? "+ Νέο ντρέσινγκ" : "+ Νέο τρόφιμο (π.χ. από ετικέτα)"}</button>` : ""}</div>`;
   if(pkAdded.length) h = `<div class="pkadd">✓ Προστέθηκαν στο ${esc(pk?.m || "")}: ${pkAdded.map(esc).join(" · ")} <button class="btn sm" type="button" data-pkdone="1">Τέλος</button></div>` + h;
