@@ -3756,7 +3756,7 @@ function builtPages(p, c){
         const port = its.length === 1 && its[0].r && (its[0].x || 1) !== 1 ? ` · ×${fmtN(its[0].x)} μερίδα` : "";
         return `<div class="dcard"><div class="chd">${esc(m)}<i></i></div>
           ${r0 ? `<img class="cim" alt="" src="${esc(r0.photo)}">` : mp?.photo ? `<img class="cim" alt="" src="${esc(mp.photo)}">` : p.noPhoto === "icon" || p.noPhoto === "strip" ? `<div class="cph ${p.noPhoto}">${ic(mealIc(m))}<span>${esc(m)}</span></div>` : p.noPhoto === "pink" ? `<div class="cph">${esc(m)}</div>` : ""}
-          <div class="cb"><div class="ct">${esc(mp ? mp.name : mealTitle(its, title))}</div>${(() => { const pl = prepLabel(p, d, m); return !pl ? "" : pl.kind === "src" ? `<div class="mpb">${ic("pot")}<span><b>Meal prep: μαγείρεψε ${pl.n} μερίδες</b> — 1 για τώρα και ${pl.n === 2 ? "1 για" : "οι υπόλοιπες για"} ${esc(pl.txt)}. ${recs.length ? "Στη συνταγή οι ποσότητες είναι ήδη για όλες τις μερίδες." : "Οι ποσότητες εδώ είναι για 1 μερίδα."}</span></div>` : `<div class="mpb t">${ic("pot")}<span><b>Από το meal prep:</b> ${esc(pl.txt)} — ${mealCold(p.days[d].items?.[m]) ? "βγάλε από το ψυγείο και σέρβιρε κρύο." : "απλώς ζέστανε και σέρβιρε."}</span></div>`; })()}${needNight(day, m) ? `<div class="mpb t nt">🌙<span><b>Από το βράδυ:</b> ετοίμασέ το ${d ? `το βράδυ της ${esc(DAYN[d - 1])}` : "το προηγούμενο βράδυ"}.</span></div>` : ""}${(() => { if(m !== ms[ms.length - 1]) return ""; const nx = p.days[d + 1]; if(!nx) return ""; const L = (p.meals || MEALS).filter(x => !(nx.off || []).includes(x) && (nx.items?.[x] || []).length && needNight(nx, x)); return L.length ? `<div class="mpb nt">🌙<span><b>Για αύριο:</b> ετοίμασε απόψε ${L.map(x => `${esc((mphOf(nx, x)?.name) || mealTitle(nx.items[x], title))} (${esc(x.toLowerCase())})`).join(", ")}.</span></div>` : ""; })()}${tm || port ? `<div class="cm">${tm}${port}</div>` : ""}
+          <div class="cb"><div class="ct">${esc(mp ? mp.name : mealTitle(its, title))}</div>${(() => { const pl = prepLabel(p, d, m); return !pl ? "" : pl.kind === "src" ? `<div class="mpb">${ic("pot")}<span><b>Meal prep: μαγείρεψε ${pl.n} μερίδες</b> — ${pl.same ? `1 για τώρα και έχεις και για μετά (${esc(pl.txt.replace(/ της ίδιας μέρας/g, ""))})` : `1 για τώρα και ${pl.n === 2 ? "1 για" : "οι υπόλοιπες για"}: ${esc(pl.txt)}`}. ${recs.length ? "Στη συνταγή οι ποσότητες είναι ήδη για όλες τις μερίδες." : "Οι ποσότητες εδώ είναι για 1 μερίδα."}</span></div>` : `<div class="mpb t">${ic("pot")}<span><b>Από το meal prep:</b> ${esc(pl.txt)}.</span></div>`; })()}${needNight(day, m) ? `<div class="mpb t nt">🌙<span><b>Από το βράδυ:</b> ετοίμασέ το ${d ? `το βράδυ της ${esc(DAYN[d - 1])}` : "το προηγούμενο βράδυ"}.</span></div>` : ""}${(() => { if(m !== ms[ms.length - 1]) return ""; const nx = p.days[d + 1]; if(!nx) return ""; const L = (p.meals || MEALS).filter(x => !(nx.off || []).includes(x) && (nx.items?.[x] || []).length && needNight(nx, x)); return L.length ? `<div class="mpb nt">🌙<span><b>Για αύριο:</b> ετοίμασε απόψε ${L.map(x => `${esc((mphOf(nx, x)?.name) || mealTitle(nx.items[x], title))} (${esc(x.toLowerCase())})`).join(", ")}.</span></div>` : ""; })()}${tm || port ? `<div class="cm">${tm}${port}</div>` : ""}
           <ul>${ings}${mp?.note ? `<li class="free mpnote"><span>✎ ${esc(mp.note)}</span></li>` : ""}</ul>
           ${p.diary && p.layout !== "simple" ? fbHTML() : ""}
           ${mac && n ? `<div class="nb"><div>${fmtK(n.kcal)}<span>kcal</span></div><div>${fmtK(n.p)} g<span>Πρωτ.</span></div><div>${fmtK(n.f)} g<span>Λιπαρά</span></div><div>${fmtK(n.c)} g<span>Υδατ.</span></div><div>${n.fib != null ? fmtK(n.fib) + " g" : "–"}<span>Ίνες</span></div></div>` : ""}
@@ -4141,7 +4141,7 @@ $("#nv").addEventListener("click", e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape" && nv) closeNv(); });
 /* meal prep: cook once, eat the same meal on other days */
 ICP.pot = '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h20"/><path d="M9 7c0-1.2 1-1.2 1-2.4M14 7c0-1.2 1-1.2 1-2.4"/>';
-const DAB = ["Δευ.","Τρ.","Τετ.","Πέμ.","Παρ.","Σάβ.","Κυρ."];
+const DAB = DAYN;
 const prepTo = (p, d, m) => (p.days[d]?.prep?.[m]?.to || []).filter(([td, tm]) => { const f = p.days[td]?.prepFrom?.[tm]; return f && f[0] === d && f[1] === m; });
 const prepFrom = (p, d, m) => { const f = p.days[d]?.prepFrom?.[m]; if(!f) return null; const s = p.days[f[0]]?.prep?.[f[1]]?.to || []; return s.some(([a, b]) => a === d && b === m) ? f : null; };
 const pxOn = () => !!(pk && ed && prepFrom(ed, pk.d, pk.m));
@@ -4166,8 +4166,8 @@ function scaleQ(q, k){
 }
 const recOnlyPrep = (p, r) => (p.days || []).every((day, d) => (p.meals || MEALS).every(m => !(day.items?.[m] || []).some(it => it.r === r.id) || prepLabel(p, d, m)));
 function prepLabel(p, d, m){
-  const to = prepTo(p, d, m); if(to.length) return { kind: "src", n: to.length + 1, txt: to.map(([td, tm]) => `${DAB[td]} ${tm.toLowerCase()}`).join(", ").replace(/, ([^,]*)$/, " και $1") };
-  const f = prepFrom(p, d, m); if(f) return { kind: "dst", txt: `${DAYN[f[0]]}, ${f[1].toLowerCase()}` };
+  const to = prepTo(p, d, m); if(to.length) return { kind: "src", n: to.length + 1, same: to.every(([td]) => td === d), txt: to.map(([td, tm]) => td === d ? `${tm.toLowerCase()} της ίδιας μέρας` : `${DAB[td]}, ${tm.toLowerCase()}`).join(" · ") };
+  const f = prepFrom(p, d, m); if(f) return { kind: "dst", txt: f[0] === d ? `από το ${f[1].toLowerCase()} της ίδιας μέρας` : `${DAYN[f[0]]}, ${f[1].toLowerCase()}` };
   return null;
 }
 let mpS = null;
