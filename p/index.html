@@ -1045,7 +1045,7 @@ function saveIntake(now, submit){
 $("#vIntake").addEventListener("input", e => { const q = e.target.dataset.q; if(!q) return; intake.a[q] = e.target.value; if(intake.a[q] === "") delete intake.a[q]; saveIntake(); });
 $("#vIntake").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return; const ds = b.dataset;
-  if(ds.iback != null){ if(PREVIEW){ window.close(); return; } await saveIntake(true); view = "Today"; render(); return; }
+  if(ds.iback != null){ if(PREVIEW){ if(parent !== window) parent.postMessage("iqclose", location.origin); else window.close(); return; } await saveIntake(true); view = "Today"; render(); return; }
   if(ds.mc){ intake.a[ds.mc] = intake.a[ds.mc] === ds.o ? undefined : ds.o; if(intake.a[ds.mc] == null) delete intake.a[ds.mc]; saveIntake(); renderIntake(); return; }
   if(ds.cb){ const s2 = new Set(intake.a[ds.cb] || []); s2.has(ds.o) ? s2.delete(ds.o) : s2.add(ds.o); intake.a[ds.cb] = [...s2]; if(!s2.size) delete intake.a[ds.cb]; saveIntake(); renderIntake(); return; }
   if(ds.scq){ intake.a[ds.scq] = intake.a[ds.scq] === +ds.v ? undefined : +ds.v; if(intake.a[ds.scq] == null) delete intake.a[ds.scq]; saveIntake(); renderIntake(); return; }

@@ -910,6 +910,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
         <div class="searchrow">
           <label class="search" for="cq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="cq" type="search" placeholder="Αναζήτηση πελάτη" autocomplete="off"></label>
+          <button class="btn ghost" id="iqPrev" type="button">👁 Ερωτηματολόγιο</button>
           <button class="btn" id="newCli" type="button" hidden>+ Νέος πελάτης</button>
         </div>
       </section>
@@ -4727,4 +4728,16 @@ document.addEventListener("change", async e => { const y = e.target.closest?.("[
 { const _subRCP = renderClientPage; renderClientPage = function(){ _subRCP(); $("#csub")?.remove(); applySub(); }; }
 </script>
 
+<div id="iqOv" hidden style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px">
+  <div style="background:#fff;border-radius:16px;width:min(440px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #eee"><b style="flex:1">Προεπισκόπηση ερωτηματολογίου</b><button class="btn sm ghost" type="button" id="iqX">Κλείσιμο</button></div>
+    <iframe id="iqF" title="Προεπισκόπηση ερωτηματολογίου" style="flex:1;border:0;width:100%"></iframe></div></div>
+<script>
+(function(){ const ov = document.getElementById("iqOv"), f = document.getElementById("iqF");
+  document.getElementById("iqPrev").addEventListener("click", () => { f.src = "https://app.klaritakalemi.com/p/?preview=intake&t=" + Date.now(); ov.hidden = false; document.body.style.overflow = "hidden"; });
+  const close = () => { ov.hidden = true; f.src = "about:blank"; document.body.style.overflow = ""; };
+  document.getElementById("iqX").addEventListener("click", close); addEventListener("message", e => { if(e.origin === "https://app.klaritakalemi.com" && e.data === "iqclose") close(); }); ov.addEventListener("click", e => { if(e.target === ov) close(); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !ov.hidden) close(); });
+})();
+</script>
 </body></html>
