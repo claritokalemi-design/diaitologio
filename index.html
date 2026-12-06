@@ -304,6 +304,13 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .tapply{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tapply .ef{font-weight:700;color:var(--ink)}
 .tapply select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px}
+.csub{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.csub button{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.csub button span{font-size:17px}.csub button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+.csub .cdot{background:#fff;color:var(--red-ink);border-radius:999px;padding:0 7px;font-size:11.5px}.csub button[aria-selected=false] .cdot{background:var(--red);color:#fff}
+#cliPage[data-sub=plans] #cardSec,#cliPage[data-sub=plans] #ptlSec{display:none}
+#cliPage[data-sub=kartela] .plans,#cliPage[data-sub=kartela] .sect,#cliPage[data-sub=kartela] #ptlSec,#cliPage[data-sub=kartela] #nbc{display:none}
+#cliPage[data-sub=efarmogi] .plans,#cliPage[data-sub=efarmogi] .sect,#cliPage[data-sub=efarmogi] #cardSec,#cliPage[data-sub=efarmogi] #nbc{display:none}
 .bk{margin:36px 0 10px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .bk>div:first-child{flex:1 1 300px;display:grid;gap:2px}
 .bk span{color:var(--mute);font-size:13px}
@@ -459,6 +466,11 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .ffm .alg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px}
 .fbox{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .fbox .ffm{max-width:820px}
+.fm2{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;max-width:300px;font-variant-numeric:tabular-nums;font-size:12.5px}
+.fm2 b{font-size:15px}.fm2 small{color:var(--mute);margin-right:4px}.fm2 i{font-style:normal;font-weight:600;border-radius:6px;padding:1px 6px}
+.fm2 .mp{background:#E5F3EA;color:#2E7D4F}.fm2 .mc{background:#FFF4DA;color:#8a5e00}.fm2 .mf{background:#E6F1FB;color:#1d5a8c}.fm2 .mi{background:#F3EEEE;color:#5a5050}
+.fm2 em{flex-basis:100%;text-align:right;font-style:normal;font-size:11px;color:var(--mute)}
+.fmore{margin:12px 0 4px}
 .frow .fx{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .fbox .frow .fp{cursor:default}
 .fbox .frow .fp:hover{background:none}
@@ -1352,17 +1364,27 @@ function showTab(which){
   if(which === "meal") renderMealTab();
   if(which === "en") renderEn();
   if(which !== "cli" || !openClient) setRoute(RT[which]);
+  bkShow();
 }
 /* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
 const RT = { rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
-let routing = false;
+let routing = false, cSub = "plans";
+const CSUB = [["plans", "📋", "Πλάνα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+function applySub(){
+  const page = $("#cliPage"); if(!page || page.hidden) return;
+  page.dataset.sub = cSub;
+  let bar = $("#csub"); if(!bar){ bar = document.createElement("nav"); bar.id = "csub"; bar.className = "csub"; bar.setAttribute("role", "tablist"); const m = $("#nbc") || $("#cmsg"); (m && !m.hidden ? m : $("#cliPage .chead"))?.after(bar); }
+  const isNew = !!$("#cardSec .cnew");
+  bar.innerHTML = CSUB.map(([k, i, l]) => `<button type="button" role="tab" data-csub="${k}" aria-selected="${k === cSub}"><span>${i}</span>${l}${k === "kartela" && isNew ? ` <b class="cdot">νέο</b>` : ""}</button>`).join("");
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); setRoute("pelates/" + encodeURIComponent(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
 function setRoute(p){ if(routing) return; const h = "#/" + p; if(location.hash !== h) history.pushState(null, "", h); }
 function route(){
   const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m) return;
   const tab = Object.keys(RT).find(k => RT[k] === m[1]); if(!tab) return;
   routing = true;
   try{
-    if(tab === "cli" && m[2]){ const id = decodeURIComponent(m[2]); showTab("cli"); if(openClient !== id || $("#cliPage").hidden) showClient(id); }
+    if(tab === "cli" && m[2]){ const [a, b] = m[2].split("/"), id = decodeURIComponent(a); cSub = CSUB.some(x => x[0] === b) ? b : "plans"; showTab("cli"); if(openClient !== id || $("#cliPage").hidden) showClient(id); else applySub(); }
     else { if(tab === "cli" && openClient) backToList(); showTab(tab); }
   } finally { routing = false; }
 }
@@ -1684,10 +1706,11 @@ $("#cq").addEventListener("input", e => { cq = e.target.value; renderClients(); 
 $("#folders").addEventListener("click", e => { const f = e.target.closest(".folder"); if(f) showClient(f.dataset.id); });
 
 function showClient(id){
+  if(!routing && openClient !== id) cSub = "plans";
   openClient = id; subPlans(id); $("#cliList").hidden = true; $("#cliPage").hidden = false;
-  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus(); setRoute("pelates/" + encodeURIComponent(id));
+  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus(); setRoute("pelates/" + encodeURIComponent(id) + (cSub !== "plans" ? "/" + cSub : "")); bkShow();
 }
-function backToList(){ openClient = null; $("#cliPage").hidden = true; $("#cliList").hidden = false; renderClients(); setRoute("pelates"); }
+function backToList(){ openClient = null; $("#cliPage").hidden = true; $("#cliList").hidden = false; renderClients(); setRoute("pelates"); bkShow(); }
 
 document.addEventListener("click", async e => {
   if(e.target.closest("#cnEd")){ const c = clients.find(x => x.id === openClient); if(!c) return;
@@ -2386,7 +2409,7 @@ function renderPicker(){
   if(pkMode === "meal"){ $("#pkGrid").classList.add("fl"); $("#pkAmt").hidden = true; $("#pkDiet").hidden = true; $("#pkQ").placeholder = "Αναζήτηση αποθηκευμένου γεύματος"; return renderSavedMeals(); }
   $("#pkAmt").hidden = true; $("#pkDiet").hidden = true;
   $("#pkChips").hidden = false;
-  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMeal}" data-m="${m}">${m}</button>`).join("") + pcChips();
+  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMeal}" data-m="${m}"><span class="ce">${recEmo(m)}</span>${m}</button>`).join("") + pcChips();
   const nq = norm(pkQ).trim();
   let list = all.filter(r => (pkMeal === "Όλα" || (r.meals||[]).includes(pkMeal)) && pcOk(pcatRec(r), pcF === "Μαγειρευτά" && isMag(r)) && (!nq || norm(r.title + " " + (r.ings||[]).map(i => i.name).join(" ")).includes(nq)));
   const pref = pkRSim && all.find(r => r.id === pkRSim);
@@ -2746,7 +2769,7 @@ $("#pkGrid").addEventListener("submit", async e => {
 
 /* ---------- Τρόφιμα tab ---------- */
 let fSim = null;
-let fq = "", fcat = "Όλα", fForm = null, fMsg = "", fDiet = { keys: [], al: [] };
+let fLim = 60; let fq = "", fcat = "Όλα", fForm = null, fMsg = "", fDiet = { keys: [], al: [] };
 function renderFoodTab(){
   $("#kFood").textContent = myFoods.length ? myFoods.length : "";
   if($("#vFood").hidden) return;
@@ -2768,7 +2791,7 @@ function renderFoodTab(){
   const us = wantUs && usda ? usda.filter(f => catOk(f) && hit(f) && dOk(f)).map(f => [usdaScore(f, ws[0]), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 100) : [];
   const x = f => { const p = f.per, o = []; if(p.sug != null) o.push(`σάκχαρα ${g1(p.sug)} g`); if(p.sat != null) o.push(`κορεσμένα ${g1(p.sat)} g`); if(p.na != null) o.push(`νάτριο ${fmtK(p.na)} mg`); if(p.k != null) o.push(`κάλιο ${fmtK(p.k)} mg`); if(p.ph != null) o.push(`φώσφορος ${fmtK(p.ph)} mg`); if(f.unit) o.push(`1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g`); return o.join(" · "); };
   const tg = f => { const d = f.diet; if(!d) return ""; const o = []; if(d.alOk && d.al.length) o.push(`Αλλεργιογόνα: ${d.al.map(c => AL[c]?.toLowerCase()).join(", ")}`); if(d.fod && d.fod !== "?") o.push(`FODMAP: ${d.fod === "L" ? "χαμηλό" : d.fod === "H" ? "υψηλό" : "με όριο"}${d.fodN ? ` (${esc(d.fodN)})` : ""}`); if(d.frs === "f" || d.frs === "fs") o.push("περίσσεια φρουκτόζης"); if(d.frs === "s" || d.frs === "fs") o.push("σορβιτόλη"); return o.length ? `<span class="fx">${o.join(" · ")}</span>` : ""; };
-  const row = f => `<div class="frow"><div class="fp"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}<span class="fx">${x(f)}${f.src === "my" && f.note ? ` · ${esc(f.note)}` : ""}</span>${compTxt(f) ? `<span class="fx">Υλικά: ${esc(compTxt(f))}</span>` : ""}${tg(f)}${dOn ? (() => { const r = dv.get(f.id); return r ? dietNotesHTML({ ...r, notes: r.notes.filter(n => !n.startsWith("FODMAP")) }) : ""; })() : ""}</span><span class="fm">${perLine(f)} g<br>ανά 100 g</span></div>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈ παρόμοια</button>` : ""}${db ? (f.src === "my" ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : `<button class="fe" type="button" data-fc="${esc(f.id)}" title="Αποθήκευση ως δικό μου τρόφιμο" aria-label="Αντιγραφή ${esc(f.name)} στα δικά μου" style="font-size:12.5px;color:var(--red-ink);white-space:nowrap">＋ στα δικά μου</button>`) : ""}</div>`;
+  const row = f => `<div class="frow"><div class="fp"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}<span class="fx">${x(f)}${f.src === "my" && f.note ? ` · ${esc(f.note)}` : ""}</span>${compTxt(f) ? `<span class="fx">Υλικά: ${esc(compTxt(f))}</span>` : ""}${tg(f)}${dOn ? (() => { const r = dv.get(f.id); return r ? dietNotesHTML({ ...r, notes: r.notes.filter(n => !n.startsWith("FODMAP")) }) : ""; })() : ""}</span><span class="fm2"><b>${fmtK(f.per.kcal)}</b><small>kcal</small><i class="mp">Π ${g1(f.per.p)}</i><i class="mc">Υ ${g1(f.per.c)}</i><i class="mf">Λ ${g1(f.per.f)}</i>${f.per.fib != null ? `<i class="mi">Ίν ${g1(f.per.fib)}</i>` : ""}<em>ανά 100 g</em></span></div>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈ παρόμοια</button>` : ""}${db ? (f.src === "my" ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : `<button class="fe" type="button" data-fc="${esc(f.id)}" title="Αποθήκευση ως δικό μου τρόφιμο" aria-label="Αντιγραφή ${esc(f.name)} στα δικά μου" style="font-size:12.5px;color:var(--red-ink);white-space:nowrap">＋ στα δικά μου</button>`) : ""}</div>`;
   const fsr = fSim && foodById(fSim);
   if(fsr?.per?.kcal){ const L = simFoods(fsr, dOk); $("#fbox").innerHTML = dietHint(fDiet) + simBar(fsr.name, fsr.per, " / 100 g", "data-fsimx") + (L.length ? L.map(row).join("") : `<div class="hint">Δεν βρέθηκε τρόφιμο με παρόμοιες θερμίδες και μακρο.</div>`); return; }
   let h = (fMsg ? `<div class="hint" style="margin-bottom:8px;color:var(--red-ink);font-weight:600">${esc(fMsg)}</div>` : "") + dietHint(fDiet);
@@ -2779,15 +2802,16 @@ function renderFoodTab(){
   }
   if(mine.length) h += `<div class="fh">Τα δικά σου τρόφιμα</div>` + mine.map(row).join("");
   else if(fcat === "Δικά μου") h += `<div class="state" style="margin:0"><b>Δεν έχεις ακόμη δικά σου τρόφιμα</b>${db ? "Πάτα «+ Νέο τρόφιμο» και πέρασε τις τιμές από την ετικέτα, ή πάτα «＋ στα δικά μου» δίπλα σε ένα τρόφιμο για να το κρατήσεις με δικό σου όνομα." : ""}</div>`;
-  if(gr.length) h += `<div class="fh">${fcat === GRC ? "Ελληνικά προϊόντα — ενδεικτικές τιμές ανά 100 g (μέσος όρος ετικετών)" : "Βασικά τρόφιμα (USDA, ελληνικά ονόματα)"}</div>` + gr.map(row).join("");
+  if(gr.length) h += `<div class="fh">${fcat === GRC ? "Ελληνικά προϊόντα — ενδεικτικές τιμές ανά 100 g (μέσος όρος ετικετών)" : "Βασικά τρόφιμα (USDA, ελληνικά ονόματα)"} <span>${gr.length}</span></div>` + gr.slice(0, fLim).map(row).join("") + (gr.length > fLim ? `<button class="btn ghost block fmore" type="button" data-fmore>Δείξε περισσότερα (${gr.length - fLim} ακόμη)</button>` : "");
   if(wantUs) h += `<div class="fh">USDA (αγγλικές ονομασίες)</div>` + (usda ? (us.length ? us.map(row).join("") : `<div class="hint">Δεν βρέθηκε κάτι στη USDA.</div>`) : `<div class="hint">${usdaErr ? "Η βάση USDA δεν φορτώθηκε." : "Φόρτωση βάσης USDA…"}</div>`);
   else if(fcat !== "Δικά μου") h += `<div class="hint" style="margin-top:12px">Για ~7.000 ακόμη τρόφιμα από τη USDA, γράψε στα αγγλικά (π.χ. «salmon», «tahini»).</div>`;
   if(!mine.length && !gr.length && !wantUs && fcat !== "Δικά μου") h += `<div class="state" style="margin:8px 0 0"><b>Δεν βρέθηκε τρόφιμο</b>Δοκίμασε άλλη λέξη ή πρόσθεσε δικό σου.</div>`;
   $("#fbox").innerHTML = h;
 }
-$("#fq").addEventListener("input", e => { fq = e.target.value; fMsg = ""; fSim = null; renderFoodTab(); });
+$("#fq").addEventListener("input", e => { fq = e.target.value; fMsg = ""; fSim = null; fLim = 60; renderFoodTab(); });
+$("#fbox").addEventListener("click", e => { if(e.target.closest("[data-fmore]")){ fLim += 120; renderFoodTab(); } });
 ["click","change"].forEach(t => $("#fdiet").addEventListener(t, e => { if(dietBarEvent(e, fDiet)){ fMsg = ""; renderFoodTab(); } }));
-$("#fchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ fcat = b.dataset.m; fMsg = ""; renderFoodTab(); } });
+$("#fchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ fcat = b.dataset.m; fMsg = ""; fLim = 60; renderFoodTab(); } });
 $("#newFood").addEventListener("click", () => { fForm = fcat === DRC ? { dress: true } : {}; fMsg = ""; renderFoodTab(); });
 $("#fbox").addEventListener("input", e => { const fm = e.target.closest(".ffm"); if(fm) ffCheck(fm); });
 $("#fbox").addEventListener("click", async e => {
@@ -3129,7 +3153,7 @@ $("#tplList").addEventListener("click", async e => {
 
 /* ---------- backup / restore ---------- */
 const BKC = ["recipes","clients","plans","templates","foods","meals","cards"];
-function bkShow(){ $("#bk").hidden = !db; }
+function bkShow(){ $("#bk").hidden = !db || $("#vCli").hidden || !$("#cliPage").hidden; }
 async function readAll(name){ try{ const sn = await db.collection(name).get(); return sn.docs.map(d => ({ id: d.id, ...d.data() })); }catch(_){} return await new Promise((ok, no) => { let un = null; un = db.collection(name).onSnapshot(snap => { ok(snap.docs.map(d => ({ id: d.id, ...d.data() }))); try{ un && un(); }catch(_){} }, no); }); }
 $("#bkDl").addEventListener("click", async e => {
   const b = e.target; if(!db) return; b.disabled = true; $("#bkMsg").textContent = "Ετοιμάζεται…";
@@ -3252,14 +3276,14 @@ function itemsWarn(items, diet){
 }
 function smealRow(sm, pick){
   const n = sumNut(sm.items || []), w = pick ? itemsWarn(sm.items, ed?.diet) : [];
-  return `<div class="frow"><${pick ? `button class="fp" type="button" data-smeal="${esc(sm.id)}"` : `div class="fp"`}><span class="fn">${sm.photo ? `<img class="smth" alt="" src="${esc(sm.photo)}">` : ""}${esc(sm.name)}${sm.meal ? `<i class="tag">${esc(sm.meal)}</i>` : ""}
+  return `<div class="frow"><${pick ? `button class="fp" type="button" data-smeal="${esc(sm.id)}"` : `div class="fp"`}><span class="fn">${sm.photo ? `<img class="smth" alt="" src="${esc(sm.photo)}">` : ""}${esc(sm.name)}${sm.meal ? `<i class="tag">${recEmo(sm.meal)} ${esc(sm.meal)}</i>` : ""}
       <span class="fx">${(sm.items || []).map(it => esc(itemLabel(it))).join(" · ")}</span>${sm.note ? `<span class="fx">✎ ${esc(sm.note)}</span>` : ""}${w.length ? `<span class="dn"><b>⚠ ${esc(w.join(" · "))}</b></span>` : ""}</span>
-      <span class="fm">${n ? macLine(n) : ""}</span></${pick ? "button" : "div"}>${pick ? "" : `<span class="swb"><button class="btn sm ghost" type="button" data-sme="${esc(sm.id)}">${ic("edit")}Επεξεργασία</button><button class="danger" type="button" data-smd="${esc(sm.id)}">${ic("del")}Διαγραφή</button></span>`}</div>`;
+      ${n ? `<span class="fm2"><b>${fmtK(n.kcal)}</b><small>kcal</small><i class="mp">Π ${fmtK(n.p)}</i><i class="mc">Υ ${fmtK(n.c)}</i><i class="mf">Λ ${fmtK(n.f)}</i>${n.fib != null ? `<i class="mi">Ίν ${g1(n.fib)}</i>` : ""}</span>` : ""}</${pick ? "button" : "div"}>${pick ? "" : `<span class="swb"><button class="btn sm ghost" type="button" data-sme="${esc(sm.id)}">${ic("edit")}Επεξεργασία</button><button class="danger" type="button" data-smd="${esc(sm.id)}">${ic("del")}Διαγραφή</button></span>`}</div>`;
 }
 function smFilter(q, m){ const ws = norm(q).trim().split(/\s+/).filter(Boolean); return smeals.filter(sm => (m === "Όλα" || sm.meal === m) && pcOk(pcatMeal(sm), pcF === "Μαγειρευτά" && magMeal(sm)) && ws.every(w => norm(sm.name + " " + (sm.items || []).map(itemLabel).join(" ")).includes(w))); }
 function renderSavedMeals(){
   $("#pkChips").hidden = false;
-  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMl}" data-m="${m}">${m}</button>`).join("") + pcChips();
+  $("#pkChips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===pkMl}" data-m="${m}"><span class="ce">${recEmo(m)}</span>${m}</button>`).join("") + pcChips();
   const list = smFilter(pkQ, pkMl);
   $("#pkGrid").innerHTML = list.length ? `<div class="hint" style="margin-bottom:6px">Πάτα ένα γεύμα για να μπουν όλα του τα υλικά στο ${esc(pk?.m || "")}. Μετά μπορείς να αλλάξεις ποσότητες.</div>` + list.map(sm => smealRow(sm, true)).join("")
     : `<div class="state" style="margin:0"><b>${smeals.length ? "Δεν βρέθηκε γεύμα" : "Δεν έχεις αποθηκευμένα γεύματα ακόμη"}</b>${smeals.length ? "Δοκίμασε «Όλα» ή άλλη λέξη." : "Φτιάξε ένα στην καρτέλα «Γεύματα», ή πάτα «☆ Αποθήκευση ως γεύμα» κάτω από ένα γεύμα στο πλάνο."}</div>`;
@@ -3269,7 +3293,7 @@ function renderMealTab(){
   $("#kMeal").textContent = smeals.length || "";
   if($("#vMeal").hidden) return;
   $("#newMeal").hidden = !db;
-  $("#mchips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===smM}" data-m="${m}">${m}</button>`).join("") + pcChips();
+  $("#mchips").innerHTML = ["Όλα", ...MEALS].map(m => `<button class="chip" type="button" aria-pressed="${m===smM}" data-m="${m}"><span class="ce">${recEmo(m)}</span>${m}</button>`).join("") + pcChips();
   const list = smFilter(smQ, smM);
   $("#mlist").innerHTML = (smMsg ? `<div class="hint" style="margin-bottom:8px;color:var(--red-ink);font-weight:600">${esc(smMsg)}</div>` : "") + (list.length ? list.map(sm => smealRow(sm, false)).join("")
     : `<div class="state" style="margin:0"><b>${smeals.length ? "Δεν βρέθηκε γεύμα" : "Δεν έχεις αποθηκευμένα γεύματα ακόμη"}</b>${db ? "Πάτα «+ Νέο γεύμα» ή, μέσα σε ένα πλάνο, «☆ Αποθήκευση ως γεύμα»." : ""}</div>`);
@@ -4620,6 +4644,8 @@ async function retentionNotice(){
 }
 document.addEventListener("click", e => { const o = e.target.closest("[data-retopen]"); if(o) showClient(o.dataset.retopen); });
 document.addEventListener("change", async e => { const y = e.target.closest?.("[data-retyears]"); if(!y || !db) return; const v = Math.max(1, Math.min(30, +y.value || 3)); gdprCfg.years = v; $("#retBox").dataset.cfg = "1"; try{ await db.collection("meta").doc("gdpr").set({ years: v }); }catch(_){} retentionNotice(); });
+/* client page: three sub-tabs so the page is not one long scroll */
+{ const _subRCP = renderClientPage; renderClientPage = function(){ _subRCP(); $("#csub")?.remove(); applySub(); }; }
 </script>
 
 </body></html>
