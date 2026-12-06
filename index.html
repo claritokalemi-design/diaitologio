@@ -4212,6 +4212,19 @@ function ptlShareText(c, email){
   const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
   return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new και πάτα «Εγγραφή» με το email ${email}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
 }
+function ptlQText(c, email, hasAcc){
+  const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
+  return `Γεια σου ${first}!\n\nΓια να ετοιμάσω το πλάνο σου, θα ήθελα να συμπληρώσεις το ιστορικό σου (περίπου 15 λεπτά). Ό,τι δεν ξέρεις, άφησέ το κενό — αποθηκεύεται αυτόματα και μπορείς να συνεχίσεις αργότερα.\n\n${hasAcc ? `1. Άνοιξε: ${PTL_URL} και συνδέσου με το email ${email}` : `1. Άνοιξε: ${PTL_URL}?new και πάτα «Εγγραφή» με το email ${email}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.`}\n${hasAcc ? "2" : "3"}. Πάτα «Συμπλήρωσε το ιστορικό σου».\n\nΓια την προστασία σου, μην μου στέλνεις στοιχεία υγείας με email — συμπλήρωσέ τα μόνο στην εφαρμογή. Τα βλέπω μόνο εγώ.\n\nKlarita`;
+}
+async function ptlSendQ(c, email, hasAcc){
+  const sb = ptlSb(); if(!sb || !c || !email) return;
+  const feat = { ...(ptl.feat || PTL_DEF), intake: true };
+  const { error } = await sb.from("portal_settings").upsert({ client_id: c.id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
+  if(!error && ptl.cid === c.id) ptl.feat = feat;
+  location.href = `mailto:${encodeURIComponent(email).replace(/%40/g, "@")}?subject=${encodeURIComponent("Ερωτηματολόγιο ιστορικού")}&body=${encodeURIComponent(ptlQText(c, email, hasAcc))}`;
+  ptl.msg = error ? "Άνοιξε το email· η ρύθμιση «Ερωτηματολόγιο ιστορικού» δεν αποθηκεύτηκε — τσέκαρέ την από κάτω." : "Άνοιξε το email με το ερωτηματολόγιο — πάτα «Αποστολή» στο πρόγραμμα email σου.";
+  ptlDecorate();
+}
 function ptlStatus(){
   if(ptl.cli?.consent_at) return `<span class="ptok">● Ενεργή</span> <span class="msg" style="display:inline">${esc(ptl.cli.email)} · συγκατάθεση ${esc(fmtDate(ptl.cli.consent_at))}${ptl.mfa === true ? " · 2FA ✓" : ptl.mfa === false ? " · χωρίς 2FA ακόμη" : ""}</span>`;
   if(ptl.cli) return `<span class="ptwait">● Έφτιαξε λογαριασμό, δεν έχει δώσει ακόμη συγκατάθεση</span>`;
@@ -4222,10 +4235,11 @@ function ptlSectionHTML(c){
   const email = ptl.cli?.email || ptl.inv?.email || "";
   let h = `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3><div>${ptl.ld && !ptl.inv && !ptl.cli ? `<span class="msg" style="display:inline">…</span>` : ptlStatus()}</div></div>`;
   if(!ptl.inv && !ptl.cli){
-    h += ptl.invForm ? `<form class="ptinv" data-ptl-inv><input type="email" name="e" required placeholder="Email πελάτη" aria-label="Email πελάτη" autocomplete="off"><button class="btn sm" type="submit">Αποστολή πρόσβασης</button><button class="btn sm quiet" type="button" data-ptl="cancelinv">Άκυρο</button></form>`
-      : `<div class="actions"><button class="btn sm" type="button" data-ptl="invite">Δώσε πρόσβαση στην εφαρμογή</button></div>`;
+    h += ptl.invForm ? `<form class="ptinv" data-ptl-inv><input type="email" name="e" required placeholder="Email πελάτη" aria-label="Email πελάτη" autocomplete="off"><button class="btn sm" type="submit">${ptl.invQ ? "✉ Ερωτηματολόγιο" : "Αποστολή πρόσβασης"}</button><button class="btn sm quiet" type="button" data-ptl="cancelinv">Άκυρο</button></form>`
+      : `<div class="actions"><button class="btn sm" type="button" data-ptl="invite">Δώσε πρόσβαση στην εφαρμογή</button><button class="btn sm ghost" type="button" data-ptl="sendq">✉ Στείλε ερωτηματολόγιο</button></div>`;
   } else {
     h += `<div class="actions">${ptl.cli?.consent_at ? `<button class="btn sm" type="button" data-ptl="logs" aria-expanded="${ptl.open}">${ic("eye")}${ptl.open ? "Κλείσιμο καταγραφών" : "Καταγραφές πελάτη"}</button>` : ""}
+      ${ptl.cli?.consent_at && intakeOf.get(c.id)?.submitted_at ? "" : `<button class="btn sm" type="button" data-ptl="sendq">✉ Στείλε ερωτηματολόγιο</button>`}
       <button class="btn sm ghost" type="button" data-ptl="share">${ic("copy")}Μήνυμα πρόσκλησης</button>
       ${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}
       <button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
@@ -4455,6 +4469,7 @@ $("#cliPage").addEventListener("submit", async e => {
   f.querySelector("button").disabled = true;
   const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name }, { onConflict: "email" });
   if(error){ ptl.msg = /exist|relation|schema/i.test(error.message) ? "Λείπει η ρύθμιση της βάσης (portal.sql)." : "Δεν αποθηκεύτηκε: " + error.message; ptlDecorate(); return; }
+  if(ptl.invQ){ ptl.invForm = false; ptl.invQ = false; await ptlSendQ(c, email, false); ptlLoad(c.id); return; }
   ptl.invForm = false; ptl.share = ptlShareText(c, email); ptl.msg = "Στείλε στον πελάτη το παρακάτω μήνυμα.";
   ptlLoad(c.id);
 });
@@ -4463,8 +4478,9 @@ $("#cliPage").addEventListener("click", async e => {
   const un = e.target.closest("[data-ptl-unpub]"); if(un) return ptlUnpublish(un.dataset.ptlUnpub, un);
   const b = e.target.closest("[data-ptl]"); if(!b) return;
   const a = b.dataset.ptl, sb = ptlSb(), c = clients.find(x => x.id === openClient); if(!sb || !c) return;
-  if(a === "invite"){ ptl.invForm = true; ptl.msg = ""; ptlDecorate(); $("#ptlSec input")?.focus(); }
-  if(a === "cancelinv"){ ptl.invForm = false; ptlDecorate(); }
+  if(a === "sendq"){ if(ptl.cli || ptl.inv) return ptlSendQ(c, ptl.cli?.email || ptl.inv.email, !!ptl.cli); ptl.invForm = true; ptl.invQ = true; ptlDecorate(); $("[data-ptl-inv] input")?.focus(); return; }
+  if(a === "invite"){ ptl.invQ = false; ptl.invForm = true; ptl.msg = ""; ptlDecorate(); $("#ptlSec input")?.focus(); }
+  if(a === "cancelinv"){ ptl.invForm = false; ptl.invQ = false; ptlDecorate(); }
   if(a === "share"){ ptl.share = ptl.share ? "" : ptlShareText(c, ptl.cli?.email || ptl.inv?.email || ""); ptlDecorate(); }
   if(a === "copy"){ try{ await navigator.clipboard.writeText(ptl.share); ptl.msg = "Αντιγράφηκε."; }catch(_){ $("#ptlSec textarea")?.select(); } ptlDecorate(); }
   if(a === "logs"){ ptl.open = !ptl.open; ptlDecorate(); if(ptl.open) ptlLoad(c.id, true); }
