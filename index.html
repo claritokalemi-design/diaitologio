@@ -2178,7 +2178,7 @@ function renderEditor(){
           return withDrag(itemHTML(it, key), key);
         }).join("")}
         ${slotTail(its, d, m)}</div>`; }).join("")}
-      ${(() => { const off = meals.filter(m => (day.off || []).includes(m) && !(day.items?.[m] || []).length); return off.length ? `<div class="dadd"><select data-dadd="${d}" aria-label="Προσθήκη γεύματος σε ${DAYN[d]}"><option value="">+ Γεύμα σε αυτή τη μέρα…</option>${off.map(m => `<option>${esc(m)}</option>`).join("")}</select></div>` : ""; })()}
+      ${(() => { const off = meals.filter(m => (day.off || []).includes(m) && !(day.items?.[m] || []).length); return `<div class="dadd"><select data-dadd="${d}" aria-label="Προσθήκη γεύματος σε ${DAYN[d]}"><option value="">+ Γεύμα μόνο σε αυτή τη μέρα…</option>${off.map(m => `<option>${esc(m)}</option>`).join("")}<option value="__new">✎ Νέο γεύμα (π.χ. Σνακ 3, Προπόνηση)…</option></select></div>`; })()}
       <div class="dtot">${t ? `<b>${fmtK(t.kcal)} kcal</b><br>Π ${fmtK(t.p)} g · Λ ${fmtK(t.f)} g · Υ ${fmtK(t.c)} g${t.fib != null ? ` · Ίνες ${fmtK(t.fib)} g` : ""}` : "Χωρίς θερμίδες ακόμη"}${tgtBars(t)}${mac ? "" : `<br><small>Δεν εμφανίζονται στο πλάνο του πελάτη</small>`}</div></section>`;
   }).join("");
 }
@@ -2403,6 +2403,9 @@ $("#eGrid").addEventListener("change", e => {
     return touch();
   }
   if(s.dataset.port){ const [d, m, k] = s.dataset.port.split("|"); ed.days[+d].items[m][+k].x = Number(s.value); touch(); }
+  if(s.dataset.dadd !== undefined && s.value === "__new"){ const d = +s.dataset.dadd, nm = (prompt(`Όνομα γεύματος μόνο για ${DAYN[d]}:`, "Σνακ 3") || "").trim(); s.value = ""; if(!nm) return;
+    ed.meals ||= [...MEALS]; if(!ed.meals.includes(nm)){ ed.meals.push(nm); ed.days.forEach((x, k) => { x.items ||= {}; x.items[nm] ||= []; if(k !== d) x.off = [...new Set([...(x.off || []), nm])]; }); }
+    const day = ed.days[d]; day.off = (day.off || []).filter(x => x !== nm); cState.set(`${d}|${nm}`, true); return touch(); }
   if(s.dataset.dadd !== undefined && s.value){ const day = ed.days[+s.dataset.dadd]; day.off = (day.off || []).filter(x => x !== s.value); cState.set(`${s.dataset.dadd}|${s.value}`, true); return touch(); }
   if(s.dataset.copy !== undefined && s.value !== ""){
     const from = +s.dataset.copy, src = JSON.stringify(ed.days[from].items), offS = JSON.stringify(ed.days[from].off || []);
