@@ -58,6 +58,26 @@ h1{font-size:clamp(22px,3vw,30px);margin:0;font-weight:700;letter-spacing:-.01em
 .chip{font:inherit;font-size:13.5px;border:0;border-radius:999px;padding:7px 14px;background:var(--chip);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--red);color:#fff}
 .count{margin-left:auto;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.chip .ce{margin-right:5px}
+.rbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.rsp{flex:1}
+.fbtn{font:inherit;font-size:13.5px;font-weight:600;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.fbtn.on{border-color:var(--red-ink);color:var(--red-ink)}.fbtn b{background:var(--red);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:2px}.fbtn span{color:var(--mute);margin-left:4px}
+.apill{font:inherit;font-size:12.5px;font-weight:600;border:0;border-radius:999px;padding:5px 11px;background:var(--red-soft);color:var(--red-ink);cursor:pointer}
+.rsort{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}.rsort select{font:inherit;font-size:13.5px;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--surface);color:var(--ink)}
+.vtog{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.vtog button{font:inherit;font-size:13px;border:0;background:var(--surface);padding:6px 11px;cursor:pointer;color:var(--mute)}
+.vtog button[aria-pressed=true]{background:var(--red-soft);color:var(--red-ink);font-weight:700}
+.fpanel{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
+.mac{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12.5px;color:var(--mute)}.mac b{color:var(--ink);font-size:13.5px}
+.mac i{font-style:normal;font-weight:600;border-radius:6px;padding:1px 6px}.mac .mp,.rli .p{background:#E5F3EA;color:#2E7D4F}.mac .mc,.rli .c{background:#FFF4DA;color:#8a5e00}.mac .mf,.rli .f{background:#E6F1FB;color:#1d5a8c}
+.rlist{margin-top:16px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.rlh,.rli{display:grid;grid-template-columns:52px minmax(200px,1fr) 80px repeat(5,62px) 64px;gap:10px;align-items:center;padding:6px 12px}
+.rlh{font-size:12px;font-weight:700;color:var(--mute);background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0}
+.rli{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.rli:hover{background:var(--red-soft)}
+.rli img{width:52px;height:40px;object-fit:cover;border-radius:7px;background:var(--chip)}
+.rli .rt b{display:block;font-weight:600;font-size:14.5px}.rli .rt small{color:var(--mute);font-size:12px}.rli .rm i{font-style:normal;font-size:16px;margin-right:2px}
+.rli .n{font-variant-numeric:tabular-nums;font-size:13.5px;text-align:center;border-radius:6px;padding:2px 0}.rli .k{font-weight:700}
+@media (max-width:760px){.rlh{display:none}.rli{grid-template-columns:52px 1fr auto;}.rli .n:not(.k),.rli .rm{display:none}}
+#grid.grid .card img{aspect-ratio:16/10}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit;transition:transform .15s ease, box-shadow .15s ease}
 .card:hover,.folder:hover{transform:translateY(-2px);box-shadow:0 8px 22px -12px rgba(0,0,0,.35)}
@@ -1331,7 +1351,22 @@ function showTab(which){
   if(which === "tpl") renderTplTab();
   if(which === "meal") renderMealTab();
   if(which === "en") renderEn();
+  if(which !== "cli" || !openClient) setRoute(RT[which]);
 }
+/* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
+const RT = { rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
+let routing = false;
+function setRoute(p){ if(routing) return; const h = "#/" + p; if(location.hash !== h) history.pushState(null, "", h); }
+function route(){
+  const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m) return;
+  const tab = Object.keys(RT).find(k => RT[k] === m[1]); if(!tab) return;
+  routing = true;
+  try{
+    if(tab === "cli" && m[2]){ const id = decodeURIComponent(m[2]); showTab("cli"); if(openClient !== id || $("#cliPage").hidden) showClient(id); }
+    else { if(tab === "cli" && openClient) backToList(); showTab(tab); }
+  } finally { routing = false; }
+}
+addEventListener("popstate", route);
 $("#tRec").addEventListener("click", () => showTab("rec"));
 $("#tCli").addEventListener("click", () => { showTab("cli"); });
 $("#tFood").addEventListener("click", () => showTab("food"));
@@ -1442,14 +1477,34 @@ async function toggleRecTag(r, t){
 }
 
 /* ---------- recipes ---------- */
+const recEmo = m => ({ "Όλα": "🍽️", "Πρωινό": "☕", "Μεσημεριανό": "🍲", "Σνακ": "🍏", "Βραδινό": "🌙" })[m] || "🍽️";
+const LS = { get(k, d){ try{ return localStorage.getItem(k) ?? d; }catch(_){ return d; } }, set(k, v){ try{ localStorage.setItem(k, v); }catch(_){} } };
+let rSort = LS.get("rsort", "az"), rView = LS.get("rview", "grid"), rfOpen = false;
+const RSORT = [["az", "Α → Ω"], ["new", "Πιο πρόσφατες"], ["kcalU", "Λιγότερες θερμίδες"], ["kcalD", "Περισσότερες θερμίδες"], ["prot", "Περισσότερη πρωτεΐνη"], ["fib", "Περισσότερες φυτ. ίνες"], ["time", "Πιο γρήγορες"]];
+function sortRecs(list){
+  const n = (r, k) => r.nut?.[k] ?? null, by = { kcalU: r => n(r, "kcal") ?? 1e9, kcalD: r => -(n(r, "kcal") ?? -1), prot: r => -(n(r, "p") ?? -1), fib: r => -(n(r, "fib") ?? -1), time: r => +r.min || 1e9 }[rSort];
+  if(rSort === "new") return list.slice().reverse();
+  return list.slice().sort((a, b) => (by ? by(a) - by(b) : 0) || String(a.title).localeCompare(String(b.title), "el"));
+}
+const macroLine = n => n?.kcal ? `<span class="mac"><b>${n.kcal}</b> kcal<i class="mp">Π ${n.p}</i><i class="mc">Υ ${n.c}</i><i class="mf">Λ ${n.f}</i></span>` : "";
 function renderChips(){
   const opts = ["Όλα", ...MEALS];
-  $("#chips").innerHTML = opts.map(m => `<button class="chip" type="button" aria-pressed="${m===meal}" data-m="${m}">${m}</button>`).join("")
+  $("#chips").innerHTML = opts.map(m => `<button class="chip" type="button" aria-pressed="${m===meal}" data-m="${m}"><span class="ce">${recEmo(m)}</span>${m}</button>`).join("")
     + `<span class="count" id="count"></span>`;
 }
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(!b) return; meal = b.dataset.m; renderChips(); render(); });
-function renderTagChips(){ $("#tchips").innerHTML = pcChips() + `<span class="dl">Ετικέτες:</span>` + TAGS.map(t => `<button class="dchip" type="button" data-tg="${t}" aria-pressed="${rtag.includes(t)}">${t}</button>`).join("") + (rtag.length ? `<button class="lk" type="button" data-tgc="1">Καθαρισμός</button>` : ""); }
-$("#tchips").addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if(b){ const t = b.dataset.tg; rtag = rtag.includes(t) ? rtag.filter(x => x !== t) : [...rtag, t]; } else if(e.target.closest("[data-tgc]")) rtag = []; else return; renderTagChips(); render(); });
+function renderTagChips(){
+  const act = [...(pcF !== "Όλες" ? [[pcF, "data-pc=\"Όλες\""]] : []), ...rtag.map(t => [t, `data-tg="${esc(t)}"`])];
+  $("#tchips").innerHTML = `<div class="rbar"><button class="fbtn${rfOpen ? " on" : ""}" type="button" data-rf aria-expanded="${rfOpen}">⚙ Φίλτρα${act.length ? ` <b>${act.length}</b>` : ""} <span>${rfOpen ? "▴" : "▾"}</span></button>
+    ${act.map(([t, a]) => `<button class="apill" type="button" ${a} title="Αφαίρεση φίλτρου">${esc(t)} ✕</button>`).join("")}${act.length ? `<button class="lk" type="button" data-rclr>Καθαρισμός όλων</button>` : ""}
+    <span class="rsp"></span><label class="rsort">Ταξινόμηση <select id="rSort">${RSORT.map(([k, l]) => `<option value="${k}"${k === rSort ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+    <span class="vtog" role="group" aria-label="Προβολή"><button type="button" data-rv="grid" aria-pressed="${rView === "grid"}" title="Κάρτες">▦ Κάρτες</button><button type="button" data-rv="list" aria-pressed="${rView === "list"}" title="Λίστα">☰ Λίστα</button></span></div>
+    <div class="fpanel" ${rfOpen ? "" : "hidden"}>` + pcChips() + `<span class="pcrow"><span class="dl">Ετικέτες:</span>` + TAGS.map(t => `<button class="dchip" type="button" data-tg="${t}" aria-pressed="${rtag.includes(t)}">${t}</button>`).join("") + `</span></div>`; }
+$("#tchips").addEventListener("change", e => { if(e.target.id === "rSort"){ rSort = e.target.value; LS.set("rsort", rSort); render(); } });
+$("#tchips").addEventListener("click", e => {
+  const c = e.target.closest("[data-rf],[data-rv],[data-rclr]");
+  if(c){ if(c.dataset.rf != null) rfOpen = !rfOpen; else if(c.dataset.rv){ rView = c.dataset.rv; LS.set("rview", rView); } else { rtag = []; pcF = "Όλες"; } renderTagChips(); render(); return; }
+  const b = e.target.closest("[data-tg]"); if(b){ const t = b.dataset.tg; rtag = rtag.includes(t) ? rtag.filter(x => x !== t) : [...rtag, t]; } else if(e.target.closest("[data-tgc]")) rtag = []; else return; renderTagChips(); render(); });
 $("#q").addEventListener("input", e => { q = e.target.value; render(); });
 
 /* protein sub-categories for recipes and saved meals (auto from ingredients, manual override r.pcat / sm.pcat) */
@@ -1487,6 +1542,7 @@ let recSim = null;
 function render(){
   let list = filtered();
   const sref = recSim && all.find(r => r.id === recSim);
+  if(!sref) list = sortRecs(list);
   if(sref?.nut?.kcal){ list = all.filter(r => r.id !== sref.id).map(r => [simInfo(sref.nut, r.nut), r]).filter(([i]) => i?.ok).sort((a, b) => a[0].score - b[0].score).map(x => x[1]); }
   $("#simR").hidden = !sref; $("#simR").innerHTML = sref ? simBar(sref.title, sref.nut, " / μερίδα", "data-simx") : "";
   $("#kRec").textContent = all.length || "";
@@ -1495,11 +1551,15 @@ function render(){
   if(!all.length){ $("#grid").innerHTML = ""; return; }
   $("#state").hidden = !!list.length;
   if(!list.length){ $("#state").innerHTML = `<b>Δεν βρέθηκε συνταγή</b>Δοκίμασε άλλη λέξη ή άλλο γεύμα.`; }
+  $("#grid").className = rView === "list" ? "rlist" : "grid";
+  if(rView === "list"){ $("#grid").innerHTML = `<div class="rlh"><span></span><span>Συνταγή</span><span>Γεύμα</span><span>kcal</span><span>Πρωτ.</span><span>Υδατ.</span><span>Λιπ.</span><span>Ίνες</span><span>Χρόνος</span></div>` + list.map(r => `<button class="rli" type="button" data-id="${esc(r.id)}">
+    <img loading="lazy" alt="" src="${esc(r.photo)}"><span class="rt"><b>${esc(r.title)}</b><small>${esc(pcatRec(r))}${r.servings > 1 ? ` · ${r.servings} μερίδες (τιμές ανά μερίδα)` : ""}</small></span>
+    <span class="rm">${(r.meals || []).map(m => `<i title="${esc(m)}">${recEmo(m)}</i>`).join("")}</span><span class="n k">${r.nut?.kcal ?? "–"}</span><span class="n p">${r.nut?.p ?? "–"}</span><span class="n c">${r.nut?.c ?? "–"}</span><span class="n f">${r.nut?.f ?? "–"}</span><span class="n">${r.nut?.fib ?? "–"}</span><span class="n">${r.min ? r.min + "′" : "–"}</span></button>`).join(""); return; }
   $("#grid").innerHTML = list.map(r => `<button class="card" type="button" data-id="${esc(r.id)}">
     <img loading="lazy" alt="" src="${esc(r.photo)}"><div class="b"><div class="t">${esc(r.title)}</div>
-    <div class="meta">${meta(r)}</div><div class="tags">${(r.meals||[]).map(m=>`<span class="tag">${esc(m)}</span>`).join("")}${recTags(r).filter(t => !["Χωρίς λακτόζη","Χωρίς γλουτένη"].includes(t) || rtag.includes(t)).slice(0,3).map(t => `<span class="tag t2">${esc(t)}</span>`).join("")}</div></div></button>`).join("");
+    <div class="meta">⏱ ${r.min}′ · ${esc(r.diff)}${r.servings > 1 ? ` · ${r.servings} μερίδες` : ""} · ${esc(pcatRec(r))}</div>${macroLine(r.nut)}<div class="tags">${(r.meals||[]).map(m=>`<span class="tag">${recEmo(m)} ${esc(m)}</span>`).join("")}${recTags(r).filter(t => !["Χωρίς λακτόζη","Χωρίς γλουτένη"].includes(t) || rtag.includes(t)).slice(0,3).map(t => `<span class="tag t2">${esc(t)}</span>`).join("")}</div></div></button>`).join("");
 }
-$("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if(c) open(c.dataset.id); });
+$("#grid").addEventListener("click", e => { const c = e.target.closest(".card,.rli"); if(c) open(c.dataset.id); });
 $("#simR").addEventListener("click", e => { if(e.target.closest("[data-simx]")){ recSim = null; render(); } });
 
 function nutHTML(n){ if(!n) return ""; return `<div class="nut"><div>${n.kcal}<span>kcal</span></div><div>${n.p} g<span>Πρωτεΐνες</span></div><div>${n.f} g<span>Λιπαρά</span></div><div>${n.c} g<span>Υδατ/κες</span></div><div>${n.fib ?? "–"}${n.fib != null ? " g" : ""}<span>Φυτ. ίνες</span></div></div>`; }
@@ -1625,9 +1685,9 @@ $("#folders").addEventListener("click", e => { const f = e.target.closest(".fold
 
 function showClient(id){
   openClient = id; subPlans(id); $("#cliList").hidden = true; $("#cliPage").hidden = false;
-  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus();
+  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus(); setRoute("pelates/" + encodeURIComponent(id));
 }
-function backToList(){ openClient = null; $("#cliPage").hidden = true; $("#cliList").hidden = false; renderClients(); }
+function backToList(){ openClient = null; $("#cliPage").hidden = true; $("#cliList").hidden = false; renderClients(); setRoute("pelates"); }
 
 document.addEventListener("click", async e => {
   if(e.target.closest("#cnEd")){ const c = clients.find(x => x.id === openClient); if(!c) return;
@@ -3833,7 +3893,7 @@ renderChips(); render(); renderClients();
   }, lost);
   let migr = false;
   db.collection("clients").orderBy("name").onSnapshot(snap => {
-    clients = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderClients();
+    clients = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderClients(); if(!window.__routed){ window.__routed = 1; route(); }
     if(!migr){ migr = true; migrateV2(); }
   }, () => {});
   db.collection("meta").doc("favs").get().then(g => { if(g.exists) favs = new Set(g.data().ids || []); }).catch(() => {});
