@@ -1369,6 +1369,11 @@ function showTab(which){
 /* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
 const RT = { rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
 let routing = false, cSub = "plans";
+/* clients appear in the address bar only as a scrambled code (never the name): 64-bit FNV hash of id + account id */
+let RSALT = "";
+const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
+function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
+const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
 const CSUB = [["plans", "📋", "Πλάνα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
@@ -1377,14 +1382,14 @@ function applySub(){
   const isNew = !!$("#cardSec .cnew");
   bar.innerHTML = CSUB.map(([k, i, l]) => `<button type="button" role="tab" data-csub="${k}" aria-selected="${k === cSub}"><span>${i}</span>${l}${k === "kartela" && isNew ? ` <b class="cdot">νέο</b>` : ""}</button>`).join("");
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); setRoute("pelates/" + encodeURIComponent(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); setRoute("pelates/" + cTok(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
 function setRoute(p){ if(routing) return; const h = "#/" + p; if(location.hash !== h) history.pushState(null, "", h); }
 function route(){
   const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m) return;
   const tab = Object.keys(RT).find(k => RT[k] === m[1]); if(!tab) return;
   routing = true;
   try{
-    if(tab === "cli" && m[2]){ const [a, b] = m[2].split("/"), id = decodeURIComponent(a); cSub = CSUB.some(x => x[0] === b) ? b : "plans"; showTab("cli"); if(openClient !== id || $("#cliPage").hidden) showClient(id); else applySub(); }
+    if(tab === "cli" && m[2]){ const [a, b] = m[2].split("/"), id = cByTok(a); if(!id){ history.replaceState(null, "", "#/pelates"); showTab("cli"); if(openClient) backToList(); return; } cSub = CSUB.some(x => x[0] === b) ? b : "plans"; showTab("cli"); if(openClient !== id || $("#cliPage").hidden) showClient(id); else applySub(); }
     else { if(tab === "cli" && openClient) backToList(); showTab(tab); }
   } finally { routing = false; }
 }
@@ -1708,7 +1713,7 @@ $("#folders").addEventListener("click", e => { const f = e.target.closest(".fold
 function showClient(id){
   if(!routing && openClient !== id) cSub = "plans";
   openClient = id; subPlans(id); $("#cliList").hidden = true; $("#cliPage").hidden = false;
-  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus(); setRoute("pelates/" + encodeURIComponent(id) + (cSub !== "plans" ? "/" + cSub : "")); bkShow();
+  renderClientPage(); window.scrollTo(0,0); $("#cliPage .back")?.focus(); setRoute("pelates/" + cTok(id) + (cSub !== "plans" ? "/" + cSub : "")); bkShow();
 }
 function backToList(){ openClient = null; $("#cliPage").hidden = true; $("#cliList").hidden = false; renderClients(); setRoute("pelates"); bkShow(); }
 
@@ -3917,7 +3922,7 @@ renderChips(); render(); renderClients();
   }, lost);
   let migr = false;
   db.collection("clients").orderBy("name").onSnapshot(snap => {
-    clients = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderClients(); if(!window.__routed){ window.__routed = 1; route(); }
+    clients = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderClients(); if(!window.__routed){ window.__routed = 1; saltP.then(route); }
     if(!migr){ migr = true; migrateV2(); }
   }, () => {});
   db.collection("meta").doc("favs").get().then(g => { if(g.exists) favs = new Set(g.data().ids || []); }).catch(() => {});
