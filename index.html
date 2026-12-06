@@ -868,6 +868,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .it .rvt{cursor:pointer}.it .rvt:hover{text-decoration:underline}
 .ml{display:flex;align-items:center;gap:6px}.mfold{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:2px 4px 2px 0;cursor:pointer;border-radius:6px}.mfold:hover{background:var(--chip)}.ml .mcs{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
 /* calm, predictable layout (ND-friendly) */
+.mpli li.px{color:var(--red-ink,#b01c22);font-weight:600}.mpl > .lk{margin-top:4px}
 .pkft{background:none!important;box-shadow:inset 0 0 0 1.5px var(--line)!important;color:var(--mute)!important;font-weight:600}
 .frow .fm{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.frow .fm .fk{font-size:15px;color:var(--ink)}.frow .fm small{font-size:11.5px;color:var(--mute)}
 @media (hover:hover){.frow .fe:not(.fav.on){opacity:.25;transition:opacity .15s}.frow:hover .fe,.frow:focus-within .fe{opacity:1}}
@@ -2169,7 +2170,8 @@ function renderEditor(){
       ${meals.map(m => { const its = day.items?.[m] || []; if((day.off || []).includes(m) && !its.length) return "";
         const pf = prepFrom(ed, d, m); if(pf) return `<div class="mslot mpl"><div class="ml"><span class="mfold">${esc(m)}</span><button class="moff" type="button" data-mpun="${d}|${esc(m)}" title="Αποσύνδεση: γίνεται κανονικό γεύμα που αλλάζεις ελεύθερα">αποσύνδεση</button></div>
           <button class="mpdst" type="button" data-mp="${pf[0]}|${esc(pf[1])}">${ic("pot")}<span><b>Meal prep</b> από ${DAYN[pf[0]]} · ${esc(pf[1])}<small>Αλλάζεις τα τρόφιμα στο αρχικό γεύμα — εδώ ενημερώνονται μόνα τους.</small></span></button>
-          <ul class="mpli">${its.map(it => `<li>${esc(it.r ? (recOf(it.r)?.title || "") : it.f ? `${foodQ(it)} ${fname(it)}` : (it.t || ""))}</li>`).join("")}</ul></div>`; if(cHidden(d, m)){ const n0 = sumNut(its); return `<button class="mslot mcol${its.length ? "" : " emp"}" style="--mc:${mealCol(m)}" type="button" data-mshow="${d}|${esc(m)}" data-drop="${d}|${esc(m)}" aria-expanded="false">${(() => { const mp = mphOf(day, m), ph = [...new Set([mp?.photo, ...its.map(it => it.r ? recOf(it.r)?.photo : "")].filter(Boolean))].slice(0, 3); return ph.length ? `<span class="mcph">${ph.map(u => `<img alt="" src="${esc(u)}">`).join("")}</span>` : ""; })()}<span class="ml">▸ ${esc(m)}</span><span class="mcs">${its.length ? `${its.length} ${its.length === 1 ? "επιλογή" : "επιλογές"}${n0 ? ` · ${fmtK(n0.kcal)} kcal` : ""}` : "κενό"}</span></button>`; } return `<div class="mslot${its.length ? "" : " emp"}" style="--mc:${mealCol(m)}" data-drop="${d}|${esc(m)}"><div class="ml"${its.length ? ` draggable="true" data-ms="${d}|${esc(m)}" title="Σύρε όλο το γεύμα σε άλλη μέρα ή γεύμα"` : ""}>${its.length ? `<span class="grip">⠿</span>` : ""}<button class="mfold" type="button" data-mfold="${d}|${esc(m)}" aria-expanded="true" title="Κλείσιμο γεύματος">▾ ${esc(m)}</button>${its.length ? `<span class="mcs">${(() => { const n0 = sumNut(its); return n0 ? `${fmtK(n0.kcal)} kcal` : ""; })()}</span>` : ""}${(ed.days[d].items?.[m] || []).length ? `<button class="mclr" type="button" data-mclr="${d}|${esc(m)}" title="Καθαρισμός: σβήνει όλες τις καταχωρήσεις του γεύματος (το γεύμα μένει)">Καθαρισμός</button>` : ""}<button class="moff" type="button" data-moff="${d}|${esc(m)}" title="Αφαίρεση του γεύματος μόνο από ${DAYN[d]} (αν έχει τρόφιμα, πάτα δεύτερη φορά)" aria-label="Αφαίρεση ${esc(m)} από ${DAYN[d]}">✕</button></div>
+          <ul class="mpli">${its.map((it, k) => `<li${it.px ? ' class="px"' : ""}>${it.px ? "+ " : ""}${esc(it.r ? (recOf(it.r)?.title || "") : it.f ? `${foodQ(it)} ${fname(it)}` : (it.t || ""))}${it.px ? ` <button class="lk" type="button" data-pxdel="${d}|${esc(m)}|${k}" aria-label="Αφαίρεση">✕</button>` : ""}</li>`).join("")}</ul>
+          <button class="lk" type="button" data-add="${d}|${esc(m)}">+ Πρόσθεσε κάτι ακόμη (μόνο σε αυτή τη μέρα)</button></div>`; if(cHidden(d, m)){ const n0 = sumNut(its); return `<button class="mslot mcol${its.length ? "" : " emp"}" style="--mc:${mealCol(m)}" type="button" data-mshow="${d}|${esc(m)}" data-drop="${d}|${esc(m)}" aria-expanded="false">${(() => { const mp = mphOf(day, m), ph = [...new Set([mp?.photo, ...its.map(it => it.r ? recOf(it.r)?.photo : "")].filter(Boolean))].slice(0, 3); return ph.length ? `<span class="mcph">${ph.map(u => `<img alt="" src="${esc(u)}">`).join("")}</span>` : ""; })()}<span class="ml">▸ ${esc(m)}</span><span class="mcs">${its.length ? `${its.length} ${its.length === 1 ? "επιλογή" : "επιλογές"}${n0 ? ` · ${fmtK(n0.kcal)} kcal` : ""}` : "κενό"}</span></button>`; } return `<div class="mslot${its.length ? "" : " emp"}" style="--mc:${mealCol(m)}" data-drop="${d}|${esc(m)}"><div class="ml"${its.length ? ` draggable="true" data-ms="${d}|${esc(m)}" title="Σύρε όλο το γεύμα σε άλλη μέρα ή γεύμα"` : ""}>${its.length ? `<span class="grip">⠿</span>` : ""}<button class="mfold" type="button" data-mfold="${d}|${esc(m)}" aria-expanded="true" title="Κλείσιμο γεύματος">▾ ${esc(m)}</button>${its.length ? `<span class="mcs">${(() => { const n0 = sumNut(its); return n0 ? `${fmtK(n0.kcal)} kcal` : ""; })()}</span>` : ""}${(ed.days[d].items?.[m] || []).length ? `<button class="mclr" type="button" data-mclr="${d}|${esc(m)}" title="Καθαρισμός: σβήνει όλες τις καταχωρήσεις του γεύματος (το γεύμα μένει)">Καθαρισμός</button>` : ""}<button class="moff" type="button" data-moff="${d}|${esc(m)}" title="Αφαίρεση του γεύματος μόνο από ${DAYN[d]} (αν έχει τρόφιμα, πάτα δεύτερη φορά)" aria-label="Αφαίρεση ${esc(m)} από ${DAYN[d]}">✕</button></div>
         ${(() => { const mp = mphOf(day, m); return mp ? `<div class="mphc">${mp.photo ? `<img alt="" src="${esc(mp.photo)}">` : ""}<span><b>${esc(mp.name)}</b>${mp.note ? `<small>✎ ${esc(mp.note)}</small>` : ""}<small>Αποθηκευμένο γεύμα — στο PDF μπαίνει με φωτογραφία και σημείωση</small></span><button class="tdel" type="button" data-mphx="${d}|${esc(m)}" title="Αφαίρεση φωτογραφίας/σημείωσης (τα τρόφιμα μένουν)">✕</button></div>` : ""; })()}
         ${its.map((it, k) => {
           const key = `${d}|${esc(m)}|${k}`;
@@ -2353,6 +2355,7 @@ $("#eGrid").addEventListener("click", e => {
   const ms = e.target.closest("[data-mshow]"); if(ms){ cState.set(ms.dataset.mshow, true); return renderEditor(); }
   const mphx = e.target.closest("[data-mphx]"); if(mphx){ const [d, m] = mphx.dataset.mphx.split("|"); if(ed.days[+d].mph){ delete ed.days[+d].mph[m]; if(!Object.keys(ed.days[+d].mph).length) delete ed.days[+d].mph; } return touch(); }
   const mpb = e.target.closest("[data-mp]"); if(mpb){ const [d, m] = mpb.dataset.mp.split("|"); openMp(+d, m); return; }
+  const pxd = e.target.closest("[data-pxdel]"); if(pxd){ const [d, m, k] = pxd.dataset.pxdel.split("|"); const a = ed.days[+d].items?.[m]; if(a?.[+k]?.px) a.splice(+k, 1); return touch(); }
   const mpu = e.target.closest("[data-mpun]"); if(mpu){ const [d, m] = mpu.dataset.mpun.split("|"), f = prepFrom(ed, +d, m); if(f){ const s = ed.days[f[0]].prep[f[1]]; s.to = s.to.filter(([a, b]) => !(a === +d && b === m)); if(!s.to.length) delete ed.days[f[0]].prep[f[1]]; delete ed.days[+d].prepFrom[m]; } return touch(); }
   const dn = e.target.closest("[data-ddone]"); if(dn){ const day = ed.days[+dn.dataset.ddone]; if(day.done) delete day.done; else day.done = true; return touch(); }
   const dc = e.target.closest("[data-dclr]"); if(dc){ const day = ed.days[+dc.dataset.dclr];
@@ -2466,19 +2469,19 @@ $("#pkSeg").addEventListener("click", e => { const b = e.target.closest("button"
 $("#pkQ").addEventListener("input", e => { pkQ = e.target.value; renderPicker(); });
 $("#pkGrid").addEventListener("click", e => {
   if(pk?.swap) return swapClick(e);
-  if(pkMode === "meal"){ const b = e.target.closest("[data-smeal]"); if(!b || !pk) return; const sm = smeals.find(x => x.id === b.dataset.smeal); if(!sm) return; (ed.days[pk.d].items[pk.m] ||= []).push(...JSON.parse(JSON.stringify(sm.items || []))); { const cur = ed.days[pk.d].items[pk.m].length === (sm.items || []).length; if(cur) (ed.days[pk.d].mph ||= {})[pk.m] = { sm: sm.id, name: sm.name, photo: sm.photo || "", note: sm.note || "" }; } closePicker(); touch(); return; }
+  if(pkMode === "meal"){ const b = e.target.closest("[data-smeal]"); if(!b || !pk) return; const sm = smeals.find(x => x.id === b.dataset.smeal); if(!sm) return; (ed.days[pk.d].items[pk.m] ||= []).push(...JSON.parse(JSON.stringify(sm.items || [])).map(pxMark)); { const cur = ed.days[pk.d].items[pk.m].length === (sm.items || []).length; if(cur) (ed.days[pk.d].mph ||= {})[pk.m] = { sm: sm.id, name: sm.name, photo: sm.photo || "", note: sm.note || "" }; } closePicker(); touch(); return; }
   if(pkMode === "food") return foodGridClick(e);
   const rs = e.target.closest("[data-rsim]"); if(rs){ e.preventDefault(); pkRSim = rs.dataset.rsim; renderPicker(); $("#pkGrid").scrollTop = 0; return; }
   if(e.target.closest("[data-rsimx]")){ pkRSim = null; return renderPicker(); }
   const b = e.target.closest(".pkc"); if(!b || !pk) return;
   const arr = (ed.days[pk.d].items[pk.m] ||= []);
   if(pk.rep != null && arr[pk.rep]?.r){ const o = arr[pk.rep], n = { r: b.dataset.id, x: o.x || 1 }; if(o.dessert) n.dessert = true; arr[pk.rep] = n; }
-  else arr.push({ r: b.dataset.id, x: 1 });
+  else arr.push(pxMark({ r: b.dataset.id, x: 1 }));
   closePicker(); touch();
 });
 $("#pkFree").addEventListener("submit", e => {
   e.preventDefault(); const t = $("#pkFreeIn").value.trim(); if(!t || !pk) return;
-  (ed.days[pk.d].items[pk.m] ||= []).push({ t }); closePicker(); touch();
+  (ed.days[pk.d].items[pk.m] ||= []).push(pxMark({ t })); closePicker(); touch();
 });
 $("#pkX").addEventListener("click", closePicker);
 $("#picker").addEventListener("click", e => { if(e.target.id === "picker") closePicker(); });
@@ -2655,7 +2658,7 @@ $("#pkAmt").addEventListener("click", e => {
     if(!g && !empty) return $("#pkN").focus();
     const it = { f: snapFood(pkSel), g: empty ? 0 : g }; if(empty) it.noq = true; else if(u) it.u = n;
     if(FRUITN.has(pkSel.name) && !/^(Σνακ|Πρωινό|Δεύτερο)/.test(pk.m)) it.dessert = true;
-    (ed.days[pk.d].items[pk.m] ||= []).push(it); touch();
+    (ed.days[pk.d].items[pk.m] ||= []).push(pxMark(it)); touch();
     if(!more){ pkAdded = []; return closePicker(); }
     pkAdded.push(`${empty ? "" : u ? `${fmtN(n)} ${pkSel.unit.n} ` : `${g1(g)} g `}${pkSel.name}`); pkSel = null; pkQ = ""; $("#pkQ").value = ""; renderPicker(); $("#pkQ").focus();
   }
@@ -4130,9 +4133,11 @@ ICP.pot = '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2
 const DAB = ["Δευ.","Τρ.","Τετ.","Πέμ.","Παρ.","Σάβ.","Κυρ."];
 const prepTo = (p, d, m) => (p.days[d]?.prep?.[m]?.to || []).filter(([td, tm]) => { const f = p.days[td]?.prepFrom?.[tm]; return f && f[0] === d && f[1] === m; });
 const prepFrom = (p, d, m) => { const f = p.days[d]?.prepFrom?.[m]; if(!f) return null; const s = p.days[f[0]]?.prep?.[f[1]]?.to || []; return s.some(([a, b]) => a === d && b === m) ? f : null; };
+const pxOn = () => !!(pk && ed && prepFrom(ed, pk.d, pk.m));
+const pxMark = it => { if(pxOn()) it.px = true; return it; };
 function syncPrep(p){
   (p.days || []).forEach((day, d) => Object.keys(day.prep || {}).forEach(m => {
-    for(const [td, tm] of prepTo(p, d, m)){ const t = p.days[td]; t.items ||= {}; t.items[tm] = JSON.parse(JSON.stringify(day.items?.[m] || [])); if(day.mph?.[m]) (t.mph ||= {})[tm] = JSON.parse(JSON.stringify(day.mph[m])); else if(t.mph) delete t.mph[tm]; if(t.off) t.off = t.off.filter(x => x !== tm); }
+    for(const [td, tm] of prepTo(p, d, m)){ const t = p.days[td]; t.items ||= {}; t.items[tm] = JSON.parse(JSON.stringify(day.items?.[m] || [])).concat((t.items[tm] || []).filter(x => x.px)); if(day.mph?.[m]) (t.mph ||= {})[tm] = JSON.parse(JSON.stringify(day.mph[m])); else if(t.mph) delete t.mph[tm]; if(t.off) t.off = t.off.filter(x => x !== tm); }
   }));
 }
 /* where a recipe is cooked as meal prep: total portions to cook and the scaled ingredients */
