@@ -471,6 +471,24 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .fm2 .mp{background:#E5F3EA;color:#2E7D4F}.fm2 .mc{background:#FFF4DA;color:#8a5e00}.fm2 .mf{background:#E6F1FB;color:#1d5a8c}.fm2 .mi{background:#F3EEEE;color:#5a5050}
 .fm2 em{flex-basis:100%;text-align:right;font-style:normal;font-size:11px;color:var(--mute)}
 .fmore{margin:12px 0 4px}
+.frow .fop{cursor:pointer;border-radius:8px}.frow .fop:hover .fn{color:var(--red-ink)}.frow .fop:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.fii{font-style:normal;font-weight:400;color:var(--red);font-size:13px;margin-left:5px}
+.fcw{position:fixed;inset:0;z-index:200;background:rgba(30,20,20,.45);display:grid;place-items:center;padding:16px}
+.fcd{position:relative;background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px 18px;box-shadow:0 20px 60px -20px rgba(0,0,0,.5)}
+.fcd h2{margin:0 36px 2px 0;font-size:21px}.fcs{color:var(--mute);font-size:13px;margin-bottom:14px}
+.fcx{position:absolute;right:14px;top:14px;border:0;background:var(--chip);border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
+.fcbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--chip)}.fcbar i{display:block}
+.fcbar .mp,.fcleg .mp,.fct .dot.mp{background:#7cc49a}.fcbar .mc,.fcleg .mc,.fct .dot.mc{background:#e9c771}.fcbar .mf,.fcleg .mf,.fct .dot.mf{background:#7fb3e0}.fct .dot.mi{background:#bfb3b3}
+.fcleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin:6px 0 14px}.fcleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fcq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px;margin-bottom:10px}.fcq input{width:70px;font:inherit;padding:4px 8px;border:1.5px solid var(--line);border-radius:8px}
+.fct{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.fct th{text-align:right;font-size:12px;color:var(--mute);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}.fct th:first-child{text-align:left}
+.fct td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}.fct td:first-child{text-align:left;font-weight:600}
+.fct tr.sub td:first-child{font-weight:400;color:var(--mute);padding-left:22px}.fct td:last-child{font-weight:700;background:#FFF8F8}
+.fct .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.fcn{font-size:13px;color:var(--mute);margin:10px 0 0}
+.fcdl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin:12px 0 0;background:var(--bg);border-radius:10px;padding:10px 12px}.fcdl dt{font-weight:700;color:var(--mute)}.fcdl dd{margin:0}
+.fca{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
 .frow .fx{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .fbox .frow .fp{cursor:default}
 .fbox .frow .fp:hover{background:none}
@@ -2796,7 +2814,7 @@ function renderFoodTab(){
   const us = wantUs && usda ? usda.filter(f => catOk(f) && hit(f) && dOk(f)).map(f => [usdaScore(f, ws[0]), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 100) : [];
   const x = f => { const p = f.per, o = []; if(p.sug != null) o.push(`σάκχαρα ${g1(p.sug)} g`); if(p.sat != null) o.push(`κορεσμένα ${g1(p.sat)} g`); if(p.na != null) o.push(`νάτριο ${fmtK(p.na)} mg`); if(p.k != null) o.push(`κάλιο ${fmtK(p.k)} mg`); if(p.ph != null) o.push(`φώσφορος ${fmtK(p.ph)} mg`); if(f.unit) o.push(`1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g`); return o.join(" · "); };
   const tg = f => { const d = f.diet; if(!d) return ""; const o = []; if(d.alOk && d.al.length) o.push(`Αλλεργιογόνα: ${d.al.map(c => AL[c]?.toLowerCase()).join(", ")}`); if(d.fod && d.fod !== "?") o.push(`FODMAP: ${d.fod === "L" ? "χαμηλό" : d.fod === "H" ? "υψηλό" : "με όριο"}${d.fodN ? ` (${esc(d.fodN)})` : ""}`); if(d.frs === "f" || d.frs === "fs") o.push("περίσσεια φρουκτόζης"); if(d.frs === "s" || d.frs === "fs") o.push("σορβιτόλη"); return o.length ? `<span class="fx">${o.join(" · ")}</span>` : ""; };
-  const row = f => `<div class="frow"><div class="fp"><span class="fn">${esc(f.name)}${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}<span class="fx">${x(f)}${f.src === "my" && f.note ? ` · ${esc(f.note)}` : ""}</span>${compTxt(f) ? `<span class="fx">Υλικά: ${esc(compTxt(f))}</span>` : ""}${tg(f)}${dOn ? (() => { const r = dv.get(f.id); return r ? dietNotesHTML({ ...r, notes: r.notes.filter(n => !n.startsWith("FODMAP")) }) : ""; })() : ""}</span><span class="fm2"><b>${fmtK(f.per.kcal)}</b><small>kcal</small><i class="mp">Π ${g1(f.per.p)}</i><i class="mc">Υ ${g1(f.per.c)}</i><i class="mf">Λ ${g1(f.per.f)}</i>${f.per.fib != null ? `<i class="mi">Ίν ${g1(f.per.fib)}</i>` : ""}<em>ανά 100 g</em></span></div>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈ παρόμοια</button>` : ""}${db ? (f.src === "my" ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : `<button class="fe" type="button" data-fc="${esc(f.id)}" title="Αποθήκευση ως δικό μου τρόφιμο" aria-label="Αντιγραφή ${esc(f.name)} στα δικά μου" style="font-size:12.5px;color:var(--red-ink);white-space:nowrap">＋ στα δικά μου</button>`) : ""}</div>`;
+  const row = f => `<div class="frow"><div class="fp fop" role="button" tabindex="0" data-fopen="${esc(f.id)}" title="Όλα τα θρεπτικά συστατικά"><span class="fn">${esc(f.name)}<i class="fii" aria-hidden="true">ⓘ</i>${isDress(f) ? DRS() : ""}${isGr(f) ? `<i class="tag grp">ελληνικό · ενδεικτικές τιμές</i>` : ""}${f.src === "my" ? `<i class="tag">δικό σου</i>` : ""}<span class="fx">${x(f)}${f.src === "my" && f.note ? ` · ${esc(f.note)}` : ""}</span>${compTxt(f) ? `<span class="fx">Υλικά: ${esc(compTxt(f))}</span>` : ""}${tg(f)}${dOn ? (() => { const r = dv.get(f.id); return r ? dietNotesHTML({ ...r, notes: r.notes.filter(n => !n.startsWith("FODMAP")) }) : ""; })() : ""}</span><span class="fm2"><b>${fmtK(f.per.kcal)}</b><small>kcal</small><i class="mp">Π ${g1(f.per.p)}</i><i class="mc">Υ ${g1(f.per.c)}</i><i class="mf">Λ ${g1(f.per.f)}</i>${f.per.fib != null ? `<i class="mi">Ίν ${g1(f.per.fib)}</i>` : ""}<em>ανά 100 g</em></span></div>${f.per?.kcal ? `<button class="fe fsim" type="button" data-fsim="${esc(f.id)}" title="Τρόφιμα με παρόμοιες θερμίδες και μακρο">≈ παρόμοια</button>` : ""}${db ? (f.src === "my" ? `<button class="fe" type="button" data-fe="${esc(f.id)}" aria-label="Επεξεργασία ${esc(f.name)}">✎</button>` : `<button class="fe" type="button" data-fc="${esc(f.id)}" title="Αποθήκευση ως δικό μου τρόφιμο" aria-label="Αντιγραφή ${esc(f.name)} στα δικά μου" style="font-size:12.5px;color:var(--red-ink);white-space:nowrap">＋ στα δικά μου</button>`) : ""}</div>`;
   const fsr = fSim && foodById(fSim);
   if(fsr?.per?.kcal){ const L = simFoods(fsr, dOk); $("#fbox").innerHTML = dietHint(fDiet) + simBar(fsr.name, fsr.per, " / 100 g", "data-fsimx") + (L.length ? L.map(row).join("") : `<div class="hint">Δεν βρέθηκε τρόφιμο με παρόμοιες θερμίδες και μακρο.</div>`); return; }
   let h = (fMsg ? `<div class="hint" style="margin-bottom:8px;color:var(--red-ink);font-weight:600">${esc(fMsg)}</div>` : "") + dietHint(fDiet);
@@ -2814,7 +2832,44 @@ function renderFoodTab(){
   $("#fbox").innerHTML = h;
 }
 $("#fq").addEventListener("input", e => { fq = e.target.value; fMsg = ""; fSim = null; fLim = 60; renderFoodTab(); });
-$("#fbox").addEventListener("click", e => { if(e.target.closest("[data-fmore]")){ fLim += 120; renderFoodTab(); } });
+$("#fbox").addEventListener("click", e => { if(e.target.closest("[data-fmore]")){ fLim += 120; renderFoodTab(); return; }
+  const o = e.target.closest("[data-fopen]"); if(o && !e.target.closest("button,a,input,select")) openFoodCard(o.dataset.fopen); });
+$("#fbox").addEventListener("keydown", e => { const o = e.target.closest?.("[data-fopen]"); if(o && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openFoodCard(o.dataset.fopen); } });
+/* food card: every nutrient per 100 g, per household unit and for any amount in grams */
+const FN_ROWS = [["kcal", "Ενέργεια", "kcal", 0], ["p", "Πρωτεΐνες", "g", 1, "mp"], ["c", "Υδατάνθρακες", "g", 1, "mc"], ["sug", "— από τους οποίους σάκχαρα", "g", 1, "", 1], ["fru", "— φρουκτόζη", "g", 1, "", 1], ["glu", "— γλυκόζη", "g", 1, "", 1], ["lac", "— λακτόζη", "g", 1, "", 1],
+  ["f", "Λιπαρά", "g", 1, "mf"], ["sat", "— από τα οποία κορεσμένα", "g", 1, "", 1], ["fib", "Φυτικές ίνες", "g", 1, "mi"], ["na", "Νάτριο", "mg", 0], ["salt", "Αλάτι (νάτριο × 2,5)", "g", 2], ["k", "Κάλιο", "mg", 0], ["ph", "Φώσφορος", "mg", 0]];
+let fcG = 100;
+function openFoodCard(id){ const f = foodById(id); if(!f) return; fcG = f.unit?.g || 100; renderFoodCard(f); }
+function renderFoodCard(f){
+  let d = $("#fcard"); if(!d){ d = document.createElement("div"); d.id = "fcard"; d.className = "fcw"; document.body.appendChild(d);
+    d.addEventListener("click", e => { if(e.target === d || e.target.closest("[data-fcx]")) return closeFoodCard(); const b = e.target.closest("[data-fcg]"); if(b){ fcG = +b.dataset.fcg; renderFoodCard(foodById(d.dataset.id)); }
+      const a = e.target.closest("[data-fcact]"); if(a){ const id = d.dataset.id; closeFoodCard(); const t = $("#fbox").querySelector(`[data-${a.dataset.fcact}="${CSS.escape(id)}"]`); t ? t.click() : null; } });
+    d.addEventListener("input", e => { if(e.target.id === "fcG"){ const v = parseFloat(String(e.target.value).replace(",", ".")); if(v > 0){ fcG = v; const f2 = foodById(d.dataset.id); d.querySelectorAll("[data-fcv]").forEach(td => { const [k, dg] = td.dataset.fcv.split("|"); const per = k === "salt" ? (f2.per.na != null ? f2.per.na * 2.5 / 1000 : null) : f2.per[k]; td.textContent = per == null ? "–" : fmtD(per * fcG / 100, +dg); }); d.querySelector("#fcGl").textContent = fmtN(fcG) + " g"; } } });
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#fcard")?.hidden) closeFoodCard(); }); }
+  d.dataset.id = f.id; d.hidden = false;
+  const p = f.per || {}, val = k => k === "salt" ? (p.na != null ? p.na * 2.5 / 1000 : null) : p[k];
+  const E = (p.p || 0) * 4 + (p.c || 0) * 4 + (p.f || 0) * 9, pc = k => E ? Math.round(p[k] * (k === "f" ? 9 : 4) / E * 100) : 0;
+  const dd = f.diet, al = dd?.alOk && dd.al?.length ? dd.al.map(c => AL[c]).join(", ") : dd?.alOk ? "κανένα από τα 14" : "";
+  const frs = [dd?.frs?.includes("f") ? "περίσσεια φρουκτόζης" : "", dd?.frs?.includes("s") ? "σορβιτόλη" : ""].filter(Boolean).join(", ");
+  const fod = dd?.fod && dd.fod !== "?" ? (dd.fod === "L" ? "χαμηλό" : dd.fod === "H" ? "υψηλό" : "με όριο") + (dd.fodN ? ` (${dd.fodN})` : "") : "";
+  const src = f.src === "my" ? "Δικό σου τρόφιμο" : isGr(f) ? "Ελληνικό προϊόν — ενδεικτικές τιμές (μέσος όρος ετικετών)" : f.src === "usda" ? "USDA FoodData Central" : "Βασικά τρόφιμα (USDA, ελληνικά ονόματα)";
+  const gOpts = [...new Set([100, f.unit?.g].filter(Boolean))];
+  d.innerHTML = `<div class="fcd" role="dialog" aria-modal="true" aria-labelledby="fcT"><button class="fcx" type="button" data-fcx aria-label="Κλείσιμο">✕</button>
+    <h2 id="fcT">${esc(f.name)}</h2><div class="fcs">${esc(src)}${FCATS[f.cat] ? ` · ${esc(FCATS[f.cat])}` : ""}</div>
+    ${E ? `<div class="fcbar" title="Κατανομή θερμίδων"><i class="mp" style="width:${pc("p")}%"></i><i class="mc" style="width:${pc("c")}%"></i><i class="mf" style="width:${pc("f")}%"></i></div>
+      <div class="fcleg"><span><i class="mp"></i>Πρωτεΐνες ${pc("p")} %</span><span><i class="mc"></i>Υδατάνθρακες ${pc("c")} %</span><span><i class="mf"></i>Λιπαρά ${pc("f")} %</span><span class="muted">των θερμίδων</span></div>` : ""}
+    <div class="fcq">Ποσότητα: ${gOpts.map(g => `<button type="button" class="dchip" data-fcg="${g}" aria-pressed="${fcG === g}">${g === 100 ? "100 g" : `1 ${esc(f.unit.n)} (${fmtN(g)} g)`}</button>`).join("")}<label>ή <input id="fcG" inputmode="decimal" value="${fmtN(fcG)}"> g</label></div>
+    <table class="fct"><thead><tr><th>Θρεπτικό συστατικό</th><th>ανά 100 g</th><th id="fcGl">${fmtN(fcG)} g</th></tr></thead><tbody>
+    ${FN_ROWS.map(([k, l, u, dg, cl, sub]) => { const v = val(k); if(v == null && sub) return ""; return `<tr class="${sub ? "sub" : ""}"><td>${cl ? `<i class="dot ${cl}"></i>` : ""}${l}</td><td>${v == null ? "–" : fmtD(v, dg) + " " + u}</td><td><span data-fcv="${k}|${dg}">${v == null ? "–" : fmtD(v * fcG / 100, dg)}</span> ${v == null ? "" : u}</td></tr>`; }).join("")}
+    </tbody></table>
+    ${f.unit ? `<p class="fcn">1 ${esc(f.unit.n)} ≈ ${fmtN(f.unit.g)} g</p>` : ""}
+    ${al || fod || frs ? `<dl class="fcdl">${al ? `<dt>Αλλεργιογόνα</dt><dd>${esc(al)}</dd>` : ""}${fod ? `<dt>FODMAP</dt><dd>${esc(fod)}</dd>` : ""}${frs ? `<dt>Σημείωση</dt><dd>${frs}</dd>` : ""}</dl>` : ""}
+    ${compTxt(f) ? `<p class="fcn">Υλικά: ${esc(compTxt(f))}</p>` : ""}${f.note ? `<p class="fcn">✎ ${esc(f.note)}</p>` : ""}
+    <div class="fca">${p.kcal ? `<button class="btn sm ghost" type="button" data-fcact="fsim">≈ Παρόμοια τρόφιμα</button>` : ""}${db ? (f.src === "my" ? `<button class="btn sm ghost" type="button" data-fcact="fe">✎ Επεξεργασία</button>` : `<button class="btn sm ghost" type="button" data-fcact="fc">＋ Στα δικά μου</button>`) : ""}<button class="btn sm" type="button" data-fcx>Κλείσιμο</button></div></div>`;
+  d.querySelector(".fcx").focus();
+}
+function closeFoodCard(){ const d = $("#fcard"); if(d) d.hidden = true; }
+const fmtD = (v, d) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString("el-GR", { maximumFractionDigits: d });
 ["click","change"].forEach(t => $("#fdiet").addEventListener(t, e => { if(dietBarEvent(e, fDiet)){ fMsg = ""; renderFoodTab(); } }));
 $("#fchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if(b){ fcat = b.dataset.m; fMsg = ""; fLim = 60; renderFoodTab(); } });
 $("#newFood").addEventListener("click", () => { fForm = fcat === DRC ? { dress: true } : {}; fMsg = ""; renderFoodTab(); });
