@@ -4231,7 +4231,7 @@ function ptlSectionHTML(c){
     if(ptl.msg){ h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`; ptl.msgShown = true; }
     if(ptl.share) h += `<div class="ptshare"><textarea readonly rows="7">${esc(ptl.share)}</textarea><div class="actions"><button class="btn sm" type="button" data-ptl="copy">${ic("copy")}Αντιγραφή</button><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(ptl.share)}">WhatsApp</a><a class="btn sm ghost" target="_blank" rel="noopener" href="viber://forward?text=${encodeURIComponent(ptl.share)}">Viber</a><a class="btn sm ghost" href="mailto:${esc(email)}?subject=${encodeURIComponent("Το πλάνο σου στο κινητό")}&body=${encodeURIComponent(ptl.share)}">Email</a></div></div>`;
   }
-  if(ptl.feat) h += `<div class="ptfeat"><span class="ptk">Τι βλέπει και τι καταγράφει:</span>${PTL_F.map(([k, l]) => `<label><input type="checkbox" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""}>${l}</label>`).join("")}</div>`;
+  if(ptl.feat) h += `<div class="ptfeat"><span class="ptk">Τι βλέπει και τι καταγράφει:</span>${PTL_F.map(([k, l]) => `<label><input type="checkbox" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""}>${l}</label>${k === "intake" ? ` <a class="small" href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">👁 Προεπισκόπηση</a>` : ""}`).join("")}</div>`;
   if(ptl.msg && !ptl.msgShown) h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`;
   ptl.msgShown = false;
   if(ptl.open && ptl.cli) h += ptlLogsHTML();

@@ -365,6 +365,7 @@ const INTAKE = [
 let F = { ...DEF_F };
 const EMOS = ["χαρά", "ηρεμία", "ενέργεια", "κούραση", "άγχος", "θυμός", "λύπη", "μοναξιά", "βαρεμάρα", "ενοχή", "ντροπή", "πίεση"];
 let intake = { a: {}, at: null }, inSec = 0;
+const PREVIEW = /[?&]preview=intake/.test(location.search);
 let user = null, me = null, plans = [], lib = null, logs = new Map(), cur = today(), view = "Today", planSel = null, progK = "w";
 const LK = (day, kind, key = "") => `${day}|${kind}|${key}`;
 const getLog = (day, kind, key = "") => logs.get(LK(day, kind, key));
@@ -586,7 +587,7 @@ const nutTxt = n => F.kcal && n && n.kcal != null ? `${Math.round(n.kcal)} kcal`
 
 /* ---------------- render ---------------- */
 function render(){
-  if(view === "Intake" && intake.at) view = "Today";
+  if(view === "Intake" && intake.at && !PREVIEW) view = "Today";
   for(const v of ["Today", "Plan", "Prog", "Acc", "Intake"]) $("#v" + v).hidden = v !== view;
   $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Acc: renderAcc, Intake: renderIntake })[view]();
@@ -1023,7 +1024,7 @@ function qHTML([id, type, title, opt]){
 }
 function renderIntake(){
   const S = secs(); inSec = Math.min(inSec, S.length - 1); const [title, qs] = S[inSec];
-  $("#vIntake").innerHTML = `<button class="link" type="button" data-iback>← Πίσω</button><h2>Ιστορικό · ${esc(title)}</h2>
+  $("#vIntake").innerHTML = `<button class="link" type="button" data-iback>← Πίσω</button>${PREVIEW ? `<div class="card" style="border-color:var(--red);margin-bottom:10px"><b>Προεπισκόπηση</b> <span class="small muted">— έτσι βλέπει ο πελάτης το ερωτηματολόγιο. Τίποτα δεν αποθηκεύεται.</span></div>` : ""}<h2>Ιστορικό · ${esc(title)}</h2>
     <p class="small muted" style="margin-top:-6px">Ενότητα ${inSec + 1} από ${S.length}. Ό,τι δεν ξέρεις, άφησέ το κενό. Αποθηκεύεται αυτόματα.</p>
     <div style="height:6px;background:var(--chip);border-radius:9px;margin-bottom:14px"><div style="height:6px;width:${Math.round((inSec + 1) / S.length * 100)}%;background:var(--red);border-radius:9px"></div></div>
     <div class="card">${qs.map(qHTML).join("")}</div><div class="saved"></div>
@@ -1032,6 +1033,7 @@ function renderIntake(){
 let inT = null;
 function saveIntake(now, submit){
   clearTimeout(inT);
+  if(PREVIEW) return Promise.resolve(true);
   const run = async () => {
     const row = { client_id: me.client_id, data: intake.a, updated_at: new Date().toISOString(), ...(submit ? { submitted_at: new Date().toISOString() } : {}) };
     const { error } = await sb.from("portal_intake").upsert(row, { onConflict: "client_id" });
@@ -1043,12 +1045,12 @@ function saveIntake(now, submit){
 $("#vIntake").addEventListener("input", e => { const q = e.target.dataset.q; if(!q) return; intake.a[q] = e.target.value; if(intake.a[q] === "") delete intake.a[q]; saveIntake(); });
 $("#vIntake").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return; const ds = b.dataset;
-  if(ds.iback != null){ await saveIntake(true); view = "Today"; render(); return; }
+  if(ds.iback != null){ if(PREVIEW){ window.close(); return; } await saveIntake(true); view = "Today"; render(); return; }
   if(ds.mc){ intake.a[ds.mc] = intake.a[ds.mc] === ds.o ? undefined : ds.o; if(intake.a[ds.mc] == null) delete intake.a[ds.mc]; saveIntake(); renderIntake(); return; }
   if(ds.cb){ const s2 = new Set(intake.a[ds.cb] || []); s2.has(ds.o) ? s2.delete(ds.o) : s2.add(ds.o); intake.a[ds.cb] = [...s2]; if(!s2.size) delete intake.a[ds.cb]; saveIntake(); renderIntake(); return; }
   if(ds.scq){ intake.a[ds.scq] = intake.a[ds.scq] === +ds.v ? undefined : +ds.v; if(intake.a[ds.scq] == null) delete intake.a[ds.scq]; saveIntake(); renderIntake(); return; }
   if(ds.isec){ await saveIntake(true); inSec += +ds.isec; renderIntake(); scrollTo(0, 0); return; }
-  if(ds.isubmit != null){ b.disabled = true; if(await saveIntake(true, true)){ toast("Ευχαριστώ! Η Klarita έλαβε το ιστορικό σου."); view = "Today"; render(); scrollTo(0, 0); } else b.disabled = false; }
+  if(ds.isubmit != null){ if(PREVIEW){ toast("Προεπισκόπηση — δεν στάλθηκε τίποτα."); return; } b.disabled = true; if(await saveIntake(true, true)){ toast("Ευχαριστώ! Η Klarita έλαβε το ιστορικό σου."); view = "Today"; render(); scrollTo(0, 0); } else b.disabled = false; }
 });
 
 /* ---------------- account ---------------- */
@@ -1106,6 +1108,7 @@ document.addEventListener("visibilitychange", async () => { if(document.visibili
 const RECOVERY = /type=recovery/.test(location.hash);
 sb.auth.onAuthStateChange((ev, session) => { if(ev === "PASSWORD_RECOVERY") show("pw"); });
 (async () => {
+  if(PREVIEW){ show("app"); $("#bn").hidden = true; view = "Intake"; render(); return; }
   if(RECOVERY) await new Promise(r => setTimeout(r, 400));
   const { data } = await sb.auth.getSession();
   if(data.session && RECOVERY){ show("pw"); return; }
