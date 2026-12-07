@@ -208,6 +208,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
       <label class="f" id="aPwL">Κωδικός<input type="password" name="p" autocomplete="current-password" required></label>
       <label class="f" id="aPw2L" hidden>Ξανά ο κωδικός<input type="password" name="q" autocomplete="new-password"></label>
       <p class="small muted" id="aHint" hidden>Χρησιμοποίησε το email που έδωσες στην Klarita. Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.</p>
+      <p class="small muted" id="aNoInv">Λογαριασμό φτιάχνεις μόνο από τον προσωπικό σύνδεσμο που σου έστειλε η Klarita.</p>
       <button class="btn block" type="submit" id="aBtn">Σύνδεση</button>
       <button class="link" type="button" id="aForgot">Ξέχασα τον κωδικό</button>
       <div class="msg" id="aMsg" role="status"></div>
@@ -375,8 +376,13 @@ function show(id){ for(const s of ["boot", "auth", "pw", "nolink", "consent", "m
 
 /* ---------------- auth ---------------- */
 let aMode = "in";
+/* Εγγραφή μόνο με προσωπικό σύνδεσμο πρόσκλησης (?invite=…) από την Klarita */
+const INVITE = (new URLSearchParams(location.search).get("invite") || "").trim();
 function setMode(m){
+  if(m === "up" && !INVITE) m = "in";
   aMode = m;
+  $("#aTabs").querySelector('[data-m="up"]').hidden = !INVITE;
+  $("#aNoInv").hidden = !!INVITE;
   $("#aTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
   const up = m === "up", fg = m === "forgot";
   $("#aPw2L").hidden = !up; $("#aHint").hidden = !up; $("#aPwL").hidden = fg; $("#aTabs").hidden = fg;
@@ -400,8 +406,8 @@ $("#aForm").addEventListener("submit", async e => {
     if(aMode === "up"){
       if(f.p.value.length < 8){ m.textContent = "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες."; return; }
       if(f.p.value !== f.q.value){ m.textContent = "Οι κωδικοί δεν ταιριάζουν."; return; }
-      const { data, error } = await sb.auth.signUp({ email, password: f.p.value, options: { emailRedirectTo: redirect } });
-      if(error){ m.textContent = /database error|no_invite|not allowed|disabled/i.test(error.message) ? "Δεν υπάρχει πρόσκληση για αυτό το email. Έλεγξε ότι είναι το ίδιο email που έδωσες στην Klarita." : "Δεν έγινε: " + error.message; return; }
+      const { data, error } = await sb.auth.signUp({ email, password: f.p.value, options: { emailRedirectTo: redirect, data: { invite: INVITE } } });
+      if(error){ m.textContent = /database error|no_invite|not allowed|disabled/i.test(error.message) ? "Ο σύνδεσμος πρόσκλησης δεν ισχύει για αυτό το email ή έχει ήδη χρησιμοποιηθεί. Έλεγξε ότι γράφεις το email που έδωσες στην Klarita ή ζήτα της νέο σύνδεσμο." : "Δεν έγινε: " + error.message; return; }
       if(data.session){ start(data.session.user); return; }
       m.className = "msg ok"; m.textContent = "Σχεδόν έτοιμο! Σου στείλαμε email. Πάτησε τον σύνδεσμο μέσα για να ενεργοποιηθεί ο λογαριασμός."; return;
     }
@@ -1113,7 +1119,7 @@ sb.auth.onAuthStateChange((ev, session) => { if(ev === "PASSWORD_RECOVERY") show
   const { data } = await sb.auth.getSession();
   if(data.session && RECOVERY){ show("pw"); return; }
   if(data.session){ if(/access_token|type=signup/.test(location.hash)) history.replaceState(null, "", location.pathname); start(data.session.user); }
-  else { show("auth"); setMode(/invite|signup|new/.test(location.search) ? "up" : "in"); const em = new URLSearchParams(location.search).get("e"); if(em) $("#aForm").e.value = em; }
+  else { show("auth"); setMode(INVITE ? "up" : "in"); const em = new URLSearchParams(location.search).get("e"); if(em) $("#aForm").e.value = em; }
 })();
 })();
 </script>

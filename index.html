@@ -4243,9 +4243,10 @@ async function ptlLoad(cid, withLogs){
 }
 const _ptlRCP = renderClientPage;
 renderClientPage = function(){ _ptlRCP(); ptlDecorate(); if(ptlSb() && openClient && ptl.cid !== openClient) ptlLoad(openClient); };
-function ptlShareText(c, email){
+function ptlShareText(c, email, token){
   const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
-  return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε: ${PTL_URL}?new και πάτα «Εγγραφή» με το email ${email}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
+  if(!token) return `Γεια σου ${first}! Μπες στην εφαρμογή σου εδώ: ${PTL_URL}\nΣύνδεση με το email ${email} και τον κωδικό σου.\n\nKlarita`;
+  return `Γεια σου ${first}! Το διατροφικό σου πλάνο είναι πλέον και στο κινητό σου. Εκεί μπορείς να σημειώνεις τα γεύματά σου, νερό, διάθεση και μετρήσεις.\n\n1. Άνοιξε τον προσωπικό σου σύνδεσμο (ισχύει μόνο για σένα και μόνο μία φορά): ${PTL_URL}?invite=${token}&e=${encodeURIComponent(email)}\n2. Φτιάξε κωδικό και πάτησε τον σύνδεσμο που θα σου έρθει στο email.\n3. Πρόσθεσέ το στην αρχική οθόνη του κινητού σου.\n\nKlarita`;
 }
 function ptlQText(c, email, hasAcc){
   const first = String(c?.name || "").trim().split(/\s+/)[0] || "";
@@ -4502,10 +4503,11 @@ $("#cliPage").addEventListener("submit", async e => {
   const sb = ptlSb(), c = clients.find(x => x.id === openClient), email = f.e.value.trim().toLowerCase(); if(!sb || !c) return;
   if(!/^\S+@\S+\.\S+$/.test(email)){ f.e.focus(); return; }
   f.querySelector("button").disabled = true;
-  const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name }, { onConflict: "email" });
+  const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name, token }, { onConflict: "email" });
   if(error){ ptl.msg = /exist|relation|schema/i.test(error.message) ? "Λείπει η ρύθμιση της βάσης (portal.sql)." : "Δεν αποθηκεύτηκε: " + error.message; ptlDecorate(); return; }
   if(ptl.invQ){ ptl.invForm = false; ptl.invQ = false; await ptlSendQ(c, email, false); ptlLoad(c.id); return; }
-  ptl.invForm = false; ptl.share = ptlShareText(c, email); ptl.msg = "Στείλε στον πελάτη το παρακάτω μήνυμα.";
+  ptl.invForm = false; ptl.share = ptlShareText(c, email, token); ptl.msg = "Στείλε στον πελάτη το παρακάτω μήνυμα.";
   ptlLoad(c.id);
 });
 $("#cliPage").addEventListener("click", async e => {
@@ -4516,7 +4518,7 @@ $("#cliPage").addEventListener("click", async e => {
   if(a === "sendq"){ if(ptl.cli || ptl.inv) return ptlSendQ(c, ptl.cli?.email || ptl.inv.email, !!ptl.cli); ptl.invForm = true; ptl.invQ = true; ptlDecorate(); $("[data-ptl-inv] input")?.focus(); return; }
   if(a === "invite"){ ptl.invQ = false; ptl.invForm = true; ptl.msg = ""; ptlDecorate(); $("#ptlSec input")?.focus(); }
   if(a === "cancelinv"){ ptl.invForm = false; ptl.invQ = false; ptlDecorate(); }
-  if(a === "share"){ ptl.share = ptl.share ? "" : ptlShareText(c, ptl.cli?.email || ptl.inv?.email || ""); ptlDecorate(); }
+  if(a === "share"){ ptl.share = ptl.share ? "" : ptlShareText(c, ptl.cli?.email || ptl.inv?.email || "", ptl.cli ? "" : ptl.inv?.token); ptlDecorate(); }
   if(a === "copy"){ try{ await navigator.clipboard.writeText(ptl.share); ptl.msg = "Αντιγράφηκε."; }catch(_){ $("#ptlSec textarea")?.select(); } ptlDecorate(); }
   if(a === "logs"){ ptl.open = !ptl.open; ptlDecorate(); if(ptl.open) ptlLoad(c.id, true); }
   if(a === "older"){ ptl.days += 14; ptlDecorate(); }

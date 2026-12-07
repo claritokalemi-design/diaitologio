@@ -223,3 +223,32 @@ revoke execute on function public.portal_has_factor(uuid) from public, anon, aut
 revoke execute on function public.portal_delete_me() from anon;
 revoke execute on function public.portal_delete_client(text) from anon;
 revoke execute on function public.portal_consent(text) from anon;
+
+-- Μοναδικός σύνδεσμος πρόσκλησης (μίας χρήσης) για κάθε πελάτη
+alter table public.portal_invites add column if not exists token text;
+update public.portal_invites set token = replace(gen_random_uuid()::text, '-', '') where token is null;
+create unique index if not exists portal_invites_token_key on public.portal_invites (token);
+
+create or replace function public.portal_before_user() returns trigger language plpgsql security definer set search_path = public
+as $$ begin
+  if exists (select 1 from public.portal_admins) and not exists (
+    select 1 from public.portal_invites
+    where email = lower(new.email)
+      and token is not null and length(token) >= 32
+      and token = new.raw_user_meta_data ->> 'invite'
+  ) then
+    raise exception 'no_invite';
+  end if;
+  return new;
+end $$;
+
+create or replace function public.portal_after_user() returns trigger language plpgsql security definer set search_path = public
+as $$ declare i public.portal_invites; begin
+  select * into i from public.portal_invites where email = lower(new.email);
+  if found then
+    delete from public.portal_clients where client_id = i.client_id;
+    insert into public.portal_clients (uid, client_id, email, name) values (new.id, i.client_id, lower(new.email), i.name);
+    update public.portal_invites set token = null where email = lower(new.email);
+  end if;
+  return new;
+end $$;
