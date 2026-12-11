@@ -163,14 +163,29 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;position:sticky;top:-16px;background:var(--surface);padding-top:4px;z-index:2}
 .sheet .x{border:0;background:var(--chip);width:36px;height:36px;border-radius:50%;font-size:16px;flex:none}
 .sheet .hero{width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-bottom:12px}
-.shl{list-style:none;padding:0;margin:4px 0 12px}
-.shl li{border-bottom:1px solid var(--line)}
-.shl label{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:15px;cursor:pointer}
-.shl input{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
-.shl .nm{flex:1}.shl .q{color:var(--muted);font-size:13.5px;text-align:right}
-.shl li.ok .nm,.shl li.ok .q{text-decoration:line-through;color:var(--muted)}
-.shl .del{border:0;background:none;color:var(--muted);font-size:15px;padding:4px 6px}
-.shadd{display:flex;gap:8px;margin:4px 0 14px}.shadd input{flex:1;min-width:0}
+.shhd{display:grid!important;grid-template-columns:1fr auto;gap:8px 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sht h3{margin:0}.sht small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.shbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mute)}.shbar b{color:var(--ink)}
+.shpb{flex:1;height:10px;border-radius:99px;background:var(--chip);overflow:hidden}.shpb i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .25s}
+.shseg{grid-column:1/-1;display:flex;background:var(--chip);border-radius:12px;padding:3px}.shseg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font:inherit;font-size:14px;font-weight:600;color:var(--mute)}
+.shseg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.shadd{display:flex;gap:8px;margin:12px 0}.shadd input{flex:1;min-width:0}.shadd .btn{width:48px;padding:0;font-size:22px}
+.shdone{display:flex;gap:12px;align-items:center;background:var(--ok-soft);color:var(--ok);border-radius:14px;padding:12px 14px;margin-bottom:12px}.shdone b{display:block;font-size:15px}.shdone span{font-size:13px}
+.shg{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:var(--surface)}
+.shgh{width:100%;display:flex;align-items:center;gap:10px;border:0;background:var(--pink-2);padding:11px 12px;font:inherit;text-align:left}
+.shg.full .shgh{background:var(--ok-soft)}.shgi{font-size:19px}.shgn{flex:1;font-weight:700;font-size:15px}
+.shgc{font-size:13px;font-weight:700;color:var(--mute);background:var(--surface);border-radius:99px;padding:2px 9px}.shg.full .shgc{color:var(--ok)}.chev{color:var(--mute);width:14px;text-align:center}
+.shl{list-style:none;padding:0;margin:0}
+.shl li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.shl label{flex:1;display:flex;align-items:center;gap:12px;padding:12px 12px;min-height:52px;font-size:15.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.shl input{position:absolute;opacity:0;width:1px;height:1px}
+.shl .cb{width:26px;height:26px;border-radius:50%;border:2px solid #d9c3cc;display:grid;place-items:center;flex:none;font-weight:800;font-size:14px;color:#fff;transition:background .15s}
+.shl input:focus-visible+.cb{outline:2px solid var(--red);outline-offset:2px}
+.shl .nm{flex:1;line-height:1.3}.shl .q{font-size:13.5px;font-weight:700;color:var(--red-ink);background:var(--pink-2);border-radius:8px;padding:3px 8px;white-space:nowrap}
+.shl li.ok .cb{background:#7cc49a;border-color:#7cc49a}.shl li.ok .nm{text-decoration:line-through;color:var(--mute)}.shl li.ok .q{background:var(--chip);color:var(--mute)}.shl li.ok{background:#FCFCFC}
+.shl .del{border:0;background:none;color:var(--mute);padding:10px 12px}
+.shft .link{align-self:center;font-size:13.5px}
+.shft{display:flex;flex-direction:column;gap:6px;margin-top:14px;position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 calc(6px + env(safe-area-inset-bottom))}
 .sec.mps{background:var(--red-soft);color:var(--red-ink);border-radius:10px;padding:7px 10px}
 .ing{list-style:none;padding:0;margin:6px 0 14px}
 .ing li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
@@ -1016,32 +1031,44 @@ $("#vPlan").addEventListener("click", async e => {
 });
 /* ---------------- shopping list (ticks stay on this phone only) ---------------- */
 let sh = null;
-function shLoad(id){ try{ const o = JSON.parse(localStorage.getItem("shop:" + id) || "{}"); return { done: o.done || {}, own: Array.isArray(o.own) ? o.own : [] }; }catch(_){ return { done: {}, own: [] }; } }
+function shLoad(id){ try{ const o = JSON.parse(localStorage.getItem("shop:" + id) || "{}"); return { done: o.done || {}, own: Array.isArray(o.own) ? o.own : [], hide: !!o.hide, col: o.col || {} }; }catch(_){ return { done: {}, own: [], hide: false, col: {} }; } }
 function shSave(){ try{ localStorage.setItem("shop:" + sh.p.id, JSON.stringify(sh.st)); }catch(_){} }
 function shGroups(){
   const s = sh.p.shop || {}, g = (s.cats || []).map(c => ({ n: c.n, items: (c.items || []).map(([nm, q]) => ({ k: c.n + "|" + nm, nm, q })) }));
   if(s.spices?.length) g.push({ n: "Μπαχαρικά (λίγο, μια πρέζα)", items: s.spices.map(nm => ({ k: "sp|" + nm, nm, q: "" })) });
   if(s.free?.length) g.push({ n: "Άλλα", items: s.free.map(nm => ({ k: "fr|" + nm, nm, q: "" })) });
-  g.push({ n: "Δικά μου", own: true, items: sh.st.own.map((nm, i) => ({ k: "own|" + nm, nm, q: "", i })) });
+  if(sh.st.own.length) g.unshift({ n: "Δικά μου", own: true, items: sh.st.own.map((nm, i) => ({ k: "own|" + nm, nm, q: "", i })) });
   return g;
 }
 function openShop(p){ if(!p?.shop) return; sh = { p, st: shLoad(p.id) }; renderShop(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; }
+const SH_I = [["Φρούτα", "🥬"], ["Κρέας", "🥩"], ["Γαλακτ", "🥛"], ["Ψωμί", "🍞"], ["Ντουλάπι", "🫙"], ["Μπαχαρ", "🧂"], ["Άλλα", "🛍️"], ["Δικά", "✍️"]];
+const shIco = n => (SH_I.find(([k]) => String(n).startsWith(k)) || [0, "🛒"])[1];
 function renderShop(){
-  const gs = shGroups(), all = gs.flatMap(g => g.items), done = all.filter(it => sh.st.done[it.k]).length;
-  $("#sheetIn").innerHTML = `<div class="hd"><h3 class="hic">${ico.cart}Λίστα για ψώνια</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
-    <p class="small muted" style="margin-top:0">${esc(sh.p.title || "")} · για όλη την εβδομάδα, 1 άτομο. Τσέκαρε ό,τι αγόρασες ή έχεις ήδη στο σπίτι.</p>
-    <p class="small"><b>${done} / ${all.length}</b> τσεκαρισμένα</p>
-    ${gs.map(g => (g.items.length || g.own) ? `<div class="sec">${esc(g.n)}</div><ul class="shl">${g.items.map(it => `<li class="${sh.st.done[it.k] ? "ok" : ""}"><label><input type="checkbox" data-shk="${esc(it.k)}" ${sh.st.done[it.k] ? "checked" : ""}><span class="nm">${esc(it.nm)}</span>${it.q ? `<span class="q">${esc(it.q)}</span>` : ""}${g.own ? `<button class="del" type="button" data-shdel="${it.i}" aria-label="Αφαίρεση">✕</button>` : ""}</label></li>`).join("")}</ul>
-      ${g.own ? `<form class="shadd" id="shAdd"><input type="text" id="shTxt" placeholder="Πρόσθεσε κάτι, π.χ. χαρτί κουζίνας" maxlength="80"><button class="btn" type="submit">+</button></form>` : ""}` : "").join("")}
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" type="button" data-shsend style="flex:1">Αποστολή / αντιγραφή</button><button class="btn line" type="button" data-shclr style="flex:1">Ξετσεκάρισμα όλων</button></div>`;
+  const gs = shGroups(), all = gs.flatMap(g => g.items), done = all.filter(it => sh.st.done[it.k]).length, left = all.length - done, pc = all.length ? Math.round(done / all.length * 100) : 0;
+  const row = (it, own) => { const ok = !!sh.st.done[it.k];
+    return `<li class="${ok ? "ok" : ""}"><label><input type="checkbox" data-shk="${esc(it.k)}" ${ok ? "checked" : ""}><span class="cb" aria-hidden="true">${ok ? "✓" : ""}</span><span class="nm">${esc(it.nm)}</span>${it.q ? `<span class="q">${esc(it.q)}</span>` : ""}</label>${own ? `<button class="del" type="button" data-shdel="${it.i}" aria-label="Αφαίρεση ${esc(it.nm)}">${ico.trash}</button>` : ""}</li>`; };
+  $("#sheetIn").innerHTML = `<div class="hd shhd"><div class="sht"><h3 class="hic">${ico.cart}Λίστα για ψώνια</h3><small>${esc(sh.p.title || "")} · όλη η εβδομάδα, 1 άτομο</small></div><button class="x" type="button" aria-label="Κλείσιμο">✕</button>
+      <div class="shbar"><div class="shpb" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><span>${left ? `<b>${left}</b> ακόμη` : "Όλα στο καλάθι!"}</span></div>
+      <div class="shseg" role="group" aria-label="Προβολή"><button type="button" data-shv="all" aria-pressed="${!sh.st.hide}">Όλα (${all.length})</button><button type="button" data-shv="left" aria-pressed="${!!sh.st.hide}">Μου λείπουν (${left})</button></div></div>
+    <form class="shadd" id="shAdd"><input type="text" id="shTxt" placeholder="Πρόσθεσε κάτι δικό σου, π.χ. χαρτί κουζίνας" maxlength="80" aria-label="Πρόσθεσε προϊόν"><button class="btn" type="submit" aria-label="Προσθήκη">+</button></form>
+    ${!left && all.length ? `<div class="shdone">${ico.star}<div><b>Τα πήρες όλα!</b><span>Καλή εβδομάδα και καλή μαγειρική.</span></div></div>` : ""}
+    ${gs.map(g => { if(!g.items.length) return ""; const gd = g.items.filter(it => sh.st.done[it.k]).length, full = gd === g.items.length, col = sh.st.col[g.n] ?? (full && !g.own);
+      let its = [...g.items.filter(it => !sh.st.done[it.k]), ...g.items.filter(it => sh.st.done[it.k])]; if(sh.st.hide) its = its.filter(it => !sh.st.done[it.k]);
+      if(sh.st.hide && !its.length) return "";
+      return `<section class="shg${full ? " full" : ""}"><button type="button" class="shgh" data-shcol="${esc(g.n)}" aria-expanded="${!col}"><span class="shgi">${shIco(g.n)}</span><span class="shgn">${esc(g.n)}</span><span class="shgc">${full ? "✓ όλα" : `${gd}/${g.items.length}`}</span><span class="chev">${col ? "▸" : "▾"}</span></button>
+        ${col ? "" : `<ul class="shl">${its.map(it => row(it, g.own)).join("")}</ul>`}</section>`; }).join("")}
+    ${all.length ? "" : `<p class="small muted">Η λίστα είναι άδεια.</p>`}
+    <div class="shft"><button class="btn" type="button" data-shsend>${ico.chat}<span>Στείλε όσα λείπουν</span></button><button class="link" type="button" data-shclr>Νέα ψώνια: ξετσέκαρε όλα</button></div>`;
 }
 function shText(){ return shGroups().map(g => { const its = g.items.filter(it => !sh.st.done[it.k]); return its.length ? `${g.n}:\n${its.map(it => `- ${it.nm}${it.q ? ` (${it.q})` : ""}`).join("\n")}` : ""; }).filter(Boolean).join("\n\n"); }
-$("#sheetIn").addEventListener("change", e => { if(!sh) return; const k = e.target.dataset.shk; if(k == null) return; if(e.target.checked) sh.st.done[k] = 1; else delete sh.st.done[k]; shSave(); const y = $("#sheetIn").parentElement.scrollTop; renderShop(); $("#sheetIn").parentElement.scrollTop = y; });
+$("#sheetIn").addEventListener("change", e => { if(!sh) return; const k = e.target.dataset.shk; if(k == null) return; if(e.target.checked) sh.st.done[k] = 1; else delete sh.st.done[k]; shSave(); const sc = $("#sheetIn").closest(".in") || $("#sheetIn"), y = sc.scrollTop; renderShop(); sc.scrollTop = y; if(e.target.checked && navigator.vibrate) try{ navigator.vibrate(10); }catch(_){} });
 $("#sheetIn").addEventListener("submit", e => { if(!sh || e.target.id !== "shAdd") return; e.preventDefault(); const v = $("#shTxt").value.trim(); if(!v) return; if(!sh.st.own.includes(v)) sh.st.own.push(v); shSave(); renderShop(); $("#shTxt").focus(); });
 $("#sheetIn").addEventListener("click", async e => {
   if(!sh) return; const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.shdel != null){ e.preventDefault(); const nm = sh.st.own[+b.dataset.shdel]; sh.st.own.splice(+b.dataset.shdel, 1); delete sh.st.done["own|" + nm]; shSave(); renderShop(); return; }
-  if(b.dataset.shclr != null){ if(!confirm("Να ξετσεκαριστούν όλα;")) return; sh.st.done = {}; shSave(); renderShop(); return; }
+  if(b.dataset.shv){ sh.st.hide = b.dataset.shv === "left"; shSave(); renderShop(); return; }
+  if(b.dataset.shcol != null){ const g = b.dataset.shcol, gs = shGroups().find(x => x.n === g), full = gs && gs.items.every(it => sh.st.done[it.k]) && !gs.own, cur0 = sh.st.col[g] ?? full; sh.st.col[g] = !cur0; shSave(); renderShop(); return; }
+  if(b.dataset.shclr != null){ if(!confirm("Να ξετσεκαριστούν όλα για νέα ψώνια;")) return; sh.st.done = {}; sh.st.col = {}; shSave(); renderShop(); return; }
   if(b.dataset.shsend != null){ const t = shText(); if(!t){ toast("Όλα είναι τσεκαρισμένα."); return; }
     try{ if(navigator.share){ await navigator.share({ title: "Λίστα για ψώνια", text: t }); return; } }catch(err){ if(err?.name === "AbortError") return; }
     try{ await navigator.clipboard.writeText(t); toast("Η λίστα αντιγράφηκε."); }catch(_){ toast("Δεν έγινε αντιγραφή."); } }
