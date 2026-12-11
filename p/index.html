@@ -114,6 +114,11 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .gdays i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute)}
 .gdays i.on{background:#7cc49a;color:#fff}.gdays i.cur{outline:2px solid var(--red);outline-offset:1px}
 .gif{background:#F6F1FB;border-radius:10px;padding:7px 10px;margin-top:8px;font-size:14px;line-height:1.4}.gif b{display:inline;font-size:inherit}
+.gl1.own{background:#FCFAFE;margin:0 -16px;padding-left:16px;padding-right:16px}.gown{display:inline-block;font-size:12px;font-weight:700;color:#5b3d86;background:#F0EAF7;border-radius:999px;padding:2px 9px;margin-bottom:5px}
+.gform{border:1.5px solid #e3d8f2;border-radius:14px;padding:12px;margin-top:12px;background:#FAF7FD}.gform .f{display:block;margin-bottom:12px;font-weight:600;font-size:14.5px}
+.gform textarea,.gform input{margin-top:5px}.gnum{display:flex;gap:6px;margin-top:6px}.gnum button{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700}
+.gnum button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.gift{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:4px}.gift span{font-weight:700;color:#5b3d86;font-size:13.5px}.gift input{margin-top:0}
 .gk{font-weight:700;font-size:14px}.gl1.win .gk{color:var(--ok)}
 .gbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gl1 textarea{margin-top:8px}
 .gwin{background:var(--ok-soft);color:var(--ok);font-weight:700;border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
@@ -636,19 +641,34 @@ const mealEmo = m => { const n = String(m).toLowerCase(); return n.includes("π�
 const mTag = m => `<span class="mtag"><span>${mealEmo(m)}</span>${esc(m)}</span>`;
 let tsec = "meals"; const mOpen = new Set();
 /* weekly SMART goals set by Klarita: tick the days you did it */
-let SMART = null; const gNote = new Set();
+let SMART = null; const gNote = new Set(); let gEd = null;
 const monOf = d => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return iso(x); };
 function goalsHTML(dy){
-  const w = monOf(cur), G = F.goals !== false && SMART?.[w]; if(!G?.length) return "";
+  const w = monOf(cur); if(F.goals === false) return "";
+  const mine = getLog(w, "day", "goals")?.list || [], G = [...(SMART?.[w] || []), ...mine.map(g => ({ ...g, own: 1 }))];
   const days = [0, 1, 2, 3, 4, 5, 6].map(k => addD(w, k)), dn = ["Δ", "Τ", "Τ", "Π", "Π", "Σ", "Κ"];
-  return `<article class="card goals"><h3>🎯 Οι στόχοι μου αυτή την εβδομάδα</h3>${G.map(g => {
+  return `<article class="card goals"><h3>🎯 Οι στόχοι μου αυτή την εβδομάδα</h3>${G.length ? "" : `<p class="small muted" style="margin:4px 0 8px">Δεν υπάρχουν στόχοι για αυτή την εβδομάδα. Μπορείς να βάλεις έναν μόνος/η σου.</p>`}${G.map(g => {
     const k = days.filter(d => getLog(d, "day")?.goals?.[g.id]).length, on = !!dy.goals?.[g.id], win = k >= g.n;
-    return `<div class="gl1${win ? " win" : ""}"><b>${esc(g.s)}</b>${g.when ? `<small>🕐 ${esc(g.when)}</small>` : ""}${g.why ? `<small class="gwhy">Γιατί: ${esc(g.why)}</small>` : ""}${g.ifs || g.thn ? `<div class="gif">💡 Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></div>` : ""}
+    return `<div class="gl1${win ? " win" : ""}${g.own ? " own" : ""}">${g.own ? `<span class="gown">✍️ Δικός μου στόχος</span>` : ""}<b>${esc(g.s)}</b>${g.when ? `<small>🕐 ${esc(g.when)}</small>` : ""}${g.why ? `<small class="gwhy">Γιατί: ${esc(g.why)}</small>` : ""}${g.ifs || g.thn ? `<div class="gif">💡 Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></div>` : ""}
       <div class="gpr"><span class="gdays">${days.map((d, j) => `<i class="${getLog(d, "day")?.goals?.[g.id] ? "on" : ""}${d === cur ? " cur" : ""}">${dn[j]}</i>`).join("")}</span><span class="gk">${k} / ${g.n} ${g.n === 1 ? "φορά" : "φορές"}${win ? " 🎉" : ""}</span></div>
       <div class="gbt"><button type="button" class="btn sm${on ? "" : " line"}" data-gdone="${esc(g.id)}" aria-pressed="${on}">${on ? "✓ Έγινε " + (cur === today() ? "σήμερα" : "αυτή τη μέρα") + "!" : "✓ Το έκανα " + (cur === today() ? "σήμερα" : "αυτή τη μέρα")}</button><button type="button" class="link" data-gnote="${esc(g.id)}">💬 ${dy.gnote?.[g.id] ? "Η σημείωσή μου" : "Σημείωση"}</button></div>
       ${gNote.has(g.id) || dy.gnote?.[g.id] ? `<textarea data-gnt="${esc(g.id)}" rows="2" placeholder="Τι βοήθησε ή τι δυσκόλεψε; Αν… τότε θα…">${esc(dy.gnote?.[g.id] || "")}</textarea>` : ""}
-      ${win ? `<p class="gwin">Τα κατάφερες αυτή την εβδομάδα! 👏</p>` : ""}</div>`; }).join("")}</article>`;
+      ${win ? `<p class="gwin">Τα κατάφερες αυτή την εβδομάδα! 👏</p>` : ""}${g.own ? `<div class="gbt" style="margin-top:6px"><button type="button" class="link" data-gedit="${esc(g.id)}">✎ Αλλαγή</button><button type="button" class="link danger" data-gdel="${esc(g.id)}">🗑 Διαγραφή</button></div>` : ""}</div>`; }).join("")}
+    ${gEd ? goalFormHTML() : mine.length < 3 ? `<button class="btn block line" type="button" data-gnew style="margin-top:10px">+ Βάλε δικό σου στόχο</button>` : ""}</article>`;
 }
+function goalFormHTML(){
+  const g = gEd.g;
+  return `<form class="gform" data-gform><div class="sec" style="margin-top:0">${gEd.i < 0 ? "Νέος δικός μου στόχος" : "Αλλαγή στόχου"}</div>
+    <p class="small muted" style="margin:0 0 10px">Ένας μικρός, συγκεκριμένος στόχος που ξέρεις ότι μπορείς να πετύχεις.</p>
+    <label class="f">Τι ακριβώς θα κάνω;<textarea name="s" rows="2" placeholder="π.χ. Θα τρώω ένα φρούτο στο απογευματινό">${esc(g.s || "")}</textarea></label>
+    <div class="f">Πόσες φορές αυτή την εβδομάδα;<div class="gnum">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" data-gn="${n}" aria-pressed="${g.n === n}">${n}</button>`).join("")}</div></div>
+    <label class="f">Πότε / σε ποια στιγμή της μέρας;<input name="when" value="${esc(g.when || "")}" placeholder="π.χ. στο διάλειμμα στις 11:00"></label>
+    <div class="f">Αν κάτι με εμποδίσει… <span class="muted small">(προαιρετικό)</span>
+      <div class="gift"><span>Αν</span><input name="ifs" value="${esc(g.ifs || "")}" placeholder="π.χ. είμαι πολύ κουρασμένη"><span>τότε θα</span><input name="thn" value="${esc(g.thn || "")}" placeholder="π.χ. κάνω μόνο 10 λεπτά"></div></div>
+    <div class="cnav"><button class="btn line" type="button" data-gcancel>Άκυρο</button><button class="btn" type="submit" style="flex:1">Αποθήκευση ✓</button></div></form>`;
+}
+function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
+function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
 function renderToday(){
   const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
@@ -713,6 +733,13 @@ $("#vToday").addEventListener("click", e => {
   const t = e.target.closest("button"); if(!t) return; const ds = t.dataset;
   if(ds.day != null){ cur = ds.day === "0" ? today() : addD(cur, +ds.day); renderToday(); return; }
   if(ds.gdone){ const dy = { ...(getLog(cur, "day") || {}) }, g = { ...(dy.goals || {}) }; if(g[ds.gdone]) delete g[ds.gdone]; else g[ds.gdone] = 1; dy.goals = g; putLog(cur, "day", "", clean(dy)); renderToday(); return; }
+  if(ds.gnew != null){ gEd = { i: -1, g: { id: "m" + Date.now().toString(36), s: "", n: 3, when: "", ifs: "", thn: "" } }; renderToday(); document.querySelector("[data-gform] textarea")?.focus(); return; }
+  if(ds.gcancel != null){ gEd = null; renderToday(); return; }
+  if(ds.gn){ gRead(); gEd.g.n = +ds.gn; renderToday(); return; }
+  if(ds.gedit || ds.gdel){ const w = monOf(cur), list = [...(getLog(w, "day", "goals")?.list || [])], i = list.findIndex(g => g.id === (ds.gedit || ds.gdel));
+    if(i < 0) return;
+    if(ds.gedit){ gEd = { i, g: { ...list[i] } }; renderToday(); return; }
+    if(!confirm("Να διαγραφεί ο στόχος;")) return; list.splice(i, 1); gSaveList(list); renderToday(); return; }
   if(ds.gnote){ if(gNote.has(ds.gnote)) gNote.delete(ds.gnote); else gNote.add(ds.gnote); renderToday(); document.querySelector(`[data-gnt="${CSS.escape(ds.gnote)}"]`)?.focus(); return; }
   if(ds.tsec){ tsec = ds.tsec; renderToday(); return; }
   if(ds.mopen){ mOpen.add(cur + "|" + ds.mopen); renderToday(); document.getElementById("m-" + ds.mopen)?.scrollIntoView({ block: "nearest" }); return; }
@@ -1038,6 +1065,11 @@ $("#vProg").addEventListener("click", async e => {
   if(b.dataset.bedit){ bEdit = b.dataset.bedit; renderProg(); const f = $("#bForm"), v = getLog(bEdit, "body") || {}; f.day.value = bEdit; for(const [k] of BODY) if(v[k] != null) f[k].value = fmt(v[k]); f.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if(b.dataset.bcancel != null){ bEdit = null; renderProg(); return; }
   if(b.dataset.bdel){ if(!confirm("Να διαγραφεί η μέτρηση της " + dShort(b.dataset.bdel) + ";")) return; await putLog(b.dataset.bdel, "body", "", null, true); renderProg(); }
+});
+$("#vToday").addEventListener("submit", e => {
+  if(!e.target.matches("[data-gform]")) return; e.preventDefault(); gRead(); const g = gEd.g; g.s = g.s.trim(); if(!g.s){ e.target.s.focus(); return; }
+  for(const k of ["when", "ifs", "thn"]) g[k] = (g[k] || "").trim();
+  const w = monOf(cur), list = [...(getLog(w, "day", "goals")?.list || [])]; if(gEd.i < 0) list.push(g); else list[gEd.i] = g; gEd = null; gSaveList(list); renderToday(); toast("Ο στόχος αποθηκεύτηκε.");
 });
 $("#vProg").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, day = f.day.value || today(), o = bEdit ? {} : { ...(getLog(day, "body") || {}) }; let any = false;

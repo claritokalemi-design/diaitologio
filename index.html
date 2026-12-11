@@ -326,6 +326,7 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .gsmrow{display:grid;grid-template-columns:30px 1fr;gap:10px;margin-bottom:12px}.gsmrow .gsml{width:28px;height:28px;font-size:14px}
 .gsmlab{font-weight:700;font-size:14px;margin-bottom:5px}.gsmhint{font-size:12.5px;color:var(--mute);margin-top:4px}
 .gsmrow textarea,.gsmrow input{width:100%;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.gsmownh{margin:16px 0 8px;font-size:14px;color:#5b3d86}.gsmg.own{border-left-color:#a58bd0;background:#FCFAFE}.gsmg.own .gsmn{background:#F0EAF7}
 .gsmift{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}.gsmift span{font-weight:700;color:#5b3d86;font-size:13.5px}
 .gsml.gsmif.on{background:#F0EAF7;color:#5b3d86}.gsmifd{background:#F6F1FB;border-radius:8px;padding:4px 8px}
 .gsmnum{display:flex;flex-wrap:wrap;gap:5px}.gsmfa{display:flex;gap:8px;flex-wrap:wrap}
@@ -4422,7 +4423,7 @@ function ptlLogsHTML(){
     h += `<div class="ptbox"><b>Μετρήσεις</b>${ch != null ? ` <span class="msg" style="display:inline">· βάρος ${ch > 0 ? "+" : ""}${ptlN(ch)} kg από ${esc(fmtDate(w[0].day))}</span>` : ""}${svg}
       <table class="pttab"><tr><th>Ημ/νία</th>${have.map(b => `<th>${b[1]} (${b[2]})</th>`).join("")}</tr>${[...body].reverse().slice(0, 12).map(r => `<tr><td>${esc(fmtDate(r.day))}</td>${have.map(b => `<td>${ptlN(r.data[b[0]])}</td>`).join("")}</tr>`).join("")}</table></div>`;
   }
-  const byDay = new Map(); for(const r of L){ if(r.kind === "body") continue; (byDay.get(r.day) || byDay.set(r.day, []).get(r.day)).push(r); }
+  const byDay = new Map(); for(const r of L){ if(r.kind === "body" || (r.kind === "day" && r.key)) continue; (byDay.get(r.day) || byDay.set(r.day, []).get(r.day)).push(r); }
   const days = [...byDay.keys()].filter(d => d > iso(today)).sort().reverse(); for(let i = 0; i < ptl.days; i++){ const d = new Date(today); d.setDate(d.getDate() - i); days.push(iso(d)); }
   const S = { ok: ["✓", "ptok", "όπως το πλάνο"], swap: ["⇄", "ptsw", "άλλαξε"], skip: ["✕", "ptsk", "παρέλειψε"] };
   let any = false;
@@ -4815,7 +4816,8 @@ const gsmAll = cid => cards.get(cid)?.smart || {};
 const gsmDays = w => [0, 1, 2, 3, 4, 5, 6].map(k => addDays(w, k));
 const gSM_L = [["S", "Συγκεκριμένος"], ["M", "Μετρήσιμος"], ["A", "Εφικτός"], ["R", "Σχετικός"], ["T", "Χρονικά ορισμένος"]];
 const gsmOk = g => ({ S: (g.s || "").trim().length > 8, M: g.n > 0, A: g.conf >= 7, R: !!(g.why || "").trim(), T: !!(g.when || "").trim() });
-function gsmLogs(){ return ptl.cid === openClient && ptl.logs ? ptl.logs.filter(r => r.kind === "day") : null; }
+function gsmLogs(){ return ptl.cid === openClient && ptl.logs ? ptl.logs.filter(r => r.kind === "day" && !r.key) : null; }
+const gsmOwn = w => ptl.cid === openClient && ptl.logs ? ptl.logs.find(r => r.kind === "day" && r.key === "goals" && r.day === w)?.data?.list || [] : [];
 function gsmHTML(cid){
   const c = cards.get(cid); if(!c) return `<div class="msg">…</div>`;
   const wk = gsmAll(cid)[gsmWeek] || [], days = gsmDays(gsmWeek), L = gsmLogs(), dn = ["Δ", "Τ", "Τ", "Π", "Π", "Σ", "Κ"];
@@ -4829,6 +4831,10 @@ function gsmHTML(cid){
       <div class="gsmletters">${gSM_L.map(([l, t]) => `<span class="${ok[l] ? "on" : ""}" title="${t}">${l}</span>`).join("")}</div>
       <dl class="pdl"><dt>Πόσο συχνά</dt><dd>${g.n} ${g.n === 1 ? "φορά" : "φορές"} την εβδομάδα</dd>${g.when ? `<dt>Πότε / πού</dt><dd>${esc(g.when)}</dd>` : ""}${g.why ? `<dt>Γιατί</dt><dd>${esc(g.why)}</dd>` : ""}${g.ifs || g.thn ? `<dt>Αν… τότε…</dt><dd class="gsmifd">Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></dd>` : ""}${g.conf ? `<dt>Σιγουριά</dt><dd>${g.conf}/10${g.conf < 7 ? ` <span class="gsmwarn">— ίσως πιο εύκολο;</span>` : ""}</dd>` : ""}</dl>
       ${L ? `<div class="gsmprog"><span class="gsmdays">${days.map((d, j) => `<i class="${done(g, d) ? "on" : ""}" title="${fmtDate(d)}">${dn[j]}</i>`).join("")}</span><b class="${k >= g.n ? "ok" : ""}">${k} / ${g.n}${k >= g.n ? " 🎉" : ""}</b></div>${notes(g)}` : app ? `<p class="gsmtip">Άνοιξε την καρτέλα «Εφαρμογή & καταγραφές» για να φορτώσουν οι καταγραφές.</p>` : ""}</article>`; }).join("");
+  const own = gsmOwn(gsmWeek);
+  if(own.length) h += `<h4 class="gsmownh">✍️ Στόχοι που έβαλε μόνος/η του ο πελάτης</h4>` + own.map(g => { const k = L ? days.filter(d => done(g, d)).length : 0;
+    return `<article class="gsmg own"><div class="gsmt"><span class="gsmn">✍️</span><b>${esc(g.s)}</b></div><dl class="pdl"><dt>Πόσο συχνά</dt><dd>${g.n} ${g.n === 1 ? "φορά" : "φορές"} την εβδομάδα</dd>${g.when ? `<dt>Πότε / πού</dt><dd>${esc(g.when)}</dd>` : ""}${g.ifs || g.thn ? `<dt>Αν… τότε…</dt><dd class="gsmifd">Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></dd>` : ""}</dl>
+      <div class="gsmprog"><span class="gsmdays">${days.map((d, j) => `<i class="${done(g, d) ? "on" : ""}" title="${fmtDate(d)}">${dn[j]}</i>`).join("")}</span><b class="${k >= g.n ? "ok" : ""}">${k} / ${g.n}${k >= g.n ? " 🎉" : ""}</b></div>${notes(g)}</article>`; }).join("");
   if(gsmEd) h += gsmFormHTML();
   else h += `<button class="btn" type="button" data-gsmnew${wk.length >= 3 ? ` title="Προτείνονται έως 3 στόχοι"` : ""}>+ Νέος στόχος${wk.length >= 3 ? " (ήδη 3)" : ""}</button>`;
   if(gsmMsg) h += `<div class="msg" style="display:block;margin-top:8px">${esc(gsmMsg)}</div>`;
