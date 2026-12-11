@@ -326,6 +326,8 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .gsmrow{display:grid;grid-template-columns:30px 1fr;gap:10px;margin-bottom:12px}.gsmrow .gsml{width:28px;height:28px;font-size:14px}
 .gsmlab{font-weight:700;font-size:14px;margin-bottom:5px}.gsmhint{font-size:12.5px;color:var(--mute);margin-top:4px}
 .gsmrow textarea,.gsmrow input{width:100%;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.gsmift{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}.gsmift span{font-weight:700;color:#5b3d86;font-size:13.5px}
+.gsml.gsmif.on{background:#F0EAF7;color:#5b3d86}.gsmifd{background:#F6F1FB;border-radius:8px;padding:4px 8px}
 .gsmnum{display:flex;flex-wrap:wrap;gap:5px}.gsmfa{display:flex;gap:8px;flex-wrap:wrap}
 #cliPage[data-sub=kartela] .plans,#cliPage[data-sub=kartela] .sect,#cliPage[data-sub=kartela] #ptlSec,#cliPage[data-sub=kartela] #nbc{display:none}
 #cliPage[data-sub=efarmogi] .plans,#cliPage[data-sub=efarmogi] .sect,#cliPage[data-sub=efarmogi] #cardSec,#cliPage[data-sub=efarmogi] #nbc{display:none}
@@ -4825,7 +4827,7 @@ function gsmHTML(cid){
   h += wk.map((g, i) => { const ok = gsmOk(g), k = L ? days.filter(d => done(g, d)).length : null;
     return `<article class="gsmg"><div class="gsmt"><span class="gsmn">${i + 1}</span><b>${esc(g.s)}</b><span class="gsmacts"><button class="lk" type="button" data-gsme="${i}">✎ Αλλαγή</button><button class="lk" type="button" data-gsmc="${i}" title="Αντιγραφή στην επόμενη εβδομάδα">↻ Και την επόμενη</button><button class="lk danger" type="button" data-gsmd="${i}">🗑</button></span></div>
       <div class="gsmletters">${gSM_L.map(([l, t]) => `<span class="${ok[l] ? "on" : ""}" title="${t}">${l}</span>`).join("")}</div>
-      <dl class="pdl"><dt>Πόσο συχνά</dt><dd>${g.n} ${g.n === 1 ? "φορά" : "φορές"} την εβδομάδα</dd>${g.when ? `<dt>Πότε / πού</dt><dd>${esc(g.when)}</dd>` : ""}${g.why ? `<dt>Γιατί</dt><dd>${esc(g.why)}</dd>` : ""}${g.conf ? `<dt>Σιγουριά</dt><dd>${g.conf}/10${g.conf < 7 ? ` <span class="gsmwarn">— ίσως πιο εύκολο;</span>` : ""}</dd>` : ""}</dl>
+      <dl class="pdl"><dt>Πόσο συχνά</dt><dd>${g.n} ${g.n === 1 ? "φορά" : "φορές"} την εβδομάδα</dd>${g.when ? `<dt>Πότε / πού</dt><dd>${esc(g.when)}</dd>` : ""}${g.why ? `<dt>Γιατί</dt><dd>${esc(g.why)}</dd>` : ""}${g.ifs || g.thn ? `<dt>Αν… τότε…</dt><dd class="gsmifd">Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></dd>` : ""}${g.conf ? `<dt>Σιγουριά</dt><dd>${g.conf}/10${g.conf < 7 ? ` <span class="gsmwarn">— ίσως πιο εύκολο;</span>` : ""}</dd>` : ""}</dl>
       ${L ? `<div class="gsmprog"><span class="gsmdays">${days.map((d, j) => `<i class="${done(g, d) ? "on" : ""}" title="${fmtDate(d)}">${dn[j]}</i>`).join("")}</span><b class="${k >= g.n ? "ok" : ""}">${k} / ${g.n}${k >= g.n ? " 🎉" : ""}</b></div>${notes(g)}` : app ? `<p class="gsmtip">Άνοιξε την καρτέλα «Εφαρμογή & καταγραφές» για να φορτώσουν οι καταγραφές.</p>` : ""}</article>`; }).join("");
   if(gsmEd) h += gsmFormHTML();
   else h += `<button class="btn" type="button" data-gsmnew${wk.length >= 3 ? ` title="Προτείνονται έως 3 στόχοι"` : ""}>+ Νέος στόχος${wk.length >= 3 ? " (ήδη 3)" : ""}</button>`;
@@ -4841,9 +4843,12 @@ function gsmFormHTML(){
     ${row("A", "Πόσο σίγουρος/η νιώθει ότι θα τα καταφέρει; (1–10)", `<div class="gsmnum">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" class="dchip" data-gsmcf="${n}" aria-pressed="${g.conf === n}">${n}</button>`).join("")}</div>`, g.conf && g.conf < 7 ? `<b class="gsmwarn">Κάτω από 7: κάν' τον πιο εύκολο (λιγότερες φορές ή πιο μικρό βήμα).</b>` : "Ρώτησέ τον/την στη συνεδρία. Στόχος: 7 και πάνω.")}
     ${row("R", "Γιατί είναι σημαντικό για εκείνον/η;", `<input name="why" value="${esc(g.why || "")}" placeholder="π.χ. για να μην πεινάω τόσο το βράδυ">`)}
     ${row("T", "Πότε / σε ποια στιγμή της μέρας;", `<input name="when" value="${esc(g.when || "")}" placeholder="π.χ. στο διάλειμμα στις 11:00">`, `Ισχύει για την εβδομάδα ${fmtDate(gsmWeek).slice(0, 5)} – ${fmtDate(addDays(gsmWeek, 6))}.`)}
+    <div class="gsmrow"><span class="gsml gsmif ${(g.ifs || "").trim() && (g.thn || "").trim() ? "on" : ""}">⇢</span><div><div class="gsmlab">Σχέδιο «Αν… τότε…» για το πιο πιθανό εμπόδιο</div>
+      <div class="gsmift"><span>Αν</span><input name="ifs" value="${esc(g.ifs || "")}" placeholder="π.χ. δεν έχω λαχανικά στο σπίτι"><span>τότε θα</span><input name="thn" value="${esc(g.thn || "")}" placeholder="π.χ. ρίξω κατεψυγμένα λαχανικά στο τηγάνι"></div>
+      <div class="gsmhint">Ρώτα: «Τι μπορεί να σε εμποδίσει; Τι θα κάνεις τότε;» Ένα έτοιμο σχέδιο «Αν… τότε…» κάνει πιο πιθανό να γίνει ο στόχος.</div></div></div>
     <div class="gsmfa"><button class="btn" type="submit">Αποθήκευση${ptl.cli && ptl.cid === openClient ? " & αποστολή στην εφαρμογή" : ""}</button><button class="btn ghost" type="button" data-gsmx="cancel">Άκυρο</button></div></form>`;
 }
-function gsmRead(){ const f = $("[data-gsmform]"); if(!f || !gsmEd) return; gsmEd.g.s = f.s.value; gsmEd.g.why = f.why.value; gsmEd.g.when = f.when.value; }
+function gsmRead(){ const f = $("[data-gsmform]"); if(!f || !gsmEd) return; gsmEd.g.s = f.s.value; gsmEd.g.why = f.why.value; gsmEd.g.when = f.when.value; gsmEd.g.ifs = f.ifs.value; gsmEd.g.thn = f.thn.value; }
 function gsmDecorate(){
   if(!db || !openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return;
   if(gsmFor !== openClient){ gsmFor = openClient; gsmEd = null; gsmMsg = ""; gsmWeek = gsmMon(gsmIso(new Date())); }
@@ -4875,10 +4880,10 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => {
   if(!e.target.closest("[data-gsmform]")) return; e.preventDefault(); gsmRead(); const g = gsmEd.g; if(!(g.s || "").trim()){ e.target.s.focus(); return; }
-  const cid = openClient, all = { ...gsmAll(cid) }, wk = [...(all[gsmWeek] || [])]; g.s = g.s.trim(); g.why = g.why.trim(); g.when = g.when.trim();
+  const cid = openClient, all = { ...gsmAll(cid) }, wk = [...(all[gsmWeek] || [])]; g.s = g.s.trim(); g.why = g.why.trim(); g.when = g.when.trim(); g.ifs = (g.ifs || "").trim(); g.thn = (g.thn || "").trim();
   if(gsmEd.i < 0) wk.push(g); else wk[gsmEd.i] = g; all[gsmWeek] = wk; gsmEd = null; gsmSave(cid, all, "Ο στόχος αποθηκεύτηκε");
 });
-document.addEventListener("input", e => { if(e.target.closest("[data-gsmform]")){ gsmRead(); const ok = gsmOk(gsmEd.g); document.querySelectorAll(".gsmrow").forEach((r, i) => r.querySelector(".gsml").classList.toggle("on", ok[gSM_L[i][0]])); } });
+document.addEventListener("input", e => { if(e.target.closest("[data-gsmform]")){ gsmRead(); const ok = gsmOk(gsmEd.g); document.querySelectorAll(".gsmrow").forEach((r, i) => i < 5 ? r.querySelector(".gsml").classList.toggle("on", ok[gSM_L[i][0]]) : r.querySelector(".gsml").classList.toggle("on", !!(gsmEd.g.ifs.trim() && gsmEd.g.thn.trim()))); } });
 { const _smRCP = renderClientPage; renderClientPage = function(){ _smRCP(); gsmDecorate(); }; }
 { const _smCD = cardDecorate; cardDecorate = function(){ _smCD(); gsmDecorate(); }; }
 /* client page: three sub-tabs so the page is not one long scroll */

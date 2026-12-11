@@ -113,6 +113,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .gpr{display:flex;align-items:center;gap:10px;margin:10px 0 8px;flex-wrap:wrap}.gdays{display:flex;gap:4px}
 .gdays i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--chip);color:var(--mute)}
 .gdays i.on{background:#7cc49a;color:#fff}.gdays i.cur{outline:2px solid var(--red);outline-offset:1px}
+.gif{background:#F6F1FB;border-radius:10px;padding:7px 10px;margin-top:8px;font-size:14px;line-height:1.4}.gif b{display:inline;font-size:inherit}
 .gk{font-weight:700;font-size:14px}.gl1.win .gk{color:var(--ok)}
 .gbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gl1 textarea{margin-top:8px}
 .gwin{background:var(--ok-soft);color:var(--ok);font-weight:700;border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
@@ -642,10 +643,10 @@ function goalsHTML(dy){
   const days = [0, 1, 2, 3, 4, 5, 6].map(k => addD(w, k)), dn = ["Δ", "Τ", "Τ", "Π", "Π", "Σ", "Κ"];
   return `<article class="card goals"><h3>🎯 Οι στόχοι μου αυτή την εβδομάδα</h3>${G.map(g => {
     const k = days.filter(d => getLog(d, "day")?.goals?.[g.id]).length, on = !!dy.goals?.[g.id], win = k >= g.n;
-    return `<div class="gl1${win ? " win" : ""}"><b>${esc(g.s)}</b>${g.when ? `<small>🕐 ${esc(g.when)}</small>` : ""}${g.why ? `<small class="gwhy">Γιατί: ${esc(g.why)}</small>` : ""}
+    return `<div class="gl1${win ? " win" : ""}"><b>${esc(g.s)}</b>${g.when ? `<small>🕐 ${esc(g.when)}</small>` : ""}${g.why ? `<small class="gwhy">Γιατί: ${esc(g.why)}</small>` : ""}${g.ifs || g.thn ? `<div class="gif">💡 Αν <b>${esc(g.ifs || "…")}</b>, τότε θα <b>${esc(g.thn || "…")}</b></div>` : ""}
       <div class="gpr"><span class="gdays">${days.map((d, j) => `<i class="${getLog(d, "day")?.goals?.[g.id] ? "on" : ""}${d === cur ? " cur" : ""}">${dn[j]}</i>`).join("")}</span><span class="gk">${k} / ${g.n} ${g.n === 1 ? "φορά" : "φορές"}${win ? " 🎉" : ""}</span></div>
       <div class="gbt"><button type="button" class="btn sm${on ? "" : " line"}" data-gdone="${esc(g.id)}" aria-pressed="${on}">${on ? "✓ Έγινε " + (cur === today() ? "σήμερα" : "αυτή τη μέρα") + "!" : "✓ Το έκανα " + (cur === today() ? "σήμερα" : "αυτή τη μέρα")}</button><button type="button" class="link" data-gnote="${esc(g.id)}">💬 ${dy.gnote?.[g.id] ? "Η σημείωσή μου" : "Σημείωση"}</button></div>
-      ${gNote.has(g.id) || dy.gnote?.[g.id] ? `<textarea data-gnt="${esc(g.id)}" rows="2" placeholder="Τι βοήθησε ή τι δυσκόλεψε;">${esc(dy.gnote?.[g.id] || "")}</textarea>` : ""}
+      ${gNote.has(g.id) || dy.gnote?.[g.id] ? `<textarea data-gnt="${esc(g.id)}" rows="2" placeholder="Τι βοήθησε ή τι δυσκόλεψε; Αν… τότε θα…">${esc(dy.gnote?.[g.id] || "")}</textarea>` : ""}
       ${win ? `<p class="gwin">Τα κατάφερες αυτή την εβδομάδα! 👏</p>` : ""}</div>`; }).join("")}</article>`;
 }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
