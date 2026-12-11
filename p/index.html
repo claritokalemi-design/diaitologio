@@ -315,7 +315,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 (() => {
 const CFG = { url: "https://wzrrohbdghzodolllzfa.supabase.co", key: "sb_publishable_g2IUcMe1smY9QT4zVuGImQ_AHuBdEfV", bucket: "portal" };
 const CONSENT_V = "2026-11-v2";
-const sb = window.__portalSb || supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+const sb = window.__portalSb || supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "kk-client-auth" } });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -401,7 +401,7 @@ function show(id){ for(const s of ["boot", "auth", "pw", "nolink", "consent", "m
 /* ---------------- auth ---------------- */
 let aMode = "in";
 /* Εγγραφή μόνο με προσωπικό σύνδεσμο πρόσκλησης (?invite=…) από την Klarita */
-const INVITE = (new URLSearchParams(location.search).get("invite") || "").trim();
+const QS = new URLSearchParams(location.search), INVITE = (QS.get("invite") || "").trim(), NEXT = /^istoriko$/.test(QS.get("next") || "") ? "istoriko" : "";
 function setMode(m){
   if(m === "up" && !INVITE) m = "in";
   aMode = m;
@@ -420,7 +420,7 @@ $("#aForgot").addEventListener("click", () => setMode(aMode === "forgot" ? "in" 
 $("#aForm").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target, m = $("#aMsg"), email = f.e.value.trim().toLowerCase(); m.className = "msg";
   if(!/^\S+@\S+\.\S+$/.test(email)){ m.textContent = "Γράψε ένα σωστό email."; return; }
-  const redirect = location.origin + location.pathname;
+  const redirect = location.origin + location.pathname + (NEXT ? "?next=" + NEXT : "");
   $("#aBtn").disabled = true; m.textContent = "…";
   try{
     if(aMode === "forgot"){
@@ -504,14 +504,27 @@ async function start(u){
   try{ await startInner(u); }
   catch(err){ console.error(err); $("#boot").innerHTML = `<div class="card" style="max-width:360px;text-align:center"><p>Κάτι δεν πήγε καλά κατά τη φόρτωση.</p><button class="btn block" type="button" onclick="location.reload()">Δοκίμασε ξανά</button><button class="link" type="button" data-out>Αποσύνδεση</button></div>`; show("boot"); }
 }
+function noLink(u){
+  const em = QS.get("e") || "";
+  $("#nolink .card").innerHTML = INVITE ? `<img class="logo" src="logo.png" alt=""><h1>Σχεδόν έτοιμο</h1>
+    <p class="sub">Αυτή τη στιγμή είσαι συνδεδεμένος/η ως <b>${esc(u.email || "")}</b>${em && em.toLowerCase() !== (u.email || "").toLowerCase() ? `, ενώ η πρόσκληση είναι για <b>${esc(em)}</b>` : ""}. Πάτα παρακάτω για να συνεχίσεις με την πρόσκλησή σου.</p>
+    <button class="btn block" type="button" id="nlSwitch">Συνέχεια με την πρόσκληση</button>`
+    : `<img class="logo" src="logo.png" alt=""><h1>Δεν βρέθηκε φάκελος</h1><p class="sub">Ο λογαριασμός <b>${esc(u.email || "")}</b> δεν έχει συνδεθεί ακόμη με φάκελο. Άνοιξε τον προσωπικό σύνδεσμο που σου έστειλε η Klarita, ή γράψε της για νέο σύνδεσμο.</p><button class="btn block ghost" type="button" data-out>Αποσύνδεση</button>`;
+  show("nolink");
+  $("#nlSwitch")?.addEventListener("click", async () => { await sb.auth.signOut({ scope: "local" }); show("auth"); setMode("up"); if(em) $("#aForm").e.value = em; $("#aForm").p.focus(); });
+}
 async function startInner(u){
   user = u; show("boot");
   const { data, error } = await sb.from("portal_clients").select("*").eq("uid", u.id).maybeSingle();
-  if(error || !data){ show("nolink"); return; }
+  if(!error && !data && INVITE){ try{ const r = await sb.rpc("portal_claim_invite", { t: INVITE }); if(r.data === true) return startInner(u); }catch(_){} }
+  if(error || !data){ noLink(u); return; }
   me = data;
   if(!me.consent_at){ show("consent"); return; }
   if(!(await mfaGate())) return;
-  await loadAll(); show("app"); render();
+  await loadAll(); show("app");
+  if(NEXT === "istoriko" && F.intake && !intake.at){ view = "Intake"; inSec = 0; }
+  if(NEXT) history.replaceState(null, "", location.pathname);
+  render();
 }
 $("#cForm").addEventListener("submit", async e => {
   e.preventDefault(); if(!e.target.ok.checked){ $("#cMsg").textContent = "Χρειάζεται να τσεκάρεις τη συγκατάθεση."; return; }

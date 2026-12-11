@@ -252,3 +252,20 @@ as $$ declare i public.portal_invites; begin
   end if;
   return new;
 end $$;
+
+-- Πρόσκληση για email που έχει ήδη λογαριασμό: σύνδεση του λογαριασμού με τον φάκελο
+-- (μόνο με τον σωστό σύνδεσμο πρόσκλησης και μόνο για το ίδιο email)
+create or replace function public.portal_claim_invite(t text) returns boolean language plpgsql security definer set search_path = public, auth
+as $$ declare i public.portal_invites; em text; begin
+  if auth.uid() is null or t is null or length(t) < 32 then return false; end if;
+  if exists (select 1 from public.portal_admins where uid = auth.uid()) then return false; end if;
+  select lower(email) into em from auth.users where id = auth.uid();
+  select * into i from public.portal_invites where token = t and email = em;
+  if not found then return false; end if;
+  delete from public.portal_clients where client_id = i.client_id or uid = auth.uid();
+  insert into public.portal_clients (uid, client_id, email, name) values (auth.uid(), i.client_id, em, i.name);
+  update public.portal_invites set token = null where email = em;
+  return true;
+end $$;
+revoke execute on function public.portal_claim_invite(text) from public, anon;
+grant execute on function public.portal_claim_invite(text) to authenticated;
