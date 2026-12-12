@@ -716,6 +716,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptk{color:var(--mute);font-weight:600}.ptm i{color:var(--ink)}
 .ptsw2{background:#FFF4DA;color:#6b4a00;border-radius:6px;padding:0 6px}
 .ptph{display:flex;gap:6px;flex-wrap:wrap;width:100%}.ptph img{width:72px;height:72px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:var(--chip)}
+.pta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.pta>div{background:var(--chip);border-radius:12px;padding:10px 14px}.pta small{display:block;font-size:12px;color:var(--mute);font-weight:600}.pta b{display:block;font-size:15.5px;font-weight:800;word-break:break-word}.pta b.ok{color:#2E7D4F}.pta b.wt{color:#A86A00}
+.ptbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ptgrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px}
+.ptg{background:var(--k1);border:1px solid var(--k2);border-radius:14px;padding:10px 14px;color:var(--k3)}.ptg h4{margin:0 0 4px;font-size:14.5px;font-weight:800;display:flex;gap:7px;align-items:center}
+.ptsw{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--k2) 45%,transparent);cursor:pointer;font-size:14px;font-weight:700}.ptsw:first-of-type{border-top:0}
+.ptg .ptsw,.ptg .ptsw span{color:var(--k3)}.ptsw span{flex:1}.ptsw span i{display:block;font-style:normal;font-size:12px;font-weight:500;color:var(--k4)}
+.ptsw input{appearance:none;-webkit-appearance:none;flex:none;width:40px;height:23px;border-radius:999px;background:color-mix(in srgb,var(--k2) 40%,var(--surface));position:relative;cursor:pointer;transition:background .15s;margin:0}
+.ptsw input::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.ptsw input:checked{background:var(--k4)}.ptsw input:checked::after{left:20px}.ptsw input:focus-visible{outline:2px solid var(--k4);outline-offset:2px}
+.ptsw a{font-size:12px;font-weight:700;color:var(--k4)}
+.ptfh{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ptfh b{font-size:15px;font-weight:800}.ptfh span{font-size:12.5px;color:var(--mute);font-weight:600}
+.ptdz{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}.ptdz>span{flex:1;min-width:200px}
 .ptfeat{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
 .ptfeat label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.ptfeat input{accent-color:var(--red);width:16px;height:16px}
 .ptday2{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px;overflow:hidden}
@@ -4367,20 +4380,29 @@ function ptlStatus(){
 }
 function ptlSectionHTML(c){
   const email = ptl.cli?.email || ptl.inv?.email || "";
-  let h = `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3><div>${ptl.ld && !ptl.inv && !ptl.cli ? `<span class="msg" style="display:inline">…</span>` : ptlStatus()}</div></div>`;
+  const st = ptl.ld && !ptl.inv && !ptl.cli ? null : ptl.cli?.consent_at ? ["ok", "● Ενεργή"] : ptl.cli ? ["wt", "● Περιμένει συγκατάθεση"] : ptl.inv ? ["wt", "● Πρόσκληση στάλθηκε"] : ["", "Χωρίς εφαρμογή ακόμη"];
+  let h = `<div class="pthd"><h3>${ic("open")}Εφαρμογή πελάτη</h3></div>`;
+  if(!st) h += `<div class="msg">…</div>`;
+  else h += `<div class="pta"><div><small>Κατάσταση</small><b class="${st[0]}">${st[1]}</b></div>${email ? `<div><small>Email</small><b>${esc(email)}</b></div>` : ""}${ptl.cli?.consent_at ? `<div><small>Συγκατάθεση</small><b>${esc(fmtDate(ptl.cli.consent_at))}</b></div><div><small>Σύνδεση 2 βημάτων</small><b class="${ptl.mfa ? "ok" : "wt"}">${ptl.mfa === true ? "✓ Ενεργή" : ptl.mfa === false ? "Όχι ακόμη" : "—"}</b></div>` : ""}</div>`;
   if(!ptl.inv && !ptl.cli){
-    h += `<div class="actions"><button class="btn sm" type="button" data-ob="invite">Πρόσκληση στην εφαρμογή & ερωτηματολόγιο</button></div>`;
+    h += `<div class="ptbtns"><button class="btn" type="button" data-ob="invite">Πρόσκληση στην εφαρμογή & ερωτηματολόγιο</button></div>`;
   } else {
-    h += `<div class="actions">${ptl.cli?.consent_at ? `<button class="btn sm" type="button" data-ptl="logs" aria-expanded="${ptl.open}">${ic("eye")}${ptl.open ? "Κλείσιμο καταγραφών" : "Καταγραφές πελάτη"}</button>` : ""}
-      <button class="btn sm ghost" type="button" data-ob="auto">✉ Μήνυμα στον πελάτη</button>
-      ${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}
-      <button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
+    h += `<div class="ptbtns">${ptl.cli?.consent_at ? `<button class="btn" type="button" data-ptl="logs" aria-expanded="${ptl.open}">${ic("eye")}${ptl.open ? "Κλείσιμο καταγραφών" : "Δες τις καταγραφές"}</button>` : ""}
+      <button class="btn ghost" type="button" data-ob="auto">✉ Μήνυμα στον πελάτη</button></div>`;
     if(ptl.msg){ h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`; ptl.msgShown = true; }
   }
-  if(ptl.feat) h += `<div class="ptfeat"><span class="ptk">Τι βλέπει και τι καταγράφει:</span>${PTL_F.map(([k, l]) => `<label><input type="checkbox" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""}>${l}</label>${k === "intake" ? ` <a class="small" href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">👁 Προεπισκόπηση</a>` : ""}`).join("")}</div>`;
+  if(ptl.feat){ const L = Object.fromEntries(PTL_F), on = PTL_F.filter(([k]) => ptl.feat[k]).length;
+    const sw = (k, hint) => `<label class="ptsw"><span>${esc(L[k])}${hint ? `<i>${hint}</i>` : ""}</span>${k === "intake" ? `<a href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">Προεπισκόπηση</a>` : ""}<input type="checkbox" role="switch" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""} aria-label="${esc(L[k])}"></label>`;
+    h += `<div class="ptfh"><b>Τι βλέπει και τι καταγράφει</b><span>${on} από ${PTL_F.length} ενεργά</span></div><div class="ptgrp">
+      <div class="kd kd-teal ptg"><h4>📅 Καθημερινή καταγραφή</h4>${sw("meals", "Τσεκάρει τι έφαγε από το πλάνο")}${sw("photos", "Ανεβάζει φωτογραφίες πιάτων")}${sw("day")}${sw("ex")}${sw("body")}</div>
+      <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}</div>
+      <div class="kd kd-orange ptg"><h4>🛒 Εργαλεία</h4>${sw("shop")}${sw("chat")}${sw("kcal", "Καλύτερα κλειστό σε διατροφικές διαταραχές")}</div>
+      <div class="kd kd-blue ptg"><h4>📝 Ιστορικό & ασφάλεια</h4>${sw("intake", "Ζητά να συμπληρώσει το ιστορικό")}${sw("mfa", "Κωδικός από εφαρμογή στο κινητό")}</div>
+    </div>`; }
   if(ptl.msg && !ptl.msgShown) h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`;
   ptl.msgShown = false;
   if(ptl.open && ptl.cli) h += ptlLogsHTML();
+  if(ptl.inv || ptl.cli) h += `<div class="ptdz"><span>Σπάνιες ενέργειες</span>${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}<button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
   return h;
 }
 function ptlDecorate(){
