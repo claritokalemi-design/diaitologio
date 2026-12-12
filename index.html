@@ -918,6 +918,37 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cia .dl{font-size:12px;font-weight:700;margin-left:6px}.dl.up{color:#2E7D4F}.dl.dn{color:#B3261E}
 .citr{overflow-x:auto;margin-top:10px}.citr table{border-collapse:collapse;font-size:13px}.citr th,.citr td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.citr th:first-child,.citr td:first-child{text-align:left}
 .cisc5{display:inline-block;min-width:26px;padding:2px 6px;border-radius:7px;font-weight:800}
+#cliPage:not([data-sub=plirwmes]) #finSec{display:none}
+#cliPage[data-sub=plirwmes] .plans,#cliPage[data-sub=plirwmes] .sect,#cliPage[data-sub=plirwmes] #cardSec,#cliPage[data-sub=plirwmes] #ptlSec,#cliPage[data-sub=plirwmes] #nbc,#cliPage[data-sub=plirwmes] #goalSec,#cliPage[data-sub=plirwmes] #chatSec,#cliPage[data-sub=plirwmes] #ciSec{display:none}
+#cliPage[data-sub=checkins] #finSec{display:none}
+.crmst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+.crmst select{font:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.tg{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--ink);border:1px solid transparent;white-space:nowrap}
+button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}button.tg.add{background:transparent;border:1px dashed var(--line);color:var(--mute)}
+.crmpr{font-size:13px;color:var(--mute);font-weight:600}.crmpr b{color:var(--ink)}
+.bal{font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px}.bal.owe{background:#FDECEA;color:#B3261E}.bal.ok{background:#EAF3DE;color:#27500A}.bal.cr{background:#E6F1FB;color:#0C447C}
+.tgpop{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:6px;width:100%}
+.tgpop input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);width:170px}
+.cflt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px}.cflt .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:6px}
+.cflt .seg button{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border:0;background:var(--surface);color:var(--mute);cursor:pointer}.cflt .seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.ctbl{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.ctbl .hdr,.ctbl .folder{display:grid;grid-template-columns:minmax(190px,1.6fr) minmax(120px,1.2fr) 110px 120px 140px 120px;gap:10px;align-items:center;padding:10px 14px}
+.ctbl .hdr{font-size:12px;font-weight:700;color:var(--mute);background:var(--chip);border-bottom:1px solid var(--line)}
+.ctbl .folder{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--surface);text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0;transform:none!important;box-shadow:none!important;min-height:0}
+.ctbl .folder:last-child{border-bottom:0}.ctbl .folder:hover{background:var(--red-soft)}
+.ctbl .nm{display:flex;align-items:center;gap:10px;min-width:0}.ctbl .nm .av{flex:none;width:34px;height:34px;font-size:13px}.ctbl .nm b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ctbl .nm small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctbl .tgs{display:flex;flex-wrap:wrap;gap:4px}.ctbl .tgs .tg{font-size:11.5px;padding:2px 8px}
+.ctbl .c{font-size:13px}.ctbl .c small{display:block;color:var(--mute);font-size:11.5px}
+.ctbl .folder{position:relative}.ctbl .folder::before,.ctbl .folder::after{display:none!important}.ctbl .folder .chdot{position:absolute!important;top:6px!important;left:40px!important;right:auto!important;bottom:auto!important;width:auto!important;min-width:18px;height:18px!important;padding:0 5px;font-size:11px;line-height:18px;border-radius:999px;grid-column:auto!important}
+.act.ok{color:#2E7D4F;font-weight:700}.act.wt{color:#A86A00;font-weight:700}.act.bad{color:#B3261E;font-weight:700}
+@media (max-width:900px){.ctbl .hdr{display:none}.ctbl .folder{grid-template-columns:1fr 1fr;gap:6px 10px}.ctbl .nm{grid-column:1/-1}}
+.finw{display:grid;gap:12px}.fing{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.fing>div{background:var(--chip);border-radius:12px;padding:10px 14px}.fing small{display:block;font-size:12px;color:var(--mute);font-weight:700}.fing b{display:block;font-size:22px;font-weight:800}
+.finf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}.finf label{display:grid;gap:3px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.finf input,.finf select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.ldg{width:100%;border-collapse:collapse;font-size:13.5px}.ldg th{text-align:left;font-size:12px;color:var(--mute);padding:6px 8px;border-bottom:1.5px solid var(--line)}.ldg td{padding:6px 8px;border-bottom:1px solid var(--line)}.ldg td.n{text-align:right;font-weight:800;white-space:nowrap}.ldg tr.pay td.n{color:#2E7D4F}.ldg tr.chg td.n{color:#B3261E}
+.kbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.kbar i{display:block;height:100%;background:#2E7D4F}.kbar.wt i{background:#E0A100}.kbar.bad i{background:#B3261E}
+.mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:130px;padding-top:8px}.mbars div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.mbars i{display:block;width:100%;background:var(--red);border-radius:6px 6px 0 0;min-height:2px}.mbars small{font-size:11px;color:var(--mute)}.mbars em{font-style:normal;font-size:10.5px;font-weight:700}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1062,6 +1093,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <button class="tab" role="tab" id="tEn" aria-selected="false" aria-controls="vEn" type="button"><span class="ti" aria-hidden="true">🔥</span>Υπολογιστής ενέργειας</button>
     <button class="tab" role="tab" id="tFood" aria-selected="false" aria-controls="vFood" type="button"><span class="ti" aria-hidden="true">🥕</span>Τρόφιμα <span class="k" id="kFood"></span></button>
     <button class="tab" role="tab" id="tOd" aria-selected="false" aria-controls="vOd" type="button"><span class="ti" aria-hidden="true">📄</span>Handouts</button>
+    <button class="tab" role="tab" id="tFin" aria-selected="false" aria-controls="vFin" type="button"><span class="ti" aria-hidden="true">💶</span>Έσοδα</button>
   </nav>
   <div class="pgt"><h2 id="pgT">Αρχική</h2><p id="pgP">Τι χρειάζεται σήμερα</p></div>
 
@@ -1176,6 +1208,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <div id="tplList" class="tpls" aria-live="polite"></div>
   </div>
 
+  <div id="vFin" role="tabpanel" aria-labelledby="tFin" hidden></div>
   <div id="vOd" role="tabpanel" aria-labelledby="tOd" hidden>
     <section class="odw">
       <div class="odh"><div><b>Οδηγός διατροφής για τον πελάτη</b><span>3 σελίδες A4: Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το διατροφικό μου πλάνο</span></div>
@@ -1571,7 +1604,7 @@ function showTab(which){
     meal: ["#tMeal","#vMeal","Γεύματα","Έτοιμα γεύματα από τρόφιμα, συνταγές και ελεύθερο κείμενο — μπαίνουν στο πλάνο με ένα κλικ"],
     tpl: ["#tTpl","#vTpl","Πλάνα","Έτοιμα πλάνα που βάζεις σε όποιον πελάτη θέλεις"],
     food: ["#tFood","#vFood","Τρόφιμα","Βασικά τρόφιμα, USDA και τα δικά σου — διατροφική αξία ανά 100 g"],
-    od: ["#tOd","#vOd","Handouts","Ο οδηγός διατροφής που δίνεις στους πελάτες σου"] };
+    od: ["#tOd","#vOd","Handouts","Ο οδηγός διατροφής που δίνεις στους πελάτες σου"], fin: ["#tFin","#vFin","Έσοδα","Πληρωμές, οφειλές και το όριο Kleinunternehmer"] };
   for(const k in T){ $(T[k][0]).setAttribute("aria-selected", k === which); $(T[k][1]).hidden = k !== which; }
   $("#pgT").textContent = T[which][2]; $("#pgP").textContent = T[which][3];
   if(which === "food") renderFoodTab();
@@ -1579,18 +1612,19 @@ function showTab(which){
   if(which === "meal") renderMealTab();
   if(which === "en") renderEn();
   if(which === "home") renderHome(true);
+  if(which === "fin") renderFin();
   if(which !== "cli" || !openClient) setRoute(RT[which]);
   bkShow();
 }
 /* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
-const RT = { home: "arxiki", rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
+const RT = { fin: "esoda", home: "arxiki", rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
 let routing = false, cSub = "plans";
 /* clients appear in the address bar only as a scrambled code (never the name): 64-bit FNV hash of id + account id */
 let RSALT = "";
 const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
 function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
 const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
-const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["plirwmes", "💶", "Πληρωμές"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   page.dataset.sub = cSub;
@@ -1618,6 +1652,7 @@ $("#tTpl").addEventListener("click", () => showTab("tpl"));
 $("#tMeal").addEventListener("click", () => showTab("meal"));
 $("#tEn").addEventListener("click", () => showTab("en"));
 $("#tOd").addEventListener("click", () => showTab("od"));
+$("#tFin").addEventListener("click", () => { if(openClient) backToList(); showTab("fin"); });
 $("#vOd").addEventListener("click", async e => {
   const b = e.target.closest("[data-oddl]"); if(!b) return; const msg = $("#odMsg2"); b.disabled = true; msg.textContent = "Ετοιμάζεται…";
   try{ const blob = await (await fetch("/_blob/" + b.dataset.oddl)).blob(), fn = b.dataset.odfn;
@@ -5054,9 +5089,122 @@ document.addEventListener("click", async e => {
 { const _ciRCP = renderClientPage; renderClientPage = function(){ _ciRCP(); ciDecorate(); }; }
 { const _ciPD = ptlDecorate; ptlDecorate = function(){ _ciPD(); ciDecorate(); }; }
 document.addEventListener("click", e => { if(e.target.closest('[data-csub="checkins"]')) setTimeout(ciDecorate, 0); });
+/* ---------- CRM: ετικέτες, κατάσταση, χρέωση & πληρωμές (στο card.crm), λίστα πελατών ως πίνακας ---------- */
+const CRM_ST = { active: "🟢 Ενεργός", paused: "⏸️ Σε παύση", done: "🏁 Ολοκλήρωσε" };
+const CRM_MODEL = { session: "ανά συνεδρία", month: "τον μήνα", package: "πακέτο" };
+const CRM_TAGS0 = ["💉 GLP-1", "🩸 Διαβήτης", "⚖️ Απώλεια βάρους", "🧩 Neurodivergent", "🤝 Συστημένος", "🇬🇷 Ελλάδα", "🇩🇪 Γερμανία"];
+const PAY_M = ["Τράπεζα", "Μετρητά", "PayPal", "Revolut", "Κάρτα", "Άλλο"];
+let crmTags = null, crmF = { st: "active", tags: new Set() }, crmX = { at: 0, busy: false, appt: new Map(), last: new Map(), feat: new Map() }, crmTagOpen = false, finY = new Date().getFullYear();
+const eur = n => (Math.round((+n || 0) * 100) / 100).toLocaleString("el-GR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " €";
+function crmOf(cid){ return (cards.get(cid) || (cardsAll || []).find(x => x.id === cid) || {}).crm || {}; }
+function crmBal(cr){ let ch = 0, pd = 0; for(const e of cr.led || []){ if(e.k === "pay") pd += +e.amt || 0; else ch += +e.amt || 0; } return { ch, pd, bal: ch - pd }; }
+async function crmTagsLoad(){ if(crmTags) return crmTags; try{ const g = await db.collection("meta").doc("tags").get(); crmTags = g.exists && g.data().list?.length ? g.data().list : CRM_TAGS0.slice(); }catch(_){ crmTags = CRM_TAGS0.slice(); } return crmTags; }
+async function crmSave(cid, fn){
+  try{ const g = await db.collection("cards").doc(cid).get(); const base = g.exists ? g.data() : (cards.get(cid) || { q: {} }); const crm = fn({ ...(base.crm || {}) }); const nc = { ...base, crm };
+    await db.collection("cards").doc(cid).set(nc); if(cards.has(cid)) cards.set(cid, { ...cards.get(cid), crm }); if(cardsAll){ const i = cardsAll.findIndex(x => x.id === cid); if(i >= 0) cardsAll[i] = { ...cardsAll[i], crm }; else cardsAll.push({ id: cid, ...nc }); } else cardsAll = null;
+    return true; }catch(_){ alert("Δεν αποθηκεύτηκε. Δοκίμασε ξανά."); return false; } }
+async function crmLoad(force){
+  if(!db || crmX.busy || (!force && Date.now() - crmX.at < 60000)) return; crmX.busy = true;
+  try{ if(!cardsAll) cardsAll = await readAll("cards"); await crmTagsLoad();
+    const sb = ptlSb(); if(sb){ const d30 = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+      const [st, pc, lg] = await Promise.all([sb.from("portal_settings").select("client_id,features").then(r => r.data || [], () => []), sb.from("portal_clients").select("client_id,uid,consent_at").then(r => r.data || [], () => []), sb.from("portal_logs").select("uid,day").gte("day", d30).limit(20000).then(r => r.data || [], () => [])]);
+      crmX.feat = new Map(st.map(r => [r.client_id, r.features || {}])); crmX.appt = new Map(st.filter(r => r.features?.home?.appt).map(r => [r.client_id, r.features.home])); const u2c = new Map(pc.map(r => [r.uid, r.client_id])); crmX.pc = new Map(pc.map(r => [r.client_id, r]));
+      const last = new Map(); for(const l of lg){ if(l.day === "2000-01-01") continue; const c = u2c.get(l.uid); if(c && (!last.has(c) || l.day > last.get(c))) last.set(c, l.day); } crmX.last = last; }
+    crmX.at = Date.now(); }finally{ crmX.busy = false; }
+}
+function crmActHTML(cid){ const pc = crmX.pc?.get(cid); if(!pc) return `<span class="c" style="color:var(--mute)">χωρίς εφαρμογή</span>`; const d = crmX.last.get(cid); if(!d) return `<span class="act bad">δεν έχει γράψει</span>`;
+  const n = Math.round((new Date(new Date().toISOString().slice(0, 10) + "T12:00:00") - new Date(d + "T12:00:00")) / 864e5); return `<span class="act ${n <= 2 ? "ok" : n <= 5 ? "wt" : "bad"}">${n === 0 ? "σήμερα" : n === 1 ? "χθες" : `πριν ${n} μέρες`}</span>`; }
+function crmApptTxt(cid){ const h = crmX.appt.get(cid); if(!h?.appt) return ""; const d = new Date(h.appt); if(isNaN(d) || d.getTime() < Date.now() - 3600e3) return ""; return d.toLocaleDateString("el-GR", { weekday: "short", day: "numeric", month: "numeric" }) + " · " + d.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }); }
+function crmListHTML(list){
+  const rows = list.map(c => { const cr = crmOf(c.id), b = crmBal(cr), pr = cr.price;
+    return `<button class="folder" type="button" data-id="${esc(c.id)}"><span class="nm"><span class="av" aria-hidden="true">${esc(initials(c.name))}</span><span style="min-width:0"><b>${esc(c.name)}</b><small>${esc(CRM_ST[cr.st || "active"])}${c.goal ? " · " + esc(c.goal) : ""}</small></span></span>
+      <span class="tgs">${(cr.tags || []).map(t => `<span class="tg">${esc(t)}</span>`).join("")}</span>
+      <span class="c">${pr?.amt ? `<b>${eur(pr.amt)}</b><small>${esc(CRM_MODEL[pr.model] || "")}${pr.ref ? " · 🤝" : ""}</small>` : `<small>—</small>`}</span>
+      <span class="c">${b.bal > 0.005 ? `<span class="bal owe">χρωστάει ${eur(b.bal)}</span>` : b.ch || b.pd ? `<span class="bal ok">✓ εξοφλημένο</span>` : `<small>—</small>`}</span>
+      <span class="c">${crmApptTxt(c.id) ? `📅 ${esc(crmApptTxt(c.id))}` : `<small>—</small>`}</span>
+      <span class="c">${crmActHTML(c.id)}</span></button>`; }).join("");
+  return `<div class="ctbl"><div class="hdr"><span>Πελάτης</span><span>Ετικέτες</span><span>Χρέωση</span><span>Υπόλοιπο</span><span>Επόμενο ραντεβού</span><span>Έγραψε στην εφαρμογή</span></div>${rows}</div>`;
+}
+function crmFilterHTML(){ const n = k => clients.filter(c => k === "all" || (crmOf(c.id).st || "active") === k).length;
+  return `<div class="cflt"><div class="seg" role="group" aria-label="Κατάσταση">${[["active", "Ενεργοί"], ["paused", "Σε παύση"], ["done", "Ολοκλήρωσαν"], ["all", "Όλοι"]].map(([k, l]) => `<button type="button" data-cfst="${k}" aria-pressed="${crmF.st === k}">${l} ${n(k)}</button>`).join("")}</div>
+    ${(crmTags || CRM_TAGS0).map(t => `<button type="button" class="tg" data-cftg="${esc(t)}" aria-pressed="${crmF.tags.has(t)}">${esc(t)}</button>`).join("")}</div>`; }
+{ const _crmRC = renderClients; renderClients = function(){ _crmRC();
+    const box = $("#folders"); if(!box || !clients.length) return; const nq = norm(cq).trim();
+    const list = clients.filter(c => !nq || norm(c.name + " " + (c.goal || "")).includes(nq)).filter(c => { const cr = crmOf(c.id); return (crmF.st === "all" || (cr.st || "active") === crmF.st) && [...crmF.tags].every(t => (cr.tags || []).includes(t)); });
+    box.className = ""; box.innerHTML = crmFilterHTML() + (list.length ? crmListHTML(list) : `<div class="state" style="margin-top:12px"><b>Κανένας πελάτης εδώ</b>Άλλαξε τα φίλτρα πάνω.</div>`);
+    if(typeof chDecorateList === "function") chDecorateList();
+    if(Date.now() - crmX.at > 60000 && !crmX.busy) crmLoad().then(() => { if(!$("#cliList").hidden) renderClients(); }); }; }
+document.addEventListener("click", e => { const s = e.target.closest("[data-cfst]"); if(s){ crmF.st = s.dataset.cfst; renderClients(); return; } const t = e.target.closest("[data-cftg]"); if(t){ const v = t.dataset.cftg; crmF.tags.has(v) ? crmF.tags.delete(v) : crmF.tags.add(v); renderClients(); } });
+/* μπάρα στον φάκελο: κατάσταση, ετικέτες, χρέωση, υπόλοιπο */
+function crmStripHTML(cid){ const cr = crmOf(cid), b = crmBal(cr), pr = cr.price, tags = cr.tags || [];
+  return `<select data-crmst aria-label="Κατάσταση πελάτη">${Object.entries(CRM_ST).map(([k, l]) => `<option value="${k}" ${(cr.st || "active") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    ${tags.map(t => `<span class="tg">${esc(t)}</span>`).join("")}<button type="button" class="tg add" data-crmtg>${tags.length ? "✎ ετικέτες" : "+ ετικέτα"}</button>
+    <span class="crmpr">${pr?.amt ? `<b>${eur(pr.amt)}</b> ${esc(CRM_MODEL[pr.model] || "")}${pr.pkg ? ` (${esc(pr.pkg)})` : ""}${pr.ref ? ` · 🤝 συστημένος${pr.disc ? " " + esc(pr.disc) : ""}` : ""}` : ""}</span>
+    ${b.bal > 0.005 ? `<button type="button" class="bal owe" data-csub="plirwmes" style="border:0;cursor:pointer">χρωστάει ${eur(b.bal)}</button>` : b.bal < -0.005 ? `<span class="bal cr">προπληρωμή ${eur(-b.bal)}</span>` : ""}
+    ${crmTagOpen ? `<div class="tgpop">${(crmTags || CRM_TAGS0).map(t => `<button type="button" class="tg" data-crmtgt="${esc(t)}" aria-pressed="${tags.includes(t)}">${esc(t)}</button>`).join("")}<input data-crmnew placeholder="+ νέα ετικέτα και Enter" maxlength="30"><button type="button" class="btn sm" data-crmtg>Έτοιμο</button></div>` : ""}`; }
+function crmStripDecorate(){ if(!openClient) return; const head = $("#cliPage .chead"); if(!head) return; let el = $("#crmSt"); if(!el){ el = document.createElement("div"); el.id = "crmSt"; el.className = "crmst"; head.after(el); } el.innerHTML = crmStripHTML(openClient); }
+document.addEventListener("change", async e => { const s = e.target.closest("[data-crmst]"); if(!s || !openClient) return; const cid = openClient; if(await crmSave(cid, cr => ({ ...cr, st: s.value }))){ crmStripDecorate(); } });
+document.addEventListener("click", async e => {
+  if(e.target.closest("[data-crmtg]")){ await crmTagsLoad(); crmTagOpen = !crmTagOpen; crmStripDecorate(); if(crmTagOpen) $("#crmSt [data-crmnew]")?.focus(); return; }
+  const t = e.target.closest("[data-crmtgt]"); if(t && openClient){ const v = t.dataset.crmtgt, cid = openClient; await crmSave(cid, cr => { const s2 = new Set(cr.tags || []); s2.has(v) ? s2.delete(v) : s2.add(v); return { ...cr, tags: [...s2] }; }); crmStripDecorate(); }
+});
+document.addEventListener("keydown", async e => { const i = e.target.closest?.("[data-crmnew]"); if(!i || e.key !== "Enter") return; e.preventDefault(); const v = i.value.trim(); if(!v || !openClient) return; const cid = openClient;
+  if(!crmTags.includes(v)){ crmTags.push(v); try{ await db.collection("meta").doc("tags").set({ list: crmTags }); }catch(_){} }
+  await crmSave(cid, cr => ({ ...cr, tags: [...new Set([...(cr.tags || []), v])] })); crmStripDecorate(); $("#crmSt [data-crmnew]")?.focus(); });
+/* καρτέλα «Πληρωμές» στον φάκελο */
+let finMsg = "";
+function finSecHTML(c){ const cr = crmOf(c.id), pr = cr.price || {}, b = crmBal(cr), led = (cr.led || []).map((x, i) => ({ ...x, i })).sort((a, z) => String(z.d).localeCompare(String(a.d))), today = new Date().toISOString().slice(0, 10);
+  return `<div class="pthd"><h3>💶 Πληρωμές · ${esc(obFirst(c) || c.name)}</h3><div>${finMsg ? `<span class="msg" style="display:inline">${esc(finMsg)}</span>` : ""}</div></div>
+  <div class="finw">
+    <div class="fing"><div><small>Χρεώθηκε συνολικά</small><b>${eur(b.ch)}</b></div><div><small>Πλήρωσε</small><b style="color:#2E7D4F">${eur(b.pd)}</b></div><div><small>Υπόλοιπο</small><b style="color:${b.bal > 0.005 ? "#B3261E" : "#2E7D4F"}">${b.bal > 0.005 ? "χρωστάει " + eur(b.bal) : b.bal < -0.005 ? "προπληρωμή " + eur(-b.bal) : "✓ 0 €"}</b></div></div>
+    <form class="finf" data-finprice><label>Πώς χρεώνεται<select name="model">${Object.entries(CRM_MODEL).map(([k, l]) => `<option value="${k}" ${pr.model === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Τιμή (€)<input name="amt" inputmode="decimal" value="${esc(pr.amt ?? "")}" placeholder="π.χ. 60"></label><label>Πακέτο (προαιρετικά)<input name="pkg" value="${esc(pr.pkg || "")}" placeholder="π.χ. 8 εβδομάδες"></label>
+      <label style="grid-template-columns:auto 1fr;align-items:center;gap:6px"><input type="checkbox" name="ref" ${pr.ref ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--red)">🤝 Συστημένος</label><label>Έκπτωση / σημείωση<input name="disc" value="${esc(pr.disc || "")}" placeholder="π.χ. −20 %"></label><button class="btn sm" type="submit">Αποθήκευση τιμής</button></form>
+    <form class="finf" data-finadd><label>Ημερομηνία<input type="date" name="d" value="${today}"></label><label>Τι είναι<select name="k"><option value="pay">💚 Πληρωμή που πήρα</option><option value="chg">🧾 Χρέωση (συνεδρία / μήνας / πακέτο)</option></select></label>
+      <label>Ποσό (€)<input name="amt" inputmode="decimal" value="${esc(pr.amt ?? "")}"></label><label>Τρόπος<select name="m">${PAY_M.map(m => `<option>${m}</option>`).join("")}</select></label><label>Σημείωση<input name="note" placeholder="π.χ. συνεδρία 12/12"></label><button class="btn sm" type="submit">+ Προσθήκη</button></form>
+    ${led.length ? `<table class="ldg"><tr><th>Ημ/νία</th><th>Τι</th><th>Σημείωση</th><th style="text-align:right">Ποσό</th><th></th></tr>${led.map(x => `<tr class="${x.k === "pay" ? "pay" : "chg"}"><td>${esc(fmtDate(x.d))}</td><td>${x.k === "pay" ? `💚 Πληρωμή${x.m ? " · " + esc(x.m) : ""}` : "🧾 Χρέωση"}</td><td>${esc(x.note || "")}</td><td class="n">${x.k === "pay" ? "+" : "−"} ${eur(x.amt)}</td><td><button class="ptx" type="button" data-findel="${x.i}" aria-label="Διαγραφή">✕</button></td></tr>`).join("")}</table>` : `<p class="gsmtip">Δεν υπάρχουν κινήσεις ακόμη. Βάλε μια «Χρέωση» όταν κλείνει συνεδρία ή πακέτο και μια «Πληρωμή» όταν πληρωθείς: το υπόλοιπο βγαίνει μόνο του.</p>`}
+  </div>`; }
+function finSecDecorate(){ if(!openClient) return; const c = clients.find(x => x.id === openClient); if(!c) return; let sec = $("#finSec"); if(!sec){ sec = document.createElement("section"); sec.id = "finSec"; sec.className = "ptl"; ($("#ciSec") || $("#goalSec") || $("#ptlSec") || $("#cardSec") || $("#cmsg"))?.after(sec); } sec.innerHTML = finSecHTML(c); finMsg = ""; }
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-finprice],[data-finadd]"); if(!f || !openClient) return; e.preventDefault(); const cid = openClient, num = v => parseFloat(String(v).replace(",", "."));
+  if(f.dataset.finprice != null){ const amt = num(f.amt.value); await crmSave(cid, cr => ({ ...cr, price: { model: f.model.value, amt: isNaN(amt) ? null : amt, pkg: f.pkg.value.trim(), ref: f.ref.checked, disc: f.disc.value.trim() } })); finMsg = "✓ Αποθηκεύτηκε"; }
+  else { const amt = num(f.amt.value); if(isNaN(amt) || amt <= 0){ alert("Γράψε ποσό."); return; } await crmSave(cid, cr => ({ ...cr, led: [...(cr.led || []), { d: f.d.value || new Date().toISOString().slice(0, 10), k: f.k.value, amt, m: f.k.value === "pay" ? f.m.value : "", note: f.note.value.trim() }] })); finMsg = "✓ Προστέθηκε"; }
+  finSecDecorate(); crmStripDecorate(); });
+document.addEventListener("click", async e => { const d = e.target.closest("[data-findel]"); if(!d || !openClient) return; if(!confirm("Να διαγραφεί αυτή η κίνηση;")) return; const i = +d.dataset.findel, cid = openClient; await crmSave(cid, cr => ({ ...cr, led: (cr.led || []).filter((_, j) => j !== i) })); finSecDecorate(); crmStripDecorate(); });
+{ const _crmRCP = renderClientPage; renderClientPage = function(){ _crmRCP(); crmTagsLoad().then(() => { crmStripDecorate(); finSecDecorate(); }); }; }
+{ const _crmCD = cardDecorate; cardDecorate = function(){ _crmCD(); crmStripDecorate(); if(cSub === "plirwmes") finSecDecorate(); }; }
+document.addEventListener("click", e => { if(e.target.closest('[data-csub="plirwmes"]')) setTimeout(() => { cSub = "plirwmes"; applySub(); finSecDecorate(); }, 0); });
+/* ---------- Έσοδα: ανά μήνα, ανά πελάτη, όριο Kleinunternehmer, εξαγωγή ---------- */
+async function renderFin(){
+  const v = $("#vFin"); if(!v) return; if(!cardsAll){ v.innerHTML = `<div class="msg">Φορτώνει…</div>`; try{ cardsAll = await readAll("cards"); }catch(_){ cardsAll = []; } }
+  const pays = [], owe = []; for(const cd of cardsAll){ const cr = cd.crm || {}, nm = clients.find(c => c.id === cd.id)?.name || "—"; for(const e of cr.led || []) if(e.k === "pay") pays.push({ ...e, nm, cid: cd.id }); const b = crmBal(cr); if(b.bal > 0.005) owe.push({ nm, cid: cd.id, bal: b.bal }); }
+  const years = [...new Set([new Date().getFullYear(), ...pays.map(p => +String(p.d).slice(0, 4))])].filter(Boolean).sort((a, b) => b - a);
+  const Y = finY, py = pays.filter(p => String(p.d).startsWith(Y + "")), prev = pays.filter(p => String(p.d).startsWith((Y - 1) + "")).reduce((a, p) => a + (+p.amt || 0), 0), tot = py.reduce((a, p) => a + (+p.amt || 0), 0);
+  const mon = Array.from({ length: 12 }, (_, i) => py.filter(p => +String(p.d).slice(5, 7) === i + 1).reduce((a, p) => a + (+p.amt || 0), 0)), mx = Math.max(1, ...mon);
+  const by = new Map(); py.forEach(p => by.set(p.nm, (by.get(p.nm) || 0) + (+p.amt || 0)));
+  const k1 = tot / 25000, k2 = tot / 100000, cls = r => r >= 1 ? "bad" : r >= .8 ? "wt" : "";
+  const MN = ["Ιαν", "Φεβ", "Μάρ", "Απρ", "Μάι", "Ιούν", "Ιούλ", "Αύγ", "Σεπ", "Οκτ", "Νοέ", "Δεκ"], oweT = owe.reduce((a, o) => a + o.bal, 0);
+  v.innerHTML = `<div class="finw">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="crmpr">Έτος <select data-finy style="font:inherit;padding:6px 10px;border-radius:999px;border:1px solid var(--line)">${years.map(y => `<option ${y === Y ? "selected" : ""}>${y}</option>`).join("")}</select></label><button class="btn sm ghost" type="button" data-fincsv style="margin-left:auto">⬇ Εξαγωγή για λογιστή (Excel/CSV)</button></div>
+    <div class="fing"><div><small>Έσοδα ${Y}</small><b>${eur(tot)}</b></div><div><small>Έσοδα ${Y - 1}</small><b>${eur(prev)}</b></div><div><small>Πληρωμές ${Y}</small><b>${py.length}</b></div><div><small>Ανοιχτές οφειλές</small><b style="color:${oweT > 0 ? "#B3261E" : "#2E7D4F"}">${eur(oweT)}</b></div></div>
+    <section class="hm-box"><h4>📊 Ανά μήνα (${Y})</h4><div class="mbars">${mon.map((m, i) => `<div><em>${m ? Math.round(m) : ""}</em><i style="height:${Math.round(m / mx * 100)}%"></i><small>${MN[i]}</small></div>`).join("")}</div></section>
+    <section class="hm-box"><h4>🧾 Kleinunternehmer (§ 19 UStG)</h4>
+      <div class="crmpr" style="margin-bottom:6px">Για να μείνεις Kleinunternehmerin <b>και του χρόνου</b>, τα έσοδα του ${Y} πρέπει να μείνουν έως <b>25.000 €</b>: <b>${eur(tot)}</b> (${Math.round(k1 * 100)} %) · απομένουν <b>${eur(Math.max(0, 25000 - tot))}</b></div><div class="kbar ${cls(k1)}"><i style="width:${Math.min(100, k1 * 100)}%"></i></div>
+      <div class="crmpr" style="margin:10px 0 6px">Όριο για <b>φέτος</b>: έως <b>100.000 €</b> (${Math.round(k2 * 100)} %)</div><div class="kbar ${cls(k2)}"><i style="width:${Math.min(100, k2 * 100)}%"></i></div>
+      <div class="phint" style="margin-top:8px">Μετράνε οι πληρωμές που σημείωσες εδώ. Αν έχεις και άλλα έσοδα από αυτοαπασχόληση (π.χ. μαθήματα στο vhs), μετράνε κι αυτά. Για σίγουρη απάντηση, ρώτα τον λογιστή σου.</div></section>
+    <div class="cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+      <section class="hm-box"><h4>👤 Ανά πελάτη (${Y})</h4>${by.size ? `<table class="ldg">${[...by].sort((a, b) => b[1] - a[1]).map(([n, a]) => `<tr><td>${esc(n)}</td><td class="n">${eur(a)}</td></tr>`).join("")}</table>` : `<p class="gsmtip">Δεν υπάρχουν πληρωμές για το ${Y}. Τις σημειώνεις στον φάκελο κάθε πελάτη → «💶 Πληρωμές».</p>`}</section>
+      <section class="hm-box"><h4>⏳ Χρωστάνε</h4>${owe.length ? `<table class="ldg">${owe.sort((a, b) => b.bal - a.bal).map(o => `<tr><td><button type="button" class="link" data-hgo="${esc(o.cid)}" data-hsub="plirwmes" style="all:unset;cursor:pointer;color:var(--red-ink);font-weight:700">${esc(o.nm)}</button></td><td class="n" style="color:#B3261E">${eur(o.bal)}</td></tr>`).join("")}</table>` : `<p class="gsmtip">✓ Κανείς δεν χρωστάει.</p>`}</section>
+    </div></div>`;
+}
+document.addEventListener("change", e => { if(e.target.closest("[data-finy]")){ finY = +e.target.value; renderFin(); } });
+document.addEventListener("click", e => { if(!e.target.closest("[data-fincsv]") || !cardsAll) return;
+  const rows = [["Ημερομηνία", "Πελάτης", "Ποσό (€)", "Τρόπος", "Σημείωση"]]; for(const cd of cardsAll){ const nm = clients.find(c => c.id === cd.id)?.name || "—"; for(const x of (cd.crm?.led || [])) if(x.k === "pay" && String(x.d).startsWith(finY + "")) rows.push([x.d, nm, String(x.amt).replace(".", ","), x.m || "", x.note || ""]); }
+  rows.splice(1, rows.length - 1, ...rows.slice(1).sort((a, b) => a[0].localeCompare(b[0])));
+  const csv = "﻿" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n"), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `Έσοδα ${finY} - Κλαρίτα Καλέμι.csv`; document.body.appendChild(a); a.click(); a.remove(); });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
-const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
-const HM_TAB = { cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
+const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["fin", "💶", "Έσοδα", "Πληρωμές & Kleinunternehmer"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
+const HM_TAB = { fin: "#tFin", cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
 let hm = { data: null, todos: null, busy: false, at: 0, edit: false }, navHidden;
 try{ navHidden = new Set(JSON.parse(localStorage.getItem("navHidden") || "[]")); }catch(_){ navHidden = new Set(); }
 function navApply(){ for(const [k, sel] of Object.entries(HM_TAB)){ const b = $(sel); if(b) b.hidden = navHidden.has(k) && b.getAttribute("aria-selected") !== "true"; } }
