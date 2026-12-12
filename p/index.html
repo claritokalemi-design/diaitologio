@@ -172,6 +172,17 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .cm.me .cfile{border-color:var(--line)}.cfile .fi{flex:none;width:38px;height:38px;border-radius:10px;background:var(--red-soft,#FBDCEA);color:var(--red);display:grid;place-items:center;font-size:19px}
 .cfile b{display:block;font-size:14.5px;font-weight:700;overflow-wrap:anywhere}.cfile small{display:block;font-size:12px;color:var(--mute);padding:0!important}
 .flist{display:grid;gap:8px}.flist .cfile{max-width:none;width:100%}.fnew{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}
+.cicard{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}.cicard b.t{display:flex;align-items:center;gap:8px;font-size:16px}.cicard p{margin:4px 0 10px;color:#5b2a37;font-size:14px}
+.cihd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cihd h3{margin:0;flex:1}
+.cibar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0 14px}.cibar i{display:block;height:100%;background:var(--red);transition:width .2s}
+.ciq{font-size:19px;font-weight:700;line-height:1.3;margin:6px 0 4px}.cisub{color:var(--mute);font-size:13.5px;margin-bottom:12px}
+.ciopts{display:grid;gap:8px}.ciopts button{font:inherit;font-size:15.5px;text-align:left;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--ink);cursor:pointer}
+.ciopts button[aria-pressed=true]{border-color:var(--red);background:var(--red-soft,#FBDCEA);font-weight:700}
+.cisc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.cisc button{font:inherit;font-size:20px;font-weight:700;padding:14px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--ink);cursor:pointer}
+.cisc button[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}.cilbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px}
+.ciin{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--ink)}textarea.ciin{min-height:110px;resize:vertical}
+.cinav{display:flex;gap:10px;margin-top:18px}.cinav .btn{flex:1}
+.cidone{text-align:center;padding:18px 6px}.cidone em{display:block;font-style:normal;font-size:44px}
 .cm small{font-size:11px;color:var(--mute);padding:0 4px}.cph{max-width:220px;max-height:260px;border-radius:14px;object-fit:cover;background:var(--chip);cursor:zoom-in}
 .ccomp{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;align-items:flex-end;padding:8px max(12px, calc(50% - 308px));background:var(--bg);border-top:1px solid var(--line)}
 .ccomp textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;font:inherit;font-size:15px;min-height:44px;max-height:140px;background:var(--surface)}
@@ -609,7 +620,7 @@ async function loadAll(){
   F = { ...DEF_F, ...(st.data?.features || {}) };
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
   plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
-  SMART = plans.find(x => x.kind === "smart")?.weeks || null; plans = plans.filter(x => x.kind !== "smart");
+  SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin");
   lib = l.data?.data || { recipes: [], foods: [] };
   logs = new Map((g.data || []).map(r => [LK(r.day, r.kind, r.key), r.data]));
   const fn = (me.name || "").split(" ")[0]; $("#hName").innerHTML = `Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small>`;
@@ -804,6 +815,38 @@ function goalFormHTML(){
 function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
 function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
+/* ---------------- check-ins: η Klarita στέλνει ερωτήσεις, ο πελάτης απαντά μία-μία ---------------- */
+let CHECKINS = [], ci = null;
+const ciAnswer = id => { for(const [k, v] of logs) if(k.endsWith("|day|" + id)) return v; return null; };
+const ciPending = () => CHECKINS.filter(c => !ciAnswer(c.id));
+function ciCardsHTML(){ return ciPending().map(c => `<div class="card cicard"><b class="t">📋 ${esc(c.title || "Check-in")}</b><p>Η Κλαρίτα σού έστειλε μερικές ερωτήσεις${c.q?.length ? ` (${c.q.length}, περίπου ${Math.max(1, Math.round(c.q.length / 4))}–${Math.max(2, Math.round(c.q.length / 3))} λεπτά)` : ""}. Απάντησε όπως είναι, δεν υπάρχει σωστό ή λάθος.</p><button class="btn block" type="button" data-ciopen="${esc(c.id)}">Ξεκίνα</button></div>`).join(""); }
+function ciOpen(id){ const c = CHECKINS.find(x => x.id === id); if(!c) return; ci = { c, i: 0, a: {}, done: false }; renderCi(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; }
+function renderCi(){
+  const { c, i, a } = ci, Q = c.q || [], n = Q.length;
+  if(ci.done){ $("#sheetIn").innerHTML = `<div class="cihd"><h3>📋 ${esc(c.title || "Check-in")}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div><div class="cidone"><em>💛</em><h3>Ευχαριστώ!</h3><p class="muted">Το check-in στάλθηκε στην Κλαρίτα. Θα το δούμε μαζί.</p><button class="btn block" type="button" data-ciclose>Κλείσιμο</button></div>`; return; }
+  const q = Q[i], v = a[q.id];
+  let body = "";
+  if(q.type === "sc"){ body = `<div class="cisc" role="group">${[1, 2, 3, 4, 5].map(x => `<button type="button" data-civ="${x}" aria-pressed="${v === x}">${x}</button>`).join("")}</div><div class="cilbl"><span>${esc(q.lo || "")}</span><span>${esc(q.hi || "")}</span></div>`; }
+  else if(q.type === "pick" || q.type === "yn"){ const opts = q.type === "yn" ? ["Ναι", "Όχι"] : (q.opt || []); body = `<div class="ciopts" role="group">${opts.map(o => `<button type="button" data-civ="${esc(o)}" aria-pressed="${v === o}">${esc(o)}</button>`).join("")}</div>`; }
+  else if(q.type === "num"){ body = `<input class="ciin" data-cin inputmode="decimal" value="${esc(v ?? "")}" placeholder="${esc(q.u ? "σε " + q.u : "")}" aria-label="${esc(q.t)}">`; }
+  else body = `<textarea class="ciin" data-cin placeholder="Γράψε με δικά σου λόγια…" aria-label="${esc(q.t)}">${esc(v ?? "")}</textarea>`;
+  const last = i === n - 1;
+  $("#sheetIn").innerHTML = `<div class="cihd"><h3>📋 ${esc(c.title || "Check-in")}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    <div class="small muted">Ερώτηση ${i + 1} από ${n}</div><div class="cibar"><i style="width:${Math.round((i + 1) / n * 100)}%"></i></div>
+    <div class="ciq">${esc(q.t)}</div>${q.req ? "" : `<div class="cisub">Προαιρετικό — μπορείς να το προσπεράσεις.</div>`}${body}
+    <div class="cinav">${i ? `<button class="btn line" type="button" data-cigo="-1">← Πίσω</button>` : ""}<button class="btn" type="button" data-cigo="${last ? "send" : "1"}">${last ? "Αποστολή ✓" : "Επόμενο →"}</button></div>`;
+  $("#sheetIn [data-cin]")?.focus();
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-ciopen]"); if(b) ciOpen(b.dataset.ciopen); });
+$("#sheetIn").addEventListener("input", e => { if(ci && e.target.dataset.cin != null){ const q = ci.c.q[ci.i]; ci.a[q.id] = q.type === "num" ? e.target.value.replace(",", ".").trim() : e.target.value; } });
+$("#sheetIn").addEventListener("click", async e => {
+  if(!ci) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.ciclose != null){ ci = null; closeSheet(); render(); return; }
+  if(b.dataset.civ != null){ const q = ci.c.q[ci.i], val = q.type === "sc" ? +b.dataset.civ : b.dataset.civ; ci.a[q.id] = ci.a[q.id] === val ? undefined : val; renderCi(); if(ci.a[q.id] !== undefined && ci.i < ci.c.q.length - 1) setTimeout(() => { if(ci && !ci.done){ ci.i++; renderCi(); } }, 280); return; }
+  if(b.dataset.cigo === "send"){ b.disabled = true; const a = {}; for(const [k, v] of Object.entries(ci.a)) if(v !== undefined && v !== "") a[k] = v;
+    await putLog(today(), "day", ci.c.id, { a, at: new Date().toISOString(), t: ci.c.title || "Check-in" }, true); ci.done = true; renderCi(); return; }
+  if(b.dataset.cigo){ ci.i = Math.max(0, Math.min(ci.c.q.length - 1, ci.i + +b.dataset.cigo)); renderCi(); }
+}, true);
 /* αρχική: φωτογραφία, χαιρετισμός, μήνυμα της Klarita (προσωπικό ή γενικό) και επόμενο ραντεβού */
 let HOME = null;
 function heroHTML(){
@@ -817,7 +860,7 @@ function heroHTML(){
 function renderToday(){
   const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
-  let h = (cur === today() ? heroHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
+  let h = (cur === today() ? heroHTML() + ciCardsHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
   { const nf = myFiles().filter(m => !m.read_at); if(nf.length) h += `<div class="card fnew"><b>📎 Η Klarita σού έστειλε ${nf.length === 1 ? "ένα αρχείο" : nf.length + " αρχεία"}</b><div class="flist" style="margin-top:10px">${nf.map(fileChip).join("")}</div></div>`; }
@@ -1042,7 +1085,7 @@ async function delPhoto(day, key, i){
 /* ---------------- picker: what did you eat ---------------- */
 let pk = null;
 function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
-function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; }
+function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; ci = null; }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 function pkResults(){

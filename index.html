@@ -903,6 +903,21 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .csub .sfgo{margin-left:auto;align-self:center}
 .chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
 .odsend{margin-left:0}
+#cliPage:not([data-sub=checkins]) #ciSec{display:none}
+#cliPage[data-sub=checkins] .plans,#cliPage[data-sub=checkins] .sect,#cliPage[data-sub=checkins] #cardSec,#cliPage[data-sub=checkins] #ptlSec,#cliPage[data-sub=checkins] #nbc,#cliPage[data-sub=checkins] #goalSec,#cliPage[data-sub=checkins] #chatSec{display:none}
+#ciDlg{border:0;border-radius:18px;padding:0;width:min(560px,95vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ciDlg::backdrop{background:rgba(30,10,15,.45)}
+.ciw{padding:18px 20px;display:grid;gap:12px}.ciw h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.ciw h3 .ptx{margin-left:auto}
+.citpl{display:flex;gap:8px;flex-wrap:wrap}.citpl button{font:inherit;font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.citpl button[aria-pressed=true]{border-color:var(--red);background:var(--red-soft);color:var(--red-ink)}
+.ciql{display:grid;gap:4px;max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}.ciql label{display:flex;gap:9px;align-items:flex-start;font-size:14px;padding:5px 0;border-top:1px dashed var(--line);cursor:pointer}.ciql label:first-child{border-top:0}.ciql input{accent-color:var(--red);margin-top:3px}.ciql small{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap}
+.ciadd{display:grid;grid-template-columns:1fr auto auto;gap:6px}.ciadd input,.ciadd select,.ciw input[name=title]{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.cirec{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}.cirec label{display:flex;gap:6px;align-items:center;cursor:pointer}.cirec input{accent-color:var(--red)}
+.cibox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--surface)}.cibox.new{border:1.5px solid var(--red)}
+.cibox h4{margin:0;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;flex-wrap:wrap}.cibox h4 .st{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px}.st.ok{background:#EAF3DE;color:#27500A}.st.wt{background:#FFF4D6;color:#7A4B00}.st.nw{background:var(--red);color:#fff}
+.cibox h4 .ptx{margin-left:auto}
+.cia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:2px 14px;margin-top:8px;font-size:14px}.cia>span{color:var(--mute);font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}.cia>b{padding:5px 0;border-top:1px dashed var(--line);font-weight:700;white-space:pre-line}
+.cia .dl{font-size:12px;font-weight:700;margin-left:6px}.dl.up{color:#2E7D4F}.dl.dn{color:#B3261E}
+.citr{overflow-x:auto;margin-top:10px}.citr table{border-collapse:collapse;font-size:13px}.citr th,.citr td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.citr th:first-child,.citr td:first-child{text-align:left}
+.cisc5{display:inline-block;min-width:26px;padding:2px 6px;border-radius:7px;font-weight:800}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -1575,7 +1590,7 @@ let RSALT = "";
 const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
 function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
 const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
-const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   page.dataset.sub = cSub;
@@ -4893,7 +4908,7 @@ document.addEventListener("submit", async e => { const f = e.target.closest("[da
   catch(_){ sf.err = "Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."; }
   sf.busy = false; sfRender(); });
 /* κουμπί στη μπάρα του πελάτη */
-{ const _sfAS = applySub; applySub = function(){ _sfAS(); const bar = $("#csub"); if(bar && !bar.querySelector(".sfgo")) bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sfgo" data-sfgo title="Στείλε PDF ή φωτογραφία στον πελάτη">📤 Στείλε αρχείο</button>`); }; }
+{ const _sfAS = applySub; applySub = function(){ _sfAS(); const bar = $("#csub"); if(bar && !bar.querySelector(".sfgo")) bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sfgo" data-sfgo title="Στείλε PDF ή φωτογραφία στον πελάτη">📤 Στείλε αρχείο</button><button type="button" class="btn sm ghost" data-cinew title="Στείλε ερωτήσεις check-in στον πελάτη" style="align-self:center">📋 Check-in</button>`); }; }
 document.addEventListener("click", async e => { if(!e.target.closest("[data-sfgo]") || !openClient) return; e.stopPropagation(); const cid = openClient;
   const ok = (await sfAppClients()).some(c => c.id === cid); if(!ok){ alert("Ο πελάτης δεν έχει μπει ακόμη στην εφαρμογή. Στείλε πρώτα την πρόσκληση από την καρτέλα «Εφαρμογή & καταγραφές»."); return; }
   sfOpen({ cid }); }, true);
@@ -4916,6 +4931,125 @@ async function homeGeneralLoad(){ const sb = ptlSb(); if(!sb) return; const { da
 document.addEventListener("submit", async e => { const f = e.target.closest("[data-hgen]"); if(!f) return; e.preventDefault(); const sb = ptlSb(); if(!sb) return;
   const msg = f.msg.value.trim(), { error } = await sb.from("portal_library").upsert({ id: "home", data: { msg }, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if(!error) hm.general = msg; const o = f.querySelector(".hgok"); if(o){ o.textContent = error ? "Δεν αποθηκεύτηκε" : "✓ Αποθηκεύτηκε — το βλέπουν όλοι οι πελάτες χωρίς δικό τους μήνυμα"; } });
+/* ---------- Check-ins: έτοιμα πρότυπα, αποστολή με ένα κουμπί, απαντήσεις στον φάκελο του πελάτη ---------- */
+const CI_TPL = {
+  weekly: { name: "📅 Εβδομαδιαίο", title: "Εβδομαδιαίο check-in", q: [
+    { id: "week", t: "Πώς πήγε η εβδομάδα σου;", type: "sc", lo: "Πολύ δύσκολα", hi: "Πολύ καλά" },
+    { id: "plan", t: "Πόσο ακολούθησες το πλάνο;", type: "pick", opt: ["Σχεδόν καθόλου", "Λίγες μέρες", "Περίπου τις μισές μέρες", "Τις περισσότερες μέρες", "Σχεδόν πάντα"] },
+    { id: "hunger", t: "Πόση πείνα είχες μέσα στη μέρα;", type: "sc", lo: "Καθόλου", hi: "Πολλή" },
+    { id: "energy", t: "Πώς ήταν η ενέργειά σου;", type: "sc", lo: "Πολύ χαμηλή", hi: "Πολύ καλή" },
+    { id: "sleep", t: "Πώς κοιμήθηκες;", type: "sc", lo: "Πολύ άσχημα", hi: "Πολύ καλά" },
+    { id: "mood", t: "Πώς ήταν η διάθεσή σου;", type: "sc", lo: "Πολύ πεσμένη", hi: "Πολύ καλή" },
+    { id: "w", t: "Βάρος σήμερα", type: "num", u: "kg" },
+    { id: "good", t: "Τι πήγε καλά αυτή την εβδομάδα;", type: "txt" },
+    { id: "hard", t: "Τι σε δυσκόλεψε;", type: "txt" },
+    { id: "ask", t: "Υπάρχει κάτι που θέλεις να συζητήσουμε;", type: "txt" }] },
+  glp1: { name: "💉 GLP-1", title: "Check-in GLP-1", q: [
+    { id: "week", t: "Πώς πήγε η εβδομάδα σου;", type: "sc", lo: "Πολύ δύσκολα", hi: "Πολύ καλά" },
+    { id: "dose", t: "Ποια δόση παίρνεις τώρα; Άλλαξε κάτι;", type: "txt" },
+    { id: "nausea", t: "Είχες ναυτία;", type: "sc", lo: "Καθόλου", hi: "Πολλή" },
+    { id: "constip", t: "Είχες δυσκοιλιότητα;", type: "pick", opt: ["Όχι", "Λίγο", "Αρκετά", "Πολύ"] },
+    { id: "water", t: "Πόσο νερό έπινες τη μέρα;", type: "pick", opt: ["Λιγότερο από 1 λίτρο", "1–1,5 λίτρο", "1,5–2 λίτρα", "Πάνω από 2 λίτρα"] },
+    { id: "protein", t: "Έτρωγες πρωτεΐνη σε κάθε γεύμα;", type: "pick", opt: ["Σπάνια", "Μερικές φορές", "Συνήθως", "Σχεδόν πάντα"] },
+    { id: "appetite", t: "Πώς ήταν η όρεξή σου;", type: "sc", lo: "Σχεδόν καθόλου", hi: "Πολύ μεγάλη" },
+    { id: "energy", t: "Πώς ήταν η ενέργειά σου;", type: "sc", lo: "Πολύ χαμηλή", hi: "Πολύ καλή" },
+    { id: "w", t: "Βάρος σήμερα", type: "num", u: "kg" },
+    { id: "ask", t: "Υπάρχει κάτι που θέλεις να συζητήσουμε;", type: "txt" }] },
+  pre: { name: "🗓️ Πριν το ραντεβού", title: "Πριν το ραντεβού μας", q: [
+    { id: "week", t: "Πώς πήγε το διάστημα από το τελευταίο μας ραντεβού;", type: "sc", lo: "Πολύ δύσκολα", hi: "Πολύ καλά" },
+    { id: "win", t: "Μία επιτυχία σου αυτό το διάστημα (όσο μικρή κι αν είναι)", type: "txt" },
+    { id: "ask", t: "Τι θέλεις να συζητήσουμε στο ραντεβού;", type: "txt" }] }
+};
+const CI_TYPES = { sc: "κλίμακα 1–5", pick: "επιλογή", yn: "ναι/όχι", num: "αριθμός", txt: "κείμενο" };
+let cid0 = null, ciD = null, ciView = { cid: null, reqs: null, ans: null, err: "" };
+const ciEsc = v => esc(v == null ? "" : String(v));
+async function ciDlgOpen(cids){
+  let d = $("#ciDlg"); if(!d){ d = document.createElement("dialog"); d.id = "ciDlg"; d.setAttribute("aria-label", "Αποστολή check-in"); document.body.appendChild(d); }
+  const app = await sfAppClients();
+  ciD = { tpl: "weekly", q: JSON.parse(JSON.stringify(CI_TPL.weekly.q)).map(x => ({ ...x, on: true })), title: CI_TPL.weekly.title, chat: true, app, to: new Set(cids || app.map(c => c.id)), fixed: cids && cids.length === 1 ? cids[0] : null };
+  ciDlgRender(); d.showModal();
+}
+function ciDlgRender(){
+  const d = $("#ciDlg"); if(!ciD || !d) return;
+  if(ciD.done) { d.innerHTML = `<div class="ciw"><h3>✅ Στάλθηκε!</h3><div class="sfok">Το check-in στάλθηκε σε ${ciD.done === 1 ? "1 πελάτη" : ciD.done + " πελάτες"}</div><div class="phint" style="margin:0">Θα το δουν πάνω-πάνω στο «Σήμερα». Μόλις απαντήσουν, θα σου εμφανιστεί στην Αρχική → «Χρειάζεται τώρα».</div><div class="sfbtns"><button class="btn" type="button" data-cid="close">Εντάξει</button></div></div>`; return; }
+  const on = ciD.q.filter(x => x.on).length;
+  d.innerHTML = `<form class="ciw" data-ciform><h3>📋 Νέο check-in <button class="ptx" type="button" data-cid="close" aria-label="Κλείσιμο">✕</button></h3>
+    <div><div class="phint" style="margin:0 0 6px">1. Διάλεξε πρότυπο</div><div class="citpl">${Object.entries(CI_TPL).map(([k, t]) => `<button type="button" data-citpl="${k}" aria-pressed="${ciD.tpl === k}">${t.name}</button>`).join("")}</div></div>
+    <label style="display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)">Τίτλος που θα βλέπει ο πελάτης<input name="title" maxlength="80" value="${ciEsc(ciD.title)}"></label>
+    <div><div class="phint" style="margin:0 0 6px">2. Ποιες ερωτήσεις; (${on} επιλεγμένες)</div><div class="ciql">${ciD.q.map((x, i) => `<label><input type="checkbox" data-ciq="${i}" ${x.on ? "checked" : ""}><span>${ciEsc(x.t)}</span><small>${CI_TYPES[x.type]}${x.u ? " · " + ciEsc(x.u) : ""}</small></label>`).join("")}</div>
+      <div class="ciadd" style="margin-top:6px"><input data-ciaddt placeholder="+ Δική σου ερώτηση, π.χ. «Πόσες φορές γυμνάστηκες;»" maxlength="160"><select data-ciaddty>${Object.entries(CI_TYPES).filter(([k]) => k !== "pick").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><button class="btn sm ghost" type="button" data-ciadd>Προσθήκη</button></div></div>
+    <div><div class="phint" style="margin:0 0 6px">3. Σε ποιον;</div>${ciD.fixed ? `<b>${ciEsc(clients.find(c => c.id === ciD.fixed)?.name)}</b>` : ciD.app.length ? `<div class="cirec">${ciD.app.map(c => `<label><input type="checkbox" data-cito="${ciEsc(c.id)}" ${ciD.to.has(c.id) ? "checked" : ""}>${ciEsc(c.name)}</label>`).join("")}</div>` : `<span class="phint">Κανένας πελάτης δεν έχει μπει ακόμη στην εφαρμογή.</span>`}</div>
+    <label class="cirec"><label><input type="checkbox" data-cichat ${ciD.chat ? "checked" : ""}>Στείλε και ειδοποίηση στο chat («📋 Σου έστειλα ένα check-in»)</label></label>
+    ${ciD.err ? `<div class="msg" style="display:block;color:var(--red-ink)">${ciEsc(ciD.err)}</div>` : ""}
+    <div class="sfbtns"><button class="btn ghost" type="button" data-cid="close">Άκυρο</button><button class="btn" type="submit" ${ciD.busy ? "disabled" : ""}>${ciD.busy ? "Στέλνεται…" : `Αποστολή${ciD.fixed ? "" : ` σε ${ciD.to.size}`}`}</button></div></form>`;
+}
+document.addEventListener("click", e => { if(!ciD || !e.target.closest("#ciDlg")) return; const b = e.target.closest("button"); if(!b) return;
+  const t = $("#ciDlg [name=title]"); if(t) ciD.title = t.value;
+  if(b.dataset.cid === "close"){ $("#ciDlg").close(); ciD = null; return; }
+  if(b.dataset.citpl){ const T = CI_TPL[b.dataset.citpl]; ciD.tpl = b.dataset.citpl; ciD.title = T.title; ciD.q = JSON.parse(JSON.stringify(T.q)).map(x => ({ ...x, on: true })).concat(ciD.q.filter(x => x.own)); ciDlgRender(); return; }
+  if(b.dataset.ciadd != null){ const v = $("#ciDlg [data-ciaddt]").value.trim(), ty = $("#ciDlg [data-ciaddty]").value; if(!v) return; const q = { id: "o" + Date.now().toString(36), t: v, type: ty, on: true, own: true }; if(ty === "sc"){ q.lo = "Καθόλου"; q.hi = "Πάρα πολύ"; } ciD.q.push(q); ciDlgRender(); return; }
+});
+document.addEventListener("change", e => { if(!ciD || !e.target.closest("#ciDlg")) return; const t = $("#ciDlg [name=title]"); if(t) ciD.title = t.value;
+  if(e.target.dataset.ciq != null) ciD.q[+e.target.dataset.ciq].on = e.target.checked;
+  else if(e.target.dataset.cito != null){ e.target.checked ? ciD.to.add(e.target.dataset.cito) : ciD.to.delete(e.target.dataset.cito); }
+  else if(e.target.dataset.cichat != null) ciD.chat = e.target.checked; else return;
+  ciDlgRender(); });
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-ciform]"); if(!f || !ciD) return; e.preventDefault();
+  ciD.title = f.title.value.trim() || "Check-in"; const q = ciD.q.filter(x => x.on).map(({ on, own, ...x }) => x), to = ciD.fixed ? [ciD.fixed] : [...ciD.to];
+  if(!q.length){ ciD.err = "Διάλεξε τουλάχιστον μία ερώτηση."; ciDlgRender(); return; } if(!to.length){ ciD.err = "Διάλεξε τουλάχιστον έναν πελάτη."; ciDlgRender(); return; }
+  const sb = ptlSb(); if(!sb) return; ciD.busy = true; ciD.err = ""; ciDlgRender();
+  const at = new Date().toISOString(), day = at.slice(0, 10);
+  try{
+    const rows = to.map(cid => ({ id: `ci-${cid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, client_id: cid, start: day, data: { kind: "checkin", title: ciD.title, q, at }, published_at: at }));
+    const { error } = await sb.from("portal_plans").upsert(rows, { onConflict: "id" }); if(error) throw error;
+    if(ciD.chat) await sb.from("portal_messages").insert(to.map(cid => ({ client_id: cid, from_admin: true, body: `📋 Σου έστειλα ένα check-in: «${ciD.title}». Θα το βρεις πάνω-πάνω στο «Σήμερα» — παίρνει 2 λεπτά 💛` })));
+    ciD.done = to.length; if(openClient && to.includes(openClient)){ ciView.cid = null; ciDecorate(); }
+  }catch(_){ ciD.err = "Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."; }
+  ciD.busy = false; ciDlgRender(); hm.at = 0; });
+async function ciLoad(cid){
+  const sb = ptlSb(); if(!sb) return; ciView = { cid, reqs: null, ans: null, err: "", t: Date.now() };
+  const r = await sb.from("portal_plans").select("id,start,data,published_at").eq("client_id", cid).like("id", "ci-%");
+  let ans = [];
+  if(ptl.cid === cid && ptl.cli?.uid){ const l = await sb.from("portal_logs").select("day,key,data,updated_at").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "ci-%"); ans = l.data || []; }
+  if(ciView.cid !== cid) return;
+  ciView.reqs = (r.data || []).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at))); ciView.ans = new Map(ans.map(a => [a.key, a.data])); ciView.err = r.error ? "Δεν φορτώνουν τα check-ins." : "";
+  const unseen = ciView.reqs.filter(x => ciView.ans.has(x.id) && !x.data.seen);
+  for(const x of unseen){ x.data = { ...x.data, seen: true, seenNew: true }; sb.from("portal_plans").update({ data: { ...x.data, seenNew: undefined } }).eq("id", x.id).then(() => {}, () => {}); }
+  if(unseen.length) hm.at = 0;
+  ciDecorate();
+}
+function ciFmt(q, v){ if(v == null || v === "") return null; if(q.type === "num") return `${String(v).replace(".", ",")}${q.u ? " " + q.u : ""}`; if(q.type === "sc") return `${v} / 5`; return String(v); }
+function ciScColor(v){ return ["", "#FCEBEB", "#FAEEDA", "#F4F1F1", "#EAF3DE", "#D9EFC6"][v] || ""; }
+function ciHTML(c){
+  let h = `<div class="pthd"><h3>✅ Check-ins με ${esc(obFirst(c) || c.name)}</h3><div><button class="btn sm" type="button" data-cinew>📋 Στείλε νέο check-in</button></div></div>`;
+  if(!(ptl.cid === c.id && ptl.cli)) return h + `<p class="gsmtip">Τα check-ins ανοίγουν όταν ο πελάτης μπει στην εφαρμογή.</p>`;
+  if(ciView.cid !== c.id || !ciView.reqs) return h + `<div class="msg" style="display:block">…</div>`;
+  if(ciView.err) return h + `<div class="msg" style="display:block">${esc(ciView.err)}</div>`;
+  if(!ciView.reqs.length) return h + `<p class="gsmtip">Δεν έχεις στείλει ακόμη check-in. Πάτα «📋 Στείλε νέο check-in», διάλεξε πρότυπο και πάτα Αποστολή. Ο πελάτης θα το δει αμέσως στο «Σήμερα».</p>`;
+  const done = ciView.reqs.filter(x => ciView.ans.has(x.id)).reverse();
+  const scIds = []; done.forEach(x => (x.data.q || []).forEach(q => { if((q.type === "sc" || q.type === "num") && !scIds.find(s => s.id === q.id)) scIds.push({ id: q.id, t: q.t, type: q.type, u: q.u }); }));
+  if(done.length >= 2 && scIds.length){ const last = done.slice(-6);
+    h += `<div class="citr"><table><tr><th>Πορεία</th>${last.map(x => `<th>${esc(fmtDate(ciView.ans.get(x.id).at || x.published_at).slice(0, 5))}</th>`).join("")}</tr>${scIds.map(s => `<tr><td>${esc(s.t.length > 34 ? s.t.slice(0, 32) + "…" : s.t)}</td>${last.map(x => { const v = ciView.ans.get(x.id).a?.[s.id]; return `<td>${v == null || v === "" ? "—" : s.type === "sc" ? `<span class="cisc5" style="background:${ciScColor(+v)}">${v}</span>` : esc(String(v).replace(".", ","))}</td>`; }).join("")}</tr>`).join("")}</table></div>`; }
+  h += ciView.reqs.map(x => { const A = ciView.ans.get(x.id), Q = x.data.q || [];
+    const prev = A ? done.slice(0, done.indexOf(x)).reverse().map(y => ciView.ans.get(y.id)) : [];
+    const delta = q => { if(q.type !== "sc" && q.type !== "num") return ""; const v = parseFloat(String(A.a?.[q.id] ?? "").replace(",", ".")); if(isNaN(v)) return ""; const p0 = prev.find(p => p.a?.[q.id] != null && p.a[q.id] !== ""); if(!p0) return ""; const pv = parseFloat(String(p0.a[q.id]).replace(",", ".")), d = Math.round((v - pv) * 10) / 10; if(!d) return `<span class="dl">=</span>`; const good = q.id === "w" || q.id === "hunger" || q.id === "nausea" ? d < 0 : d > 0; return `<span class="dl ${good ? "up" : "dn"}">${d > 0 ? "⬆" : "⬇"} ${String(Math.abs(d)).replace(".", ",")}</span>`; };
+    return `<div class="cibox${x.data.seenNew ? " new" : ""}"><h4>📋 ${esc(x.data.title || "Check-in")} <span class="st ${A ? (x.data.seenNew ? "nw" : "ok") : "wt"}">${A ? `${x.data.seenNew ? "Νέο · " : "✓ "}απαντήθηκε ${esc(fmtDate(A.at || ""))}` : "⏳ περιμένει απάντηση"}</span><span class="phint" style="margin:0">στάλθηκε ${esc(fmtDate(x.published_at))}</span>${A ? "" : `<button class="ptx" type="button" data-cidel="${esc(x.id)}" aria-label="Ακύρωση check-in" title="Ακύρωση">✕</button>`}</h4>
+      ${A ? `<div class="cia">${Q.map(q => { const f = ciFmt(q, A.a?.[q.id]); return `<span>${esc(q.t)}</span><b>${f == null ? `<span style="color:var(--mute);font-weight:500">—</span>` : esc(f)}${f == null ? "" : delta(q)}</b>`; }).join("")}</div>` : ""}</div>`; }).join("");
+  return h;
+}
+function ciDecorate(){
+  if(!openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return; const c = clients.find(x => x.id === openClient); if(!c) return;
+  let sec = $("#ciSec"); if(!sec){ sec = document.createElement("section"); sec.id = "ciSec"; sec.className = "ptl"; ($("#goalSec") || $("#ptlSec") || $("#cardSec") || $("#cmsg"))?.after(sec); }
+  sec.innerHTML = ciHTML(c);
+  if(cSub === "checkins" && ptl.cid === openClient && ptl.cli && (ciView.cid !== openClient || Date.now() - (ciView.t || 0) > 15000)){ ciView.cid = openClient; ciView.t = Date.now(); ciLoad(openClient); }
+}
+document.addEventListener("click", async e => {
+  const n = e.target.closest("[data-cinew],[data-cigo2]"); if(n){ const cid = n.dataset.cigo2 === "all" ? null : openClient; if(cid && !(await sfAppClients()).some(c => c.id === cid)){ alert("Ο πελάτης δεν έχει μπει ακόμη στην εφαρμογή."); return; } ciDlgOpen(cid ? [cid] : null); return; }
+  const d = e.target.closest("[data-cidel]"); if(d){ if(!confirm("Να ακυρωθεί αυτό το check-in; Ο πελάτης δεν θα το βλέπει πια.")) return; await ptlSb().from("portal_plans").delete().eq("id", d.dataset.cidel); ciView.cid = null; ciDecorate(); }
+});
+{ const _ciRCP = renderClientPage; renderClientPage = function(){ _ciRCP(); ciDecorate(); }; }
+{ const _ciPD = ptlDecorate; ptlDecorate = function(){ _ciPD(); ciDecorate(); }; }
+document.addEventListener("click", e => { if(e.target.closest('[data-csub="checkins"]')) setTimeout(ciDecorate, 0); });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
 const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
 const HM_TAB = { cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
@@ -4926,9 +5060,11 @@ async function homeLoad(){
   if(hm.busy || !db) return; hm.busy = true;
   try{
     const sb = ptlSb(), q = t => sb ? sb.from(t).select("*").then(r => r.data || [], () => []) : Promise.resolve([]);
-    const [pl, cd, pc, pi, pk, td] = await Promise.all([readAll("plans").catch(() => []), readAll("cards").catch(() => []), q("portal_clients"), q("portal_invites"),
-      sb ? sb.from("portal_intake").select("client_id,submitted_at,updated_at").then(r => r.data || [], () => []) : [], db.collection("meta").doc("todos").get().catch(() => null)]);
-    hm.data = { plans: pl.map(p => ({ client: p.client, start: p.start, week: p.week, kind: p.kind, key: pKey(p) })), cards: new Map(cd.map(c => [c.id, c])), pc: new Map(pc.map(r => [r.client_id, r])), pi: new Map(pi.map(r => [r.client_id, r])), pk: new Map(pk.map(r => [r.client_id, r])) };
+    const [pl, cd, pc, pi, pk, td, cr, ca] = await Promise.all([readAll("plans").catch(() => []), readAll("cards").catch(() => []), q("portal_clients"), q("portal_invites"),
+      sb ? sb.from("portal_intake").select("client_id,submitted_at,updated_at").then(r => r.data || [], () => []) : [], db.collection("meta").doc("todos").get().catch(() => null),
+      sb ? sb.from("portal_plans").select("id,client_id,data,published_at").like("id", "ci-%").then(r => r.data || [], () => []) : [],
+      sb ? sb.from("portal_logs").select("uid,day,key,data").eq("kind", "day").like("key", "ci-%").then(r => r.data || [], () => []) : []]);
+    hm.data = { plans: pl.map(p => ({ client: p.client, start: p.start, week: p.week, kind: p.kind, key: pKey(p) })), cards: new Map(cd.map(c => [c.id, c])), pc: new Map(pc.map(r => [r.client_id, r])), pi: new Map(pi.map(r => [r.client_id, r])), pk: new Map(pk.map(r => [r.client_id, r])), cr, ca: new Set(ca.map(a => a.key)) };
     if(!hm.todos) hm.todos = td?.exists ? (td.data().items || []) : [];
     hm.at = Date.now();
   }finally{ hm.busy = false; }
@@ -4946,6 +5082,9 @@ function homeItems(){
       if(dd < 0 && dd >= -21) out.push([3, "coral", "📅", `Το πλάνο έληξε στις ${fmtDate(end)}`, c, "plans", "Νέο πλάνο"]);
       else if(dd >= 0 && dd <= 2) out.push([3, "amber", "📅", dd === 0 ? "Το πλάνο λήγει σήμερα" : `Το πλάνο λήγει σε ${dd} ${dd === 1 ? "μέρα" : "μέρες"}`, c, "plans", "Νέο πλάνο"]); }
     else if(pc?.consent_at) out.push([4, "amber", "🆕", "Δεν έχει πλάνο ακόμη", c, "plans", "Φτιάξε πλάνο"]);
+    for(const r of (D.cr || []).filter(r => r.client_id === c.id)){ const answered = D.ca.has(r.id);
+      if(answered && !r.data?.seen) out.push([2, "teal", "📋", `Ήρθε το check-in: «${r.data?.title || "Check-in"}»`, c, "checkins", "Δες το"]);
+      else if(!answered && Date.now() - new Date(r.published_at).getTime() > 3 * 864e5) out.push([6, "purple", "⏳", `Δεν απάντησε ακόμη στο check-in («${r.data?.title || "Check-in"}»)`, c, "checkins", "Δες"]); }
     if(pi && !pc) out.push([5, "purple", "✉️", `Δεν μπήκε ακόμη στην εφαρμογή${cd.invSent?.at ? ` · πρόσκληση ${fmtDate(cd.invSent.at)}` : ""}`, c, "efarmogi", "Υπενθύμιση"]);
     else if(pc && !pc.consent_at) out.push([5, "purple", "🔐", "Δεν ολοκλήρωσε τη σύνδεση", c, "efarmogi", "Υπενθύμιση"]);
     else if(pc?.consent_at && !pk?.submitted_at) out.push([6, "teal", "⏳", "Δεν έστειλε ακόμη το ιστορικό", c, "efarmogi", "Υπενθύμιση"]);
@@ -4982,7 +5121,7 @@ function renderHome(load){
   v.innerHTML = `<div class="hm-hi"><h3>${hi}, Κλαρίτα ☀️</h3><p>${esc(new Date().toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))}</p></div>
     <div class="hm-k" id="hmKpi">${homeKpiHTML()}</div>
     <div class="hm-cols">
-      <section class="hm-box" id="hmAutoBox"><h4>⚡ Χρειάζεται τώρα <span>ενημερώνεται μόνο του</span></h4><div id="hmAuto">${homeAutoHTML()}</div></section>
+      <section class="hm-box" id="hmAutoBox"><h4>⚡ Χρειάζεται τώρα <button class="btn sm ghost" type="button" data-cigo2="all" style="margin-left:auto">📋 Check-in σε όλους</button></h4><div id="hmAuto">${homeAutoHTML()}</div></section>
       <section class="hm-box" id="hmTodo"><h4>✅ Τα to-do μου</h4><div id="hmTd">${homeTodoHTML()}</div></section>
     </div>
     <form class="hm-box" data-hgen style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start"><img src="p/klarita.jpg" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div>
