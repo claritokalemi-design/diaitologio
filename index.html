@@ -949,6 +949,8 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
 .ldg{width:100%;border-collapse:collapse;font-size:13.5px}.ldg th{text-align:left;font-size:12px;color:var(--mute);padding:6px 8px;border-bottom:1.5px solid var(--line)}.ldg td{padding:6px 8px;border-bottom:1px solid var(--line)}.ldg td.n{text-align:right;font-weight:800;white-space:nowrap}.ldg tr.pay td.n{color:#2E7D4F}.ldg tr.chg td.n{color:#B3261E}
 .kbar{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}.kbar i{display:block;height:100%;background:#2E7D4F}.kbar.wt i{background:#E0A100}.kbar.bad i{background:#B3261E}
 .mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:130px;padding-top:8px}.mbars div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.mbars i{display:block;width:100%;background:var(--red);border-radius:6px 6px 0 0;min-height:2px}.mbars small{font-size:11px;color:var(--mute)}.mbars em{font-style:normal;font-size:10.5px;font-weight:700}
+#cliPage:not([data-sub=plans]) #tplSug{display:none}
+#tplSug{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);font-size:13.5px}#tplSug b{font-weight:800}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -5202,6 +5204,18 @@ document.addEventListener("click", e => { if(!e.target.closest("[data-fincsv]") 
   rows.splice(1, rows.length - 1, ...rows.slice(1).sort((a, b) => a[0].localeCompare(b[0])));
   const csv = "﻿" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n"), a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `Έσοδα ${finY} - Κλαρίτα Καλέμι.csv`; document.body.appendChild(a); a.click(); a.remove(); });
+/* πρότυπα πλάνων που ταιριάζουν στις ετικέτες του πελάτη */
+const tgNorm = t => norm(String(t).replace(/[^\p{L}\p{N}\s-]/gu, "")).trim();
+function tplSugDecorate(){ if(!openClient) return; const bar = $("#csub"); if(!bar) return; let el = $("#tplSug"); if(!el){ el = document.createElement("div"); el.id = "tplSug"; bar.after(el); }
+  const ct = (crmOf(openClient).tags || []).map(tgNorm).filter(Boolean); if(!ct.length || typeof tpls === "undefined"){ el.hidden = true; return; }
+  const m = tpls.filter(t => planTags(t).some(x => ct.includes(tgNorm(x))));
+  el.hidden = false; el.innerHTML = m.length ? `<b>📋 Πρότυπα για ${esc((crmOf(openClient).tags || []).join(", "))}:</b>${m.slice(0, 6).map(t => `<button class="btn sm ghost" type="button" data-tsug="${esc(t.id)}">${esc(t.name)} → νέο πλάνο</button>`).join("")}`
+    : `<span class="phint" style="margin:0">💡 Δώσε σε ένα πρότυπο (καρτέλα «Πλάνα» → «Ετικέτες») την ίδια ετικέτα με τον πελάτη, π.χ. «GLP-1», και θα σου εμφανίζεται εδώ για να φτιάξεις πλάνο με ένα κλικ.</span>`; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-tsug]"); if(!b || !openClient) return; const tid = b.dataset.tsug, cid = openClient;
+  backToList(); showTab("tpl"); tplF = "Όλα"; tplTag = []; renderTplTab();
+  const art = document.querySelector(`#tplList .tpl[data-id="${CSS.escape(tid)}"]`); if(!art) return; const sel = art.querySelector("[data-tc]"); if(sel) sel.value = cid; art.scrollIntoView({ block: "center" }); art.querySelector('[data-ta="apply"]')?.click(); });
+{ const _tsAS = applySub; applySub = function(){ _tsAS(); tplSugDecorate(); }; }
+{ const _tsCS = crmStripDecorate; crmStripDecorate = function(){ _tsCS(); tplSugDecorate(); }; }
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
 const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["fin", "💶", "Έσοδα", "Πληρωμές & Kleinunternehmer"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
 const HM_TAB = { fin: "#tFin", cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
@@ -5212,10 +5226,10 @@ async function homeLoad(){
   if(hm.busy || !db) return; hm.busy = true;
   try{
     const sb = ptlSb(), q = t => sb ? sb.from(t).select("*").then(r => r.data || [], () => []) : Promise.resolve([]);
-    const [pl, cd, pc, pi, pk, td, cr, ca] = await Promise.all([readAll("plans").catch(() => []), readAll("cards").catch(() => []), q("portal_clients"), q("portal_invites"),
+    const [pl, cd, pc, pi, pk, td, cr, ca, _crm] = await Promise.all([readAll("plans").catch(() => []), readAll("cards").catch(() => []), q("portal_clients"), q("portal_invites"),
       sb ? sb.from("portal_intake").select("client_id,submitted_at,updated_at").then(r => r.data || [], () => []) : [], db.collection("meta").doc("todos").get().catch(() => null),
       sb ? sb.from("portal_plans").select("id,client_id,data,published_at").like("id", "ci-%").then(r => r.data || [], () => []) : [],
-      sb ? sb.from("portal_logs").select("uid,day,key,data").eq("kind", "day").like("key", "ci-%").then(r => r.data || [], () => []) : []]);
+      sb ? sb.from("portal_logs").select("uid,day,key,data").eq("kind", "day").like("key", "ci-%").then(r => r.data || [], () => []) : [], crmLoad(true).catch(() => {})]);
     hm.data = { plans: pl.map(p => ({ client: p.client, start: p.start, week: p.week, kind: p.kind, key: pKey(p) })), cards: new Map(cd.map(c => [c.id, c])), pc: new Map(pc.map(r => [r.client_id, r])), pi: new Map(pi.map(r => [r.client_id, r])), pk: new Map(pk.map(r => [r.client_id, r])), cr, ca: new Set(ca.map(a => a.key)) };
     if(!hm.todos) hm.todos = td?.exists ? (td.data().items || []) : [];
     hm.at = Date.now();
@@ -5225,9 +5239,13 @@ const hmDays = (a, b) => Math.round((new Date(a + "T12:00:00") - new Date(b + "T
 function homeItems(){
   const D = hm.data, out = [], today = new Date().toISOString().slice(0, 10); if(!D) return out;
   for(const c of clients){
-    const cd = D.cards.get(c.id) || {}; if(cd.end && cd.end < today) continue;
-    const pc = D.pc.get(c.id), pi = D.pi.get(c.id), pk = D.pk.get(c.id), n = chUnread.get(c.id) || 0;
+    const cd = D.cards.get(c.id) || {}, cr = cd.crm || {}, n = chUnread.get(c.id) || 0, bal = crmBal(cr).bal;
     if(n) out.push([1, "pink", "💬", n === 1 ? "1 νέο μήνυμα" : `${n} νέα μηνύματα`, c, "minimata", "Απάντησε"]);
+    if(bal > 0.005) out.push([7, "coral", "💶", `Χρωστάει ${eur(bal)}`, c, "plirwmes", "Δες"]);
+    if((cd.end && cd.end < today) || (cr.st && cr.st !== "active")) continue;
+    const pc = D.pc.get(c.id), pi = D.pi.get(c.id), pk = D.pk.get(c.id);
+    if(pc?.consent_at){ const last = crmX.last.get(c.id), ref = last || String(pc.consent_at).slice(0, 10), dd = hmDays(today, ref);
+      if(dd >= 5) out.push([4, "amber", "😶", last ? `Δεν έχει γράψει στην εφαρμογή εδώ και ${dd} μέρες` : `Δεν έχει γράψει ακόμη τίποτα στην εφαρμογή`, c, "minimata", "Στείλε «Πώς πάει;»"]); }
     if(pk?.submitted_at && (cd.intakeSeen || "") < (pk.updated_at || pk.submitted_at)) out.push([2, "blue", "📝", "Ήρθε το ιστορικό — δεν το διάβασες", c, "kartela", "Διάβασε"]);
     const ps = D.plans.filter(p => p.client === c.id && /^\d{4}-\d{2}-\d{2}$/.test(String(p.key || ""))).sort((a, b) => String(b.key).localeCompare(String(a.key))), last = ps[0];
     if(last){ const end = new Date(new Date(last.key + "T12:00:00").getTime() + 6 * 864e5).toISOString().slice(0, 10), dd = hmDays(end, today);
@@ -5249,7 +5267,14 @@ function homeAutoHTML(){
   if(!L.length) return `<div class="hm-ok">✅ Όλα εντάξει — δεν περιμένει τίποτα από σένα.</div>`;
   return L.map(([, col, em, t, c, sub, act]) => `<button class="kd kd-${col} hm-it" type="button" data-hgo="${esc(c.id)}" data-hsub="${sub}"><em>${em}</em><span><b>${esc(c.name)}</b><i>${esc(t)}</i></span><u>${act} →</u></button>`).join("");
 }
-function homeAuto(){ const el = $("#hmAuto"); if(el) el.innerHTML = homeAutoHTML(); const k = $("#hmKpi"); if(k) k.innerHTML = homeKpiHTML(); }
+function homeAuto(){ const el = $("#hmAuto"); if(el) el.innerHTML = homeAutoHTML(); const wk = $("#hmWeek"); if(wk) wk.innerHTML = homeWeekHTML(); const k = $("#hmKpi"); if(k) k.innerHTML = homeKpiHTML(); }
+function homeWeekHTML(){
+  const now = Date.now(), L = [...crmX.appt].map(([cid, h]) => ({ cid, h, d: new Date(h.appt) })).filter(x => !isNaN(x.d) && x.d.getTime() > now - 2 * 3600e3 && x.d.getTime() < now + 7 * 864e5).sort((a, b) => a.d - b.d);
+  if(!L.length) return `<p class="gsmtip" style="margin:0">Κανένα ραντεβού τις επόμενες 7 μέρες. Το επόμενο ραντεβού το βάζεις στον φάκελο του πελάτη → «Εφαρμογή & καταγραφές» → «Η αρχική του πελάτη».</p>`;
+  const td = new Date().toDateString();
+  return L.map(x => { const c = clients.find(y => y.id === x.cid); if(!c) return ""; const isT = x.d.toDateString() === td;
+    return `<button class="kd kd-${isT ? "coral" : "blue"} hm-it" type="button" data-hgo="${esc(c.id)}" data-hsub="plans"><em>${isT ? "⏰" : "📅"}</em><span><b>${esc(c.name)}</b><i>${isT ? "Σήμερα" : esc(x.d.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(x.d.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }))}${x.h.where ? " · " + esc(x.h.where) : ""}</i></span><u>Φάκελος →</u></button>`; }).join("");
+}
 function homeKpiHTML(){
   const L = homeItems(), msgs = [...chUnread.values()].reduce((a, b) => a + b, 0), open = (hm.todos || []).filter(t => !t.done).length;
   const act = hm.data ? clients.filter(c => !((hm.data.cards.get(c.id) || {}).end < new Date().toISOString().slice(0, 10))).length : clients.length;
@@ -5274,7 +5299,8 @@ function renderHome(load){
     <div class="hm-k" id="hmKpi">${homeKpiHTML()}</div>
     <div class="hm-cols">
       <section class="hm-box" id="hmAutoBox"><h4>⚡ Χρειάζεται τώρα <button class="btn sm ghost" type="button" data-cigo2="all" style="margin-left:auto">📋 Check-in σε όλους</button></h4><div id="hmAuto">${homeAutoHTML()}</div></section>
-      <section class="hm-box" id="hmTodo"><h4>✅ Τα to-do μου</h4><div id="hmTd">${homeTodoHTML()}</div></section>
+      <div style="display:grid;gap:14px;align-content:start"><section class="hm-box"><h4>📅 Ραντεβού · επόμενες 7 μέρες</h4><div id="hmWeek">${homeWeekHTML()}</div></section>
+      <section class="hm-box" id="hmTodo"><h4>✅ Τα to-do μου</h4><div id="hmTd">${homeTodoHTML()}</div></section></div>
     </div>
     <form class="hm-box" data-hgen style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start"><img src="p/klarita.jpg" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div>
       <h4 style="margin:0 0 6px;font-size:16px;font-weight:800">💬 Μήνυμα για όλους τους πελάτες <span style="font-weight:600;font-size:12.5px;color:var(--mute)">στην αρχική τους, κάτω από τη φωτογραφία σου</span></h4>
@@ -5782,10 +5808,24 @@ function chHTML(c){
   h += `<div class="chw" id="chw">${L.length ? "" : `<p class="chempty">Δεν υπάρχουν μηνύματα ακόμη. Γράψε πρώτη — π.χ. «Καλώς ήρθες! Εδώ μπορείς να μου γράφεις όποτε έχεις απορία.»</p>`}${L.map(m => { const fm = m.photo && /\/file-[^/]+$/.test(m.photo), L0 = String(m.body || "").split("\n"), nm = fm && L0[0].startsWith("📎") ? L0[0].replace(/^📎\s*/, "") : "Αρχείο", body = fm && L0[0].startsWith("📎") ? L0.slice(1).join("\n").trim() : m.body;
     return `<div class="chm ${m.from_admin ? "me" : "them"}">${fm ? `<a class="chfile" data-chfile="${esc(m.photo)}" target="_blank" rel="noopener">${/\.pdf$/i.test(m.photo) ? "📄" : "🖼️"}<span>${esc(nm)}</span></a>` : m.photo ? `<img alt="Φωτογραφία" data-ptp="${esc(m.photo)}">` : ""}${body ? `<div class="chb">${esc(body).replace(/\n/g, "<br>")}</div>` : ""}<small>${chTime(m.created_at)}${m.from_admin ? (m.read_at ? " · ✓ Το είδε" : " · Στάλθηκε") : ""}</small></div>`; }).join("")}</div>
     <form class="chf" data-chf><textarea name="t" rows="2" maxlength="4000" placeholder="Γράψε μήνυμα… (Enter = αποστολή, Shift+Enter = νέα γραμμή)"></textarea>
-      <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-sfgo>📎 Αρχείο</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
+      <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-sfgo>📎 Αρχείο</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><button class="btn sm ghost" type="button" data-chsn aria-expanded="${chSn}">⚡ Έτοιμες</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
+      ${chSn ? `<div class="chrec"><div class="chrl">${(chSnips || []).map((t, i) => `<span style="display:inline-flex;align-items:center;gap:2px"><button type="button" class="dchip" data-chsni="${i}" title="${esc(t)}">${esc(t.length > 46 ? t.slice(0, 44) + "…" : t)}</button><button type="button" class="ptx" data-chsnx="${i}" aria-label="Διαγραφή έτοιμης απάντησης" style="font-size:12px">✕</button></span>`).join("")}</div><button type="button" class="btn sm quiet" data-chsnadd style="margin-top:6px">+ Αποθήκευση του κειμένου που έγραψες ως έτοιμη απάντηση</button><div class="phint" style="margin:4px 0 0">Το {όνομα} γίνεται το όνομα του πελάτη και το {ραντεβού} η ώρα του επόμενου ραντεβού.</div></div>` : ""}
       ${chRec ? `<div class="chrec"><input type="search" data-chrq placeholder="Αναζήτηση συνταγής…" aria-label="Αναζήτηση συνταγής"><div class="chrl" id="chrl">${chRecList("")}</div></div>` : ""}</form>`;
   return h;
 }
+let chSn = false, chSnips = null;
+const CH_SN0 = ["Καλώς ήρθες {όνομα}! 😊 Εδώ μπορείς να μου γράφεις όποτε έχεις απορία. Απαντώ συνήθως μέσα σε 1–2 εργάσιμες.", "Γεια σου {όνομα}! Πώς πάει η εβδομάδα σου; 💛", "Υπενθύμιση: έχουμε ραντεβού {ραντεβού} — τα λέμε! 😊", "Μπράβο {όνομα}! 👏 Φαίνεται πολύ καλή η εβδομάδα σου, συνέχισε έτσι.", "Σου έστειλα το νέο σου πλάνο: θα το βρεις στο «Πλάνο» στην εφαρμογή. Πες μου αν θέλεις να αλλάξουμε κάτι.", "Ευχαριστώ για το check-in! Θα το δούμε μαζί στο ραντεβού μας."];
+async function chSnLoad(){ if(chSnips) return; try{ const g = await db.collection("meta").doc("snips").get(); chSnips = g.exists && Array.isArray(g.data().list) ? g.data().list : CH_SN0.slice(); }catch(_){ chSnips = CH_SN0.slice(); } }
+async function chSnSave(){ try{ await db.collection("meta").doc("snips").set({ list: chSnips }); }catch(_){} }
+function chSnFill(t){ const c = clients.find(x => x.id === openClient), ap = ptl.cid === openClient && ptl.feat?.home?.appt ? new Date(ptl.feat.home.appt) : null;
+  return t.replace(/\{όνομα\}/g, obFirst(c) || c?.name || "").replace(/\{ραντεβού\}/g, ap && !isNaN(ap) ? ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }) + " στις " + ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }) : "…"); }
+document.addEventListener("click", async e => { if(!e.target.closest("#chatSec")) return; const b = e.target.closest("button"); if(!b) return;
+  const keep = () => { const t = $("[data-chf] textarea"); return t ? t.value : ""; }, restore = v => { const t3 = $("[data-chf] textarea"); if(t3){ t3.value = v; t3.focus(); } };
+  if(b.dataset.chsn != null){ await chSnLoad(); const v = keep(); chSn = !chSn; chRec = false; chDecorate(); restore(v); return; }
+  if(b.dataset.chsni != null){ const t = chSnFill(chSnips[+b.dataset.chsni] || ""), v = keep(); chSn = false; chDecorate(); restore((v ? v + "\n\n" : "") + t); return; }
+  if(b.dataset.chsnx != null){ if(!confirm("Να διαγραφεί αυτή η έτοιμη απάντηση;")) return; const v = keep(); chSnips.splice(+b.dataset.chsnx, 1); await chSnSave(); chDecorate(); restore(v); return; }
+  if(b.dataset.chsnadd != null){ const v = keep().trim(); if(!v){ alert("Γράψε πρώτα το κείμενο στο πεδίο του μηνύματος."); return; } chSnips.push(v); await chSnSave(); chDecorate(); restore(v); }
+});
 function chRecList(q){ const n = norm(q || "").trim(); return all.filter(r => !n || norm(r.title).includes(n)).slice(0, 12).map(r => `<button type="button" class="dchip" data-chrid="${esc(r.id)}">${esc(r.title)}</button>`).join("") || `<span class="small muted">Καμία συνταγή</span>`; }
 function chRecText(r){ return `📖 ${r.title}${r.servings > 1 ? ` (${r.servings} μερίδες)` : ""}\n\nΥλικά:\n${(r.ings || []).map(i => `• ${[i.q, i.name].filter(Boolean).join(" ")}`).join("\n")}${(r.steps || []).length ? `\n\nΕκτέλεση:\n${r.steps.map((x, i) => `${i + 1}. ${typeof x === "string" ? x : x.t || ""}`).join("\n")}` : ""}`; }
 function chDecorate(){
