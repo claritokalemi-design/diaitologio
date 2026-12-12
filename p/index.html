@@ -72,7 +72,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-bottom:10px
 .auth h1{font-size:21px;text-align:center;margin:0 0 4px}
 .auth .sub{text-align:center;color:var(--mute);margin:0 0 18px;font-size:14px}
 .tabs{display:flex;background:var(--chip);border-radius:999px;padding:4px;margin-bottom:16px}
-.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:9px;font-weight:600;color:var(--mute)}
+.tabs button{flex:1;border:0;background:none;border-radius:999px;padding:9px 3px;font-weight:600;color:var(--mute);white-space:nowrap;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .consent h1{text-align:left}
 .consent ul{padding-left:20px;margin:8px 0 14px}.consent li{margin:5px 0}
@@ -789,7 +789,7 @@ function swapList(day, key, lg, ex){
   const sw = lg?.sw || [];
   return `<div class="swl${ex ? " ex" : ""}">${ex ? "" : `<div class="sec">Τι έφαγες αντί γι' αυτό;</div>`}
     ${sw.map((x, i) => `<div class="row"><span>${esc(x.lbl)}${F.kcal && x.nut?.kcal != null ? ` <span class="muted small">· ${Math.round(x.nut.kcal)} kcal</span>` : ""}</span><button type="button" aria-label="Αφαίρεση" data-swdel="${i}" data-k="${esc(key)}">✕</button></div>`).join("")}
-    <button class="btn sm ${ex ? "line" : "ghost"}" type="button" data-pick="${esc(key)}">${ico.plus}<span style="vertical-align:5px"> Προσθήκη φαγητού</span></button></div>`;
+    <button class="btn sm ${ex ? "line" : "ghost"}" type="button" data-pick="${esc(key)}">${ico.plus}<span style="vertical-align:5px"> Προσθήκη φαγητού</span></button>${sw.length ? ` <button class="btn sm ghost" type="button" data-mymsave="${esc(key)}">⭐<span style="vertical-align:1px"> Αποθήκευση ως δικό μου γεύμα</span></button>` : ""}</div>`;
 }
 function extrasHTML(key, lg){
   const open = !!(lg?.note || lg?.photos?.length || lg?._open);
@@ -831,6 +831,15 @@ function goalFormHTML(){
 function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
 function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
+/* «⭐ Δικά μου γεύματα»: ο πελάτης αποθηκεύει ό,τι τρώει συχνά και το ξαναγράφει με ένα πάτημα */
+const myMeals = () => getLog("2000-01-01", "day", "mymeals")?.list || [];
+const myMealsSet = list => putLog("2000-01-01", "day", "mymeals", list.length ? { list } : null, true);
+document.addEventListener("click", async e => { const b = e.target.closest("[data-mymsave]"); if(!b) return; const key = b.dataset.mymsave, sw = getLog(cur, "meal", key)?.sw || []; if(!sw.length) return;
+  const n = (prompt("Πώς να λέγεται αυτό το γεύμα;", sw.length === 1 ? sw[0].lbl.slice(0, 40) : "") || "").trim(); if(!n) return;
+  const L = myMeals().filter(m => m.n !== n); L.unshift({ n, sw: sw.map(({ lbl, kind, id, g, x, nut }) => ({ lbl, kind, id, g, x, nut })) }); await myMealsSet(L.slice(0, 40)); toast("⭐ Αποθηκεύτηκε στα «Δικά μου»"); });
+$("#sheetIn").addEventListener("click", e => { if(!pk) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.mymuse != null){ const m = myMeals()[+b.dataset.mymuse]; if(!m) return; const lg = { ...(getLog(cur, "meal", pk.key) || {}) }; if(pk.key !== EXTRA) lg.s = "swap"; lg.sw = [...(lg.sw || []), ...m.sw.map(x => ({ ...x }))]; putLog(cur, "meal", pk.key, clean(lg)); closeSheet(); renderToday(); e.stopImmediatePropagation(); return; }
+  if(b.dataset.mymdel != null){ const L = myMeals(); const m = L[+b.dataset.mymdel]; if(!m || !confirm(`Να διαγραφεί το «${m.n}» από τα δικά σου γεύματα;`)) return; L.splice(+b.dataset.mymdel, 1); myMealsSet(L).then(() => renderPicker()); e.stopImmediatePropagation(); } }, true);
 /* ---------------- μικρά μαθήματα (μόνο αν τα έχει ανοίξει η Κλαρίτα) ---------------- */
 let LSENT = [], ls = null;
 const LS = () => window.LESSONS || [];
@@ -1127,7 +1136,7 @@ async function delPhoto(day, key, i){
 
 /* ---------------- picker: what did you eat ---------------- */
 let pk = null;
-function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
+function openPicker(key){ pk = { key, tab: myMeals().length ? "m" : "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
 function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; ci = null; ls = null; }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
@@ -1146,12 +1155,16 @@ function pkResults(){
 function renderPicker(){
   const t = pk.tab, s = pk.sel;
   let h = `<div class="hd"><h3>${pk.key === EXTRA ? "Τι έφαγες;" : `Τι έφαγες στο ${esc(pk.key.toLowerCase())};`}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
-    <div class="tabs">${[["r", "Συνταγές"], ["f", "Τρόφιμα"], ["t", "Ελεύθερα"]].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>`;
+    <div class="tabs">${[["m", "⭐ Δικά μου"], ["r", "Συνταγές"], ["f", "Τρόφιμα"], ["t", "Ελεύθερα"]].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${t === k}">${l}</button>`).join("")}</div>`;
   if(s){
     if(s.kind === "r") h += `<p><b>${esc(s.title)}</b></p><div class="sec">Μερίδες</div><div class="scale num">${[.5, 1, 1.5, 2].map(x => `<button type="button" data-x="${x}" aria-pressed="${(pk.x || 1) === x}">${fmt(x)}</button>`).join("")}</div>`;
     else h += `<p><b>${esc(s.name)}</b>${F.kcal ? `<br><span class="small muted">${Math.round(s.per?.kcal || 0)} kcal ανά 100 g</span>` : ""}</p>
       <div class="amt"><input type="number" inputmode="decimal" id="pkN" placeholder="Ποσότητα" value="${pk.n ?? ""}"><select id="pkU"><option value="g">γραμμάρια</option>${s.unit ? `<option value="u" ${pk.u === "u" ? "selected" : ""}>${esc(s.unit.n)} (${fmt(s.unit.g)} g)</option>` : ""}</select></div>`;
     h += `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-back>Πίσω</button><button class="btn" style="flex:1" type="button" data-add>Προσθήκη</button></div>`;
+  } else if(t === "m"){
+    const L = myMeals();
+    h += L.length ? `<ul class="res">${L.map((m, i) => `<li style="display:flex;gap:6px;align-items:center"><button type="button" data-mymuse="${i}" style="flex:1"><span>⭐ ${esc(m.n)}</span><small>${esc(m.sw.map(x => x.lbl).join(", ").slice(0, 70))}</small></button><button type="button" class="x" data-mymdel="${i}" aria-label="Διαγραφή ${esc(m.n)}" style="flex:none">✕</button></li>`).join("")}</ul>`
+      : `<p class="small muted" style="margin:14px 2px">Εδώ θα βρίσκεις τα γεύματα που τρως συχνά, για να τα γράφεις με ένα πάτημα.<br><br>Πώς τα φτιάχνεις: γράψε μία φορά ένα γεύμα (από «Συνταγές», «Τρόφιμα» ή «Ελεύθερα») και πάτα <b>«⭐ Αποθήκευση ως δικό μου γεύμα»</b> κάτω από αυτό.</p>`;
   } else if(t === "t"){
     h += `<textarea id="pkT" placeholder="π.χ. 2 κομμάτια πίτσα, 1 μπύρα">${esc(pk.txt || "")}</textarea><button class="btn block" style="margin-top:10px" type="button" data-addt>Προσθήκη</button>`;
   } else {
