@@ -2,13 +2,13 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<title>Klarita Kalemi · Διατροφολόγος</title>
+<title>Klarita's Coaching</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FBDCEA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Klarita Kalemi">
+<meta name="apple-mobile-web-app-title" content="Klarita">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -26,7 +26,15 @@ button{cursor:pointer}
 img{max-width:100%;display:block}
 .top{position:sticky;top:0;z-index:20;background:var(--pink);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px}
 .top img{height:36px;width:auto}
-.top b{font-family:"Poppins",var(--font);font-weight:700;font-size:17px;line-height:1.1;color:var(--red);letter-spacing:.2px}.top small{display:block;color:#5b2a37;font-family:var(--font);font-weight:500;font-size:12.5px;letter-spacing:0;margin-top:2px}
+.top b{font-family:"Poppins",var(--font);font-weight:700;font-size:17px;line-height:1.1;color:var(--red);letter-spacing:.2px}.hero{background:linear-gradient(180deg,var(--pink) 0,var(--pink) 62%,transparent 62%);margin:-12px -16px 6px;padding:6px 16px 0}
+.hero .hi{display:flex;align-items:center;gap:14px}.hero .ph{flex:none;width:68px;height:68px;border-radius:50%;border:3px solid #fff;object-fit:cover;box-shadow:0 2px 10px rgba(120,20,50,.18);background:#fff}
+.hero h2{margin:0;font-size:21px;line-height:1.2}.hero .dt{margin:2px 0 0;color:#5b2a37;font-size:13px}
+.hero .hmsg{position:relative;margin-top:12px;background:var(--surface,#fff);border-radius:16px;padding:12px 14px;box-shadow:0 2px 12px rgba(120,20,50,.08);border:1px solid var(--line)}
+.hero .hmsg:before{content:"";position:absolute;top:-7px;left:30px;width:14px;height:14px;background:inherit;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.hero .hmsg small{display:block;color:var(--red);font-weight:700;font-size:12px;margin-bottom:3px}.hero .hmsg p{margin:0;font-size:15px;color:var(--ink);line-height:1.45;white-space:pre-line}
+.hero .apt{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--surface,#fff);border:1.5px solid var(--red)}.hero .apt b{display:block;font-size:14px}.hero .apt small{color:var(--mute);font-size:12.5px}
+.hero .apt .i{color:var(--red);flex:none}
+.top small{display:block;color:#5b2a37;font-family:var(--font);font-weight:500;font-size:12.5px;letter-spacing:0;margin-top:2px}
 .hic{display:flex;align-items:center;gap:8px}.hic svg.i{color:var(--red);flex:none}
 .card{box-shadow:0 1px 2px rgba(120,30,60,.04)}
 .btn svg.i{vertical-align:-4px;margin-right:6px}
@@ -344,7 +352,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 
 <!-- APP -->
 <div id="app" hidden>
-  <header class="top"><img src="logo.png" alt=""><b id="hName">Klarita Kalemi<small>Διατροφολόγος</small></b></header>
+  <header class="top"><img src="logo.png" alt=""><b id="hName">Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small></b></header>
   <main>
     <section id="vToday"></section>
     <section id="vPlan" hidden></section>
@@ -588,13 +596,15 @@ $("#cForm").addEventListener("submit", async e => {
   start(user);
 });
 async function loadAll(){
-  const [p, l, g, st, it] = await Promise.all([
+  const [p, l, g, st, it, hm0] = await Promise.all([
     sb.from("portal_plans").select("id,start,data,published_at").order("start", { ascending: false }),
     sb.from("portal_library").select("data").eq("id", "main").maybeSingle(),
     sb.from("portal_logs").select("day,kind,key,data").order("day", { ascending: false }).limit(5000),
     sb.from("portal_settings").select("features").eq("client_id", me.client_id).maybeSingle(),
-    sb.from("portal_intake").select("data,submitted_at").eq("client_id", me.client_id).maybeSingle()
+    sb.from("portal_intake").select("data,submitted_at").eq("client_id", me.client_id).maybeSingle(),
+    sb.from("portal_library").select("data").eq("id", "home").maybeSingle()
   ]);
+  HOME = hm0?.data?.data || null;
   intake = it.data ? { a: it.data.data || {}, at: it.data.submitted_at } : { a: {}, at: null };
   F = { ...DEF_F, ...(st.data?.features || {}) };
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
@@ -602,7 +612,7 @@ async function loadAll(){
   SMART = plans.find(x => x.kind === "smart")?.weeks || null; plans = plans.filter(x => x.kind !== "smart");
   lib = l.data?.data || { recipes: [], foods: [] };
   logs = new Map((g.data || []).map(r => [LK(r.day, r.kind, r.key), r.data]));
-  const fn = (me.name || "").split(" ")[0]; $("#hName").innerHTML = `Klarita Kalemi<small>${fn ? `Γεια σου, ${esc(fn)}` : "Διατροφολόγος"}</small>`;
+  const fn = (me.name || "").split(" ")[0]; $("#hName").innerHTML = `Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small>`;
 }
 /* save with debounce per row */
 const pend = new Map();
@@ -794,10 +804,20 @@ function goalFormHTML(){
 function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
 function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
+/* αρχική: φωτογραφία, χαιρετισμός, μήνυμα της Klarita (προσωπικό ή γενικό) και επόμενο ραντεβού */
+let HOME = null;
+function heroHTML(){
+  const h = new Date().getHours(), hi = h < 12 ? "Καλημέρα" : h < 18 ? "Καλησπέρα" : "Καλό βράδυ", fn = (me.name || "").split(" ")[0];
+  const msg = (F.home?.msg || HOME?.msg || "Καλώς ήρθες! Μικρά βήματα, κάθε μέρα. Είμαι εδώ αν με χρειαστείς 💛").trim();
+  const ap = F.home?.appt ? new Date(F.home.appt) : null, apOk = ap && !isNaN(ap) && ap.getTime() > Date.now() - 3600e3;
+  return `<div class="hero"><div class="hi"><img class="ph" src="klarita.jpg" alt="Κλαρίτα Καλέμι"><div><h2>${hi}${fn ? `, ${esc(fn)}` : ""}!</h2><p class="dt">${esc(dLong(today()))}</p></div></div>
+    <div class="hmsg"><small>Η Κλαρίτα σού λέει</small><p>${esc(msg)}</p></div>
+    ${apOk ? `<div class="apt">${ico.cal}<div><b>Επόμενο ραντεβού: ${esc(ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }))}</b>${F.home?.where ? `<small>${esc(F.home.where)}</small>` : ""}</div></div>` : ""}</div>`;
+}
 function renderToday(){
   const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
-  let h = `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
+  let h = (cur === today() ? heroHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
   { const nf = myFiles().filter(m => !m.read_at); if(nf.length) h += `<div class="card fnew"><b>📎 Η Klarita σού έστειλε ${nf.length === 1 ? "ένα αρχείο" : nf.length + " αρχεία"}</b><div class="flist" style="margin-top:10px">${nf.map(fileChip).join("")}</div></div>`; }

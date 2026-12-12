@@ -728,6 +728,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ptsw input:checked{background:var(--k4)}.ptsw input:checked::after{left:20px}.ptsw input:focus-visible{outline:2px solid var(--k4);outline-offset:2px}
 .ptsw a{font-size:12px;font-weight:700;color:var(--k4)}
 .ptfh{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.ptfh b{font-size:15px;font-weight:800}.ptfh span{font-size:12.5px;color:var(--mute);font-weight:600}
+.pthome{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--red-soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.pthome img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff}.pthome h4{margin:0 0 6px;font-size:15px;font-weight:800}
+.pthome textarea,.pthome input{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.pthome .r{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pthome label{display:grid;gap:3px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.pthome .a{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .ptdz{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}.ptdz>span{flex:1;min-width:200px}
 .ptfeat{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
 .ptfeat label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.ptfeat input{accent-color:var(--red);width:16px;height:16px}
@@ -4453,6 +4458,11 @@ function ptlSectionHTML(c){
     </div>`; }
   if(ptl.msg && !ptl.msgShown) h += `<div class="msg" style="margin-top:6px">${esc(ptl.msg)}</div>`;
   ptl.msgShown = false;
+  if(ptl.feat){ const hm2 = ptl.feat.home || {}, ap = hm2.appt ? new Date(hm2.appt) : null, apv = ap && !isNaN(ap) ? new Date(ap.getTime() - ap.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "";
+    h += `<form class="pthome" data-pthome><img src="p/klarita.jpg" alt=""><div><h4>🏠 Η αρχική του πελάτη</h4>
+      <label>Μήνυμα μόνο για αυτόν τον πελάτη<textarea name="msg" rows="2" maxlength="400" placeholder="${esc(hm.general || "Άδειο = βλέπει το γενικό μήνυμα από την Αρχική σου")}">${esc(hm2.msg || "")}</textarea></label>
+      <div class="r"><label>Επόμενο ραντεβού<input type="datetime-local" name="appt" value="${esc(apv)}"></label><label>Πού / πώς<input name="where" maxlength="80" value="${esc(hm2.where || "")}" placeholder="π.χ. online στο Zoom"></label></div>
+      <div class="a"><button class="btn sm" type="submit">Αποθήκευση</button>${hm2.msg || apv ? `<button class="btn sm quiet" type="button" data-pthclr>Καθαρισμός</button>` : ""}<span class="phint" style="margin:0">Εμφανίζεται πάνω-πάνω στο «Σήμερα», με τη φωτογραφία σου.</span>${ptl.homeMsg ? `<b class="msg" style="display:inline">${esc(ptl.homeMsg)}</b>` : ""}</div></div></form>`; ptl.homeMsg = ""; }
   if(ptl.open && ptl.cli) h += ptlLogsHTML();
   if(ptl.inv || ptl.cli) h += `<div class="ptdz"><span>Σπάνιες ενέργειες</span>${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}<button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
   return h;
@@ -4893,6 +4903,19 @@ document.querySelectorAll("#vOd .odb").forEach(box => { const a = box.querySelec
 document.addEventListener("click", async e => { const b = e.target.closest("[data-odsend]"); if(!b) return; b.disabled = true;
   try{ const r = await fetch(b.dataset.odsend); if(!r.ok) throw 0; const raw = await r.blob(), blob = raw.type === "application/pdf" ? raw : new Blob([raw], { type: "application/pdf" }); sfOpen({ blob, fn: b.dataset.odname + ".pdf", nm: b.dataset.odname }); }
   catch(_){ alert("Το αρχείο δεν φορτώνει. Δοκίμασε ξανά."); } finally{ b.disabled = false; } });
+/* μήνυμα αρχικής: ανά πελάτη (portal_settings.features.home) και γενικό (portal_library id=home) */
+async function ptlHomeSave(home){ const sb = ptlSb(); if(!sb || !ptl.feat) return;
+  const feat = { ...ptl.feat }; if(home) feat.home = home; else delete feat.home;
+  const { error } = await sb.from("portal_settings").upsert({ client_id: openClient, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
+  if(!error) ptl.feat = feat; ptl.homeMsg = error ? "Δεν αποθηκεύτηκε" : "✓ Αποθηκεύτηκε"; ptlDecorate(); }
+document.addEventListener("submit", e => { const f = e.target.closest("[data-pthome]"); if(!f) return; e.preventDefault();
+  const msg = f.msg.value.trim(), where = f.where.value.trim(), appt = f.appt.value ? new Date(f.appt.value).toISOString() : "";
+  ptlHomeSave(msg || appt || where ? { msg, appt, where } : null); });
+document.addEventListener("click", e => { if(e.target.closest("[data-pthclr]")) ptlHomeSave(null); });
+async function homeGeneralLoad(){ const sb = ptlSb(); if(!sb) return; const { data } = await sb.from("portal_library").select("data").eq("id", "home").maybeSingle(); hm.general = data?.data?.msg || ""; }
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-hgen]"); if(!f) return; e.preventDefault(); const sb = ptlSb(); if(!sb) return;
+  const msg = f.msg.value.trim(), { error } = await sb.from("portal_library").upsert({ id: "home", data: { msg }, updated_at: new Date().toISOString() }, { onConflict: "id" });
+  if(!error) hm.general = msg; const o = f.querySelector(".hgok"); if(o){ o.textContent = error ? "Δεν αποθηκεύτηκε" : "✓ Αποθηκεύτηκε — το βλέπουν όλοι οι πελάτες χωρίς δικό τους μήνυμα"; } });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
 const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
 const HM_TAB = { cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
@@ -4962,8 +4985,13 @@ function renderHome(load){
       <section class="hm-box" id="hmAutoBox"><h4>⚡ Χρειάζεται τώρα <span>ενημερώνεται μόνο του</span></h4><div id="hmAuto">${homeAutoHTML()}</div></section>
       <section class="hm-box" id="hmTodo"><h4>✅ Τα to-do μου</h4><div id="hmTd">${homeTodoHTML()}</div></section>
     </div>
+    <form class="hm-box" data-hgen style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start"><img src="p/klarita.jpg" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div>
+      <h4 style="margin:0 0 6px;font-size:16px;font-weight:800">💬 Μήνυμα για όλους τους πελάτες <span style="font-weight:600;font-size:12.5px;color:var(--mute)">στην αρχική τους, κάτω από τη φωτογραφία σου</span></h4>
+      <textarea name="msg" rows="2" maxlength="400" style="width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="Καλώς ήρθες! Μικρά βήματα, κάθε μέρα. Είμαι εδώ αν με χρειαστείς 💛">${esc(hm.general || "")}</textarea>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap"><button class="btn sm" type="submit">Αποθήκευση</button><span class="phint hgok" style="margin:0">Για κάποιον πελάτη θες κάτι διαφορετικό; Φάκελος πελάτη → «Εφαρμογή & καταγραφές» → «Η αρχική του πελάτη».</span></div></div></form>
     <section class="hm-box" style="margin-top:14px"><h4>🧭 Πού θέλεις να πας; <button class="btn sm ${hm.edit ? "" : "ghost"}" type="button" data-hedit style="margin-left:auto">${hm.edit ? "Έτοιμο" : "✎ Προσαρμογή μενού"}</button></h4>
       ${hm.edit ? `<div class="phint" style="margin:-4px 0 10px">Ξετσέκαρε ό,τι δεν θέλεις να βλέπεις στο μενού πάνω. Από εδώ μπαίνεις πάντα σε όλα.</div>` : ""}<div class="hm-nav">${homeNavHTML()}</div></section>`;
+  if(load && hm.general === undefined) homeGeneralLoad().then(() => { const t = $("#vHome [data-hgen] textarea"); if(t && document.activeElement !== t && !t.value) t.value = hm.general || ""; });
   if(load && (!hm.data || Date.now() - hm.at > 30000)) homeLoad().then(() => { if(!$("#vHome").hidden){ homeAuto(); const t = $("#hmTd"); if(t && !t.contains(document.activeElement)) t.innerHTML = homeTodoHTML(); } });
 }
 async function homeSaveTodos(){ try{ await db.collection("meta").doc("todos").set({ items: hm.todos }); }catch(_){} }
