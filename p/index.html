@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FBDCEA">
+<script>try{var lk=localStorage.getItem("kk-look");if(lk)document.documentElement.dataset.look=lk;if(lk==="neutral")document.querySelector('meta[name=theme-color]').content="#FFFFFF";}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klarita">
@@ -15,8 +16,13 @@
 <style>
 @font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(fonts/poppins-medium.woff) format("woff")}
 @font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(fonts/poppins-bold.woff) format("woff")}
-:root{--bg:#FFF8FA;--surface:#fff;--ink:#211216;--mute:#6E5C62;--line:#F1E3E9;--red:#ED2224;--red-ink:#B8181B;--red-soft:#FBDCEA;--pink:#FBDCEA;--pink-2:#FDEEF4;--chip:#F7EEF2;--ok:#2E7D4F;--ok-soft:#E5F3EA;--sw:#9A6A00;--sw-soft:#FFF4DA;
+:root{--bg:#FFF8FA;--surface:#fff;--ink:#211216;--mute:#6E5C62;--line:#F1E3E9;--red:#ED2224;--red-ink:#B8181B;--red-soft:#FBDCEA;--pink:#FBDCEA;--pink-2:#FDEEF4;--chip:#F7EEF2;--sub:#5b2a37;--ok:#2E7D4F;--ok-soft:#E5F3EA;--sw:#9A6A00;--sw-soft:#FFF4DA;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--r:14px;color-scheme:light}
+html[data-look=neutral]{--bg:#FAF8F6;--line:#ECE6E2;--red-soft:#FCEDEC;--pink:#FFFFFF;--pink-2:#F6F2EF;--chip:#F1ECE8;--sub:#6E5C62}
+html[data-look=neutral] .top{border-bottom:1px solid var(--line)}html[data-look=neutral] .hero{border-bottom:3px solid var(--red);padding-bottom:14px;margin-bottom:12px;background:#fff}
+html[data-look=neutral] .hero .hmsg{background:var(--bg)}
+.lookpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lookpick button{padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font-weight:700}.lookpick button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.lookpick i{display:block;height:26px;border-radius:8px;margin-bottom:6px;font-style:normal}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);padding-bottom:calc(74px + env(safe-area-inset-bottom))}
@@ -28,13 +34,13 @@ img{max-width:100%;display:block}
 .top img{height:36px;width:auto}
 .top b{font-family:"Poppins",var(--font);font-weight:700;font-size:17px;line-height:1.1;color:var(--red);letter-spacing:.2px}.hero{background:linear-gradient(180deg,var(--pink) 0,var(--pink) 62%,transparent 62%);margin:-12px -16px 6px;padding:6px 16px 0}
 .hero .hi{display:flex;align-items:center;gap:14px}.hero .ph{flex:none;width:68px;height:68px;border-radius:50%;border:3px solid #fff;object-fit:cover;box-shadow:0 2px 10px rgba(120,20,50,.18);background:#fff}
-.hero h2{margin:0;font-size:21px;line-height:1.2}.hero .dt{margin:2px 0 0;color:#5b2a37;font-size:13px}
+.hero h2{margin:0;font-size:21px;line-height:1.2}.hero .dt{margin:2px 0 0;color:var(--sub);font-size:13px}
 .hero .hmsg{position:relative;margin-top:12px;background:var(--surface,#fff);border-radius:16px;padding:12px 14px;box-shadow:0 2px 12px rgba(120,20,50,.08);border:1px solid var(--line)}
 .hero .hmsg:before{content:"";position:absolute;top:-7px;left:30px;width:14px;height:14px;background:inherit;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
 .hero .hmsg small{display:block;color:var(--red);font-weight:700;font-size:12px;margin-bottom:3px}.hero .hmsg p{margin:0;font-size:15px;color:var(--ink);line-height:1.45;white-space:pre-line}
 .hero .apt{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--surface,#fff);border:1.5px solid var(--red)}.hero .apt b{display:block;font-size:14px}.hero .apt small{color:var(--mute);font-size:12.5px}
 .hero .apt .i{color:var(--red);flex:none}
-.top small{display:block;color:#5b2a37;font-family:var(--font);font-weight:500;font-size:12.5px;letter-spacing:0;margin-top:2px}
+.top small{display:block;color:var(--sub);font-family:var(--font);font-weight:500;font-size:12.5px;letter-spacing:0;margin-top:2px}
 .hic{display:flex;align-items:center;gap:8px}.hic svg.i{color:var(--red);flex:none}
 .card{box-shadow:0 1px 2px rgba(120,30,60,.04)}
 .btn svg.i{vertical-align:-4px;margin-right:6px}
@@ -160,7 +166,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .gbt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gl1 textarea{margin-top:8px}
 .gwin{background:var(--ok-soft);color:var(--ok);font-weight:700;border-radius:10px;padding:8px 12px;margin:8px 0 4px;font-size:14px}
 .bnw{position:relative;display:inline-block;line-height:0}.bnb{position:absolute;top:-4px;right:-10px;background:var(--red);color:#fff;border-radius:99px;font-size:10.5px;font-weight:800;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px;font-style:normal}
-.chd{display:flex;gap:12px;align-items:center;background:var(--pink);border-radius:14px;padding:10px 12px;margin-bottom:10px}.chd b{display:block;font-family:"Poppins",var(--font);color:var(--red)}.chd small{display:block;font-size:12px;color:#5b2a37;line-height:1.35}
+.chd{display:flex;gap:12px;align-items:center;background:var(--pink);border-radius:14px;padding:10px 12px;margin-bottom:10px}.chd b{display:block;font-family:"Poppins",var(--font);color:var(--red)}.chd small{display:block;font-size:12px;color:var(--sub);line-height:1.35}
 .cav{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}.cav img{height:30px}
 .cmsgs{display:flex;flex-direction:column;gap:6px;padding-bottom:84px}
 .cempty{text-align:center;color:var(--mute);font-size:14px;padding:30px 16px}
@@ -172,7 +178,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .cm.me .cfile{border-color:var(--line)}.cfile .fi{flex:none;width:38px;height:38px;border-radius:10px;background:var(--red-soft,#FBDCEA);color:var(--red);display:grid;place-items:center;font-size:19px}
 .cfile b{display:block;font-size:14.5px;font-weight:700;overflow-wrap:anywhere}.cfile small{display:block;font-size:12px;color:var(--mute);padding:0!important}
 .flist{display:grid;gap:8px}.flist .cfile{max-width:none;width:100%}.fnew{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}
-.cicard{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}.cicard b.t{display:flex;align-items:center;gap:8px;font-size:16px}.cicard p{margin:4px 0 10px;color:#5b2a37;font-size:14px}
+.cicard{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}.cicard b.t{display:flex;align-items:center;gap:8px;font-size:16px}.cicard p{margin:4px 0 10px;color:var(--sub);font-size:14px}
 .cihd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cihd h3{margin:0;flex:1}
 .cibar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden;margin:4px 0 14px}.cibar i{display:block;height:100%;background:var(--red);transition:width .2s}
 .ciq{font-size:19px;font-weight:700;line-height:1.3;margin:6px 0 4px}.cisub{color:var(--mute);font-size:13.5px;margin-bottom:12px}
@@ -618,6 +624,7 @@ async function loadAll(){
   HOME = hm0?.data?.data || null;
   intake = it.data ? { a: it.data.data || {}, at: it.data.submitted_at } : { a: {}, at: null };
   F = { ...DEF_F, ...(st.data?.features || {}) };
+  setTimeout(lookApply, 0);
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
   plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
   SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin");
@@ -847,6 +854,10 @@ $("#sheetIn").addEventListener("click", async e => {
     await putLog(today(), "day", ci.c.id, { a, at: new Date().toISOString(), t: ci.c.title || "Check-in" }, true); ci.done = true; renderCi(); return; }
   if(b.dataset.cigo){ ci.i = Math.max(0, Math.min(ci.c.q.length - 1, ci.i + +b.dataset.cigo)); renderCi(); }
 }, true);
+/* εμφάνιση: ροζ ή ουδέτερη — η Klarita ορίζει την αρχική, ο πελάτης μπορεί να την αλλάξει (Λογαριασμός → Εμφάνιση) */
+const lookNow = () => getLog("2000-01-01", "day", "look")?.v || F.look || "pink";
+function lookApply(){ const v = lookNow(); document.documentElement.dataset.look = v; try{ localStorage.setItem("kk-look", v); }catch(_){} const m = document.querySelector("meta[name=theme-color]"); if(m) m.content = v === "neutral" ? "#FFFFFF" : "#FBDCEA"; }
+document.addEventListener("click", e => { const b = e.target.closest("button[data-lookset]"); if(!b) return; putLog("2000-01-01", "day", "look", { v: b.dataset.lookset }, true); lookApply(); if(view === "Acc") renderAcc(); });
 /* αρχική: φωτογραφία, χαιρετισμός, μήνυμα της Klarita (προσωπικό ή γενικό) και επόμενο ραντεβού */
 let HOME = null;
 function heroHTML(){
@@ -1340,6 +1351,7 @@ function renderAcc(){
     <div class="agrp">
     ${F.intake && !intake.at ? row(ico.note, "Το ιστορικό μου", "Δεν έχει σταλεί ακόμη", `<p class="small muted">Περίπου 15 λεπτά. Αποθηκεύεται αυτόματα, μπορείς να το συνεχίσεις αργότερα.</p><button class="btn block" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Συμπλήρωση"}</button>`, true, "attn") : ""}
     ${myFiles().length ? row(ico.book, "Τα αρχεία μου", `${myFiles().length} ${myFiles().length === 1 ? "αρχείο" : "αρχεία"} από την Klarita`, `<div class="flist">${myFiles().map(fileChip).join("")}</div>`, myFiles().some(m => !m.read_at)) : ""}
+    ${row(ico.star, "Εμφάνιση", lookNow() === "neutral" ? "Ουδέτερη" : "Ροζ", `<div class="lookpick"><button type="button" data-lookset="pink" aria-pressed="${lookNow() === "pink"}"><i style="background:#FBDCEA"></i>🌸 Ροζ</button><button type="button" data-lookset="neutral" aria-pressed="${lookNow() === "neutral"}"><i style="background:#FAF8F6;border:1px solid #ECE6E2"></i>🤍 Ουδέτερη</button></div>`)}
     ${row(ico.note, "Πώς χρησιμοποιώ την εφαρμογή", "Οδηγός βήμα-βήμα με εικόνες", `<p class="small muted" style="margin-top:0">Όλα όσα χρειάζεσαι: πώς τσεκάρεις τα γεύματα, πώς ανεβάζεις φωτογραφία, πού είναι η λίστα για ψώνια και πώς μου γράφεις.</p><a class="btn block" href="odigos.html" target="_blank" rel="noopener">Άνοιγμα οδηγού</a>`)}
     ${standalone ? "" : row(ico.star, "Βάλε την εφαρμογή στο κινητό", "Για να την ανοίγεις με ένα πάτημα", installEv ? `<button class="btn block" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`)}

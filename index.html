@@ -4477,6 +4477,7 @@ function ptlSectionHTML(c){
     h += `<form class="pthome" data-pthome><img src="p/klarita.jpg" alt=""><div><h4>🏠 Η αρχική του πελάτη</h4>
       <label>Μήνυμα μόνο για αυτόν τον πελάτη<textarea name="msg" rows="2" maxlength="400" placeholder="${esc(hm.general || "Άδειο = βλέπει το γενικό μήνυμα από την Αρχική σου")}">${esc(hm2.msg || "")}</textarea></label>
       <div class="r"><label>Επόμενο ραντεβού<input type="datetime-local" name="appt" value="${esc(apv)}"></label><label>Πού / πώς<input name="where" maxlength="80" value="${esc(hm2.where || "")}" placeholder="π.χ. online στο Zoom"></label></div>
+      <div class="r" style="grid-template-columns:auto 1fr;align-items:center"><span style="font-size:12.5px;font-weight:700;color:var(--mute)">Εμφάνιση εφαρμογής</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ${(ptl.feat.look || "pink") === "pink" ? "" : "ghost"}" data-ptlook="pink">🌸 Ροζ</button><button type="button" class="btn sm ${ptl.feat.look === "neutral" ? "" : "ghost"}" data-ptlook="neutral">🤍 Ουδέτερη</button><span class="phint" style="margin:0">ο πελάτης μπορεί να την αλλάξει και μόνος του</span></div></div>
       <div class="a"><button class="btn sm" type="submit">Αποθήκευση</button>${hm2.msg || apv ? `<button class="btn sm quiet" type="button" data-pthclr>Καθαρισμός</button>` : ""}<span class="phint" style="margin:0">Εμφανίζεται πάνω-πάνω στο «Σήμερα», με τη φωτογραφία σου.</span>${ptl.homeMsg ? `<b class="msg" style="display:inline">${esc(ptl.homeMsg)}</b>` : ""}</div></div></form>`; ptl.homeMsg = ""; }
   if(ptl.open && ptl.cli) h += ptlLogsHTML();
   if(ptl.inv || ptl.cli) h += `<div class="ptdz"><span>Σπάνιες ενέργειες</span>${ptl.mfa ? `<button class="btn sm quiet" type="button" data-ptl="resetmfa" title="Αν ο πελάτης άλλαξε ή έχασε κινητό">Επαναφορά 2FA</button>` : ""}<button class="danger" type="button" data-ptl="revoke">${ic("del")}Αφαίρεση πρόσβασης</button></div>`;
@@ -4927,6 +4928,9 @@ document.addEventListener("submit", e => { const f = e.target.closest("[data-pth
   const msg = f.msg.value.trim(), where = f.where.value.trim(), appt = f.appt.value ? new Date(f.appt.value).toISOString() : "";
   ptlHomeSave(msg || appt || where ? { msg, appt, where } : null); });
 document.addEventListener("click", e => { if(e.target.closest("[data-pthclr]")) ptlHomeSave(null); });
+document.addEventListener("click", async e => { const b = e.target.closest("[data-ptlook]"); if(!b || !ptl.feat) return; const sb = ptlSb(); if(!sb) return;
+  const feat = { ...ptl.feat, look: b.dataset.ptlook }; const { error } = await sb.from("portal_settings").upsert({ client_id: openClient, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
+  if(!error) ptl.feat = feat; ptl.homeMsg = error ? "Δεν αποθηκεύτηκε" : "✓ Εμφάνιση: " + (feat.look === "neutral" ? "Ουδέτερη" : "Ροζ"); ptlDecorate(); });
 async function homeGeneralLoad(){ const sb = ptlSb(); if(!sb) return; const { data } = await sb.from("portal_library").select("data").eq("id", "home").maybeSingle(); hm.general = data?.data?.msg || ""; }
 document.addEventListener("submit", async e => { const f = e.target.closest("[data-hgen]"); if(!f) return; e.preventDefault(); const sb = ptlSb(); if(!sb) return;
   const msg = f.msg.value.trim(), { error } = await sb.from("portal_library").upsert({ id: "home", data: { msg }, updated_at: new Date().toISOString() }, { onConflict: "id" });
