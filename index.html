@@ -4896,7 +4896,13 @@ document.addEventListener("click", e => {
   const n = e.target.closest("[data-hnav]"); if(n){ if(hm.edit) return; showTab(n.dataset.hnav); navApply(); window.scrollTo(0, 0); return; }
   const k = e.target.closest("[data-hk]"); if(k){ const to = k.dataset.hk; if(to === "cli"){ showTab("cli"); navApply(); } else $("#" + to)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
-{ const _st = showTab; showTab = function(w){ _st(w); navApply(); }; }
+/* εικόνες/σύνδεσμοι /_blob/ που υπάρχουν από την αρχή στη σελίδα (Handouts): φορτώνονται όταν ανοίγει η καρτέλα, με τον συνδεδεμένο λογαριασμό */
+const blobHref = new Map();
+function blobFix(root){
+  root.querySelectorAll('img[src^="/_blob/"]').forEach(i => i.setAttribute("src", i.getAttribute("src")));
+  root.querySelectorAll('a[href^="/_blob/"]').forEach(async a => { const u = a.getAttribute("href"); try{ if(!blobHref.has(u)){ const r = await fetch(u); if(!r.ok) return; blobHref.set(u, URL.createObjectURL(await r.blob())); } a.href = blobHref.get(u); }catch(_){} });
+}
+{ const _st = showTab; showTab = function(w){ _st(w); navApply(); if(w === "od") blobFix($("#vOd")); }; }
 navApply();
 /* ---------- Καρτέλα πελάτη σε μορφή dashboard (προβολή) ---------- */
 let cardEdit = false;
