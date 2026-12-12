@@ -1276,6 +1276,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
   <div class="ebar">
     <div class="et"><b id="eTitle"></b><small id="eSave" role="status"></small></div>
     <label class="ef" title="Η ημερομηνία από την οποία ισχύει το πλάνο· η Ημέρα 1 είναι αυτή η ημερομηνία">Ισχύει από<input type="date" id="eStart"></label>
+    <label class="ef" title="Άδειο = μία εβδομάδα. Αν βάλεις μεγαλύτερο διάστημα, οι μέρες του πλάνου επαναλαμβάνονται (αν συμπλήρωσες μόνο την Ημέρα 1, ίδιο πλάνο κάθε μέρα)">έως<input type="date" id="eEnd"></label>
     <label class="ef grow">Στόχος<input id="eGoal" autocomplete="off"></label>
     <button class="btn sm ghost" id="eSet" type="button" aria-expanded="false" aria-controls="ePanel" aria-haspopup="true"><span id="eSetI"></span>Ρυθμίσεις πλάνου ▾</button>
     <button class="btn sm ghost" id="eView" type="button">Προεπισκόπηση</button>
@@ -2251,7 +2252,7 @@ function openEditor(p, coll){
   if(!ed.days) ed.days = DAYN.map(() => ({ items: Object.fromEntries((ed.meals || MEALS).map(m => [m, []])) }));
   const c = clients.find(x => x.id === ed.client);
   $("#eTitle").textContent = edColl === "templates" ? `Πρότυπο: ${ed.name || ""}` : `Πλάνο για ${c?.name || ""}`;
-  $("#eStart").value = ed.start; $("#eGoal").value = ed.goal || ""; $("#eLay").value = ed.layout || "full"; $("#eQual").checked = !!ed.qual; $("#ePrt").checked = !!ed.print; $("#eMac").checked = ed.showMacros !== false; $("#eDia").checked = !!ed.diary;
+  $("#eStart").value = ed.start; $("#eEnd").value = ed.end || ""; $("#eEnd").min = ed.start; $("#eGoal").value = ed.goal || ""; $("#eLay").value = ed.layout || "full"; $("#eQual").checked = !!ed.qual; $("#ePrt").checked = !!ed.print; $("#eMac").checked = ed.showMacros !== false; $("#eDia").checked = !!ed.diary;
   $("#eSave").textContent = "Οι αλλαγές αποθηκεύονται αυτόματα";
   $("#eSafe").value = ed.safe || ""; closePanel(); mHide = new Set(ed.meals || MEALS); mEdit = null; cState = new Map();
   $("#editor").hidden = false; document.body.style.overflow = "hidden";
@@ -2559,7 +2560,7 @@ $("#ePanel").addEventListener("click", async e => {
   }
 });
 function touch(){
-  syncPrep(ed); ed.week = weekLabel(ed.start); ed.updatedAt = new Date().toISOString();
+  syncPrep(ed); ed.week = ed.end && ed.end !== addDays(ed.start, 6) ? `${dm(ed.start)} – ${dm(ed.end)}.${ed.end.slice(0, 4)}` : weekLabel(ed.start); ed.updatedAt = new Date().toISOString();
   renderEditor(); $("#eSave").textContent = "Αποθήκευση…";
   clearTimeout(edTimer); edTimer = setTimeout(flushSave, 700);
 }
@@ -2640,7 +2641,8 @@ $("#eGrid").addEventListener("change", e => {
     const mphS = JSON.stringify(ed.days[from].mph || {}); targets.forEach(k => { ed.days[k].items = JSON.parse(src); ed.days[k].off = JSON.parse(offS); ed.days[k].mph = JSON.parse(mphS); }); touch();
   }
 });
-$("#eStart").addEventListener("change", e => { if(e.target.value){ ed.start = e.target.value; touch(); } });
+$("#eStart").addEventListener("change", e => { if(e.target.value){ ed.start = e.target.value; if(ed.end && ed.end < ed.start) ed.end = ""; $("#eEnd").min = ed.start; touch(); } });
+$("#eEnd").addEventListener("change", e => { const v = e.target.value; if(v && v < ed.start){ alert("Η λήξη πρέπει να είναι μετά την έναρξη."); e.target.value = ed.end || ""; return; } ed.end = v || ""; touch(); });
 $("#eGoal").addEventListener("input", e => { ed.goal = e.target.value; touch(); });
 $("#eMac").addEventListener("change", e => { ed.showMacros = e.target.checked; touch(); renderPanel(); });
 $("#eDia").addEventListener("change", e => { ed.diary = e.target.checked; touch(); renderPanel(); });
@@ -4601,6 +4603,7 @@ async function ptlPublish(p){
       const st = p.start || (wm ? `${wm[3]}-${wm[2].padStart(2, "0")}-${wm[1].padStart(2, "0")}` : null) || (() => { const d = new Date(String(p.addedAt || new Date().toISOString()).slice(0, 10) + "T12:00:00"); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
       snap = { v: 1, kind: "pdf", title: p.week || weekLabel(st), start: st, goal: p.goal || "", meals: [], days: [], recipes: {}, pdf: to };
     }
+    if(p.end) snap.end = p.end; else delete snap.end; if(p.week) snap.title = p.week;
     const { error } = await sb.from("portal_plans").upsert({ id: p.id, client_id: cid, start: snap.start, data: snap, published_at: new Date().toISOString() }, { onConflict: "id" });
     if(error) throw error;
     ptlLibrary(sb).catch(() => {});

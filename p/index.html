@@ -756,8 +756,12 @@ async function shrink(file){
 const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
 
 /* plan for a day */
+/* πλάνο με διάρκεια (από–έως): οι μέρες του επαναλαμβάνονται· «κύκλος» = μέχρι την τελευταία συμπληρωμένη μέρα */
+const pCyc = p => { const D = p.days || []; let n = 0; D.forEach((d, i) => { if(Object.values(d?.meals || {}).some(m => m?.items?.length || m?.name)) n = i + 1; }); return Math.max(1, n || D.length || 7); };
+const pIdx = (p, day) => { const k = diffD(day, p.start); return p.end ? k % pCyc(p) : k; };
+const pRep = p => p.end && diffD(p.end, p.start) + 1 > pCyc(p);
 function planFor(day){
-  return plans.filter(p => p.start && diffD(day, p.start) >= 0 && diffD(day, p.start) < (p.days?.length || 7))
+  return plans.filter(p => p.start && diffD(day, p.start) >= 0 && (p.end ? day <= p.end : diffD(day, p.start) < (p.days?.length || 7)))
     .sort((a, b) => b.start.localeCompare(a.start) || String(b.at).localeCompare(String(a.at)))[0] || null;
 }
 const nutTxt = n => F.kcal && n && n.kcal != null ? `${Math.round(n.kcal)} kcal` : "";
@@ -897,7 +901,7 @@ function heroHTML(){
     ${apOk ? `<div class="apt">${ico.cal}<div><b>Επόμενο ραντεβού: ${esc(ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }))}</b>${F.home?.where ? `<small>${esc(F.home.where)}</small>` : ""}</div></div>` : ""}</div>`;
 }
 function renderToday(){
-  const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
+  const p = planFor(cur), d = p ? p.days[pIdx(p, cur)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
   let h = (cur === today() ? heroHTML() + ciCardsHTML() + lsCardsHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
@@ -1201,14 +1205,17 @@ function renderPlan(){
   const p = plans.find(x => x.id === planSel);
   let h = `<h2>Το πλάνο μου</h2><div class="wk">${plans.slice(0, 12).map(x => `<button type="button" data-pl="${esc(x.id)}" aria-pressed="${x.id === p.id}">${x.id === curP.id ? "Τρέχον · " : ""}${esc(x.title || dShort(x.start))}</button>`).join("")}</div>`;
   if(p.goal) h += `<p class="small muted" style="margin-top:0">Στόχος: ${esc(p.goal)}</p>`;
+  const rep = pRep(p), cyc = pCyc(p), tIdx = p.end && today() >= p.start && today() <= p.end ? pIdx(p, today()) : -1;
+  if(p.end) h += `<div class="card small" style="display:flex;gap:10px;align-items:center">${ico.cal}<span>Ισχύει από <b>${esc(dLong(p.start))}</b> έως <b>${esc(dLong(p.end))}</b>${rep ? (cyc === 1 ? " · το ίδιο πρόγραμμα κάθε μέρα" : cyc === 7 ? " · επαναλαμβάνεται κάθε εβδομάδα" : ` · οι ${cyc} μέρες επαναλαμβάνονται`) : ""}</span></div>`;
   if(F.shop && p.shop) h += `<button class="btn block" type="button" data-shop="${esc(p.id)}" style="margin-bottom:10px">${ico.cart}<span>Λίστα για ψώνια</span></button>`;
   if(p.pdf) h += `<button class="btn block line" type="button" data-pdf="${esc(p.pdf)}" style="margin-bottom:12px">Άνοιγμα πλάνου σε PDF</button>`;
   if(p.note) h += `<div class="card small">${esc(p.note)}</div>`;
   (p.days || []).forEach((d, i) => {
     const day = addD(p.start, i), meals = (p.meals || DEF_MEALS).filter(m => d.meals?.[m]?.items?.length || d.meals?.[m]?.name);
     if(!meals.length) return;
-    const isT = day === today(), past = day < today();
-    h += `<details class="pday${isT ? " today" : ""}${past ? " past" : ""}" ${isT ? "open" : ""}><summary><span class="pdn"><b>${esc(dLong(day))}</b><small>${meals.length} γεύματα${F.kcal && p.showMacros && d.nut?.kcal ? ` · ${nutTxt(d.nut)}` : ""}</small></span>${isT ? `<span class="tbadge">Σήμερα</span>` : ""}<span class="chev" aria-hidden="true">▾</span></summary>
+    const isT = rep ? i === tIdx : day === today(), past = rep ? false : day < today();
+    const lbl = rep ? (cyc === 1 ? "Κάθε μέρα" : cyc === 7 ? "Κάθε " + new Date(day + "T12:00:00").toLocaleDateString("el-GR", { weekday: "long" }) : `Ημέρα ${i + 1}`) : dLong(day);
+    h += `<details class="pday${isT ? " today" : ""}${past ? " past" : ""}" ${isT ? "open" : ""}><summary><span class="pdn"><b>${esc(lbl)}</b><small>${meals.length} γεύματα${F.kcal && p.showMacros && d.nut?.kcal ? ` · ${nutTxt(d.nut)}` : ""}</small></span>${isT ? `<span class="tbadge">Σήμερα</span>` : ""}<span class="chev" aria-hidden="true">▾</span></summary>
       <div class="pdb">${meals.map(m => { const ml = d.meals[m]; return `<div class="pml"><div class="pmh">${mTag(m)}${ml.name ? `<span class="pmn">${esc(ml.name)}</span>` : ""}</div>${itemsHTML(ml.items, p)}</div>`; }).join("")}</div></details>`;
   });
   const recs = Object.entries(p.recipes || {});
