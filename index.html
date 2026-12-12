@@ -889,6 +889,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .hm-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hm-nav>div{position:relative}.hm-nav button.go{width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--chip);border:1px solid transparent;border-radius:14px;padding:14px;color:var(--ink);font-weight:800;font-size:14.5px;text-align:left}.hm-nav button.go:hover{border-color:var(--red)}.hm-nav button.go em{font-style:normal;font-size:24px}.hm-nav button.go i{font-style:normal;font-size:12px;color:var(--mute);font-weight:600}
 .hm-nav .off button.go{opacity:.45}.hm-nav label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);margin-top:5px;cursor:pointer}.hm-nav label input{accent-color:var(--red)}
+#sfDlg{border:0;border-radius:18px;padding:0;width:min(460px,94vw);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#sfDlg::backdrop{background:rgba(30,10,15,.45)}
+.sfw{padding:18px 20px;display:grid;gap:12px}.sfw h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.sfw h3 button{margin-left:auto}
+.sfw label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.sfw input,.sfw select,.sfw textarea{font:inherit;font-size:14.5px;color:var(--ink);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sffile{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--red-soft);border:1.5px dashed var(--red);cursor:pointer;font-weight:700;color:var(--red-ink)}.sffile em{font-style:normal;font-size:26px}.sffile span{flex:1;min-width:0;overflow-wrap:anywhere}.sffile small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.sfok{padding:12px;border-radius:12px;background:#EAF3DE;color:#27500A;font-weight:800;text-align:center}
+.sfbtns{display:flex;gap:8px;justify-content:flex-end}
+.csub .sfgo{margin-left:auto;align-self:center}
+.chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
+.odsend{margin-left:0}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -4816,6 +4825,61 @@ function cardHTML(cid){
       <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>
   </details>`;
 }
+/* ---------- Αποστολή αρχείου σε πελάτη (PDF ή εικόνα) — πάει ως μήνυμα με συνημμένο, εμφανίζεται και στα «Τα αρχεία μου» της εφαρμογής ---------- */
+const SF_TYPES = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+let sf = null, sfApp = null;
+async function sfAppClients(){ const sb = ptlSb(); if(!sb) return []; if(!sfApp){ const { data } = await sb.from("portal_clients").select("client_id,consent_at"); sfApp = new Map((data || []).map(r => [r.client_id, r])); setTimeout(() => { sfApp = null; }, 60000); } return clients.filter(c => sfApp.get(c.id)?.consent_at); }
+function sfHTML(){
+  if(sf.done) return `<div class="sfw"><h3>📤 Αποστολή αρχείου</h3><div class="sfok">✓ Στάλθηκε ${sf.done.length === 1 ? "σ" + (/^[αεηιουωάέήίόύώ]/i.test(sf.done[0]) ? "την " : "τη ") + esc(sf.done[0]) : "σε " + sf.done.length + " πελάτες"}</div><div class="phint" style="margin:0">Θα το δει στην εφαρμογή: στο «Σήμερα», στα «Μηνύματα» και στο «Λογαριασμός → Τα αρχεία μου».</div><div class="sfbtns"><button class="btn" type="button" data-sf="close">Εντάξει</button></div></div>`;
+  const opts = sf.list || [];
+  return `<form class="sfw" data-sfform><h3>📤 Αποστολή αρχείου <button class="ptx" type="button" data-sf="close" aria-label="Κλείσιμο">✕</button></h3>
+    ${sf.fixed ? `<div class="phint" style="margin:0">Προς: <b>${esc(clients.find(c => c.id === sf.fixed)?.name || "")}</b></div>` : `<label>Σε ποιον πελάτη;<select name="cid" required><option value="">— Διάλεξε πελάτη —</option>${opts.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</select>${sf.list && !opts.length ? `<span style="font-weight:500">Κανένας πελάτης δεν έχει μπει ακόμη στην εφαρμογή.</span>` : ""}</label>`}
+    <div class="sffile" role="button" tabindex="0" data-sf="pick"><em>${sf.blob ? (sf.blob.type === "application/pdf" ? "📄" : "🖼️") : "📎"}</em><span>${sf.blob ? esc(sf.fn || "Αρχείο") : "Διάλεξε αρχείο"}<small>${sf.blob ? `${Math.max(1, Math.round(sf.blob.size / 1024))} KB${sf.lock ? "" : " · πάτα για αλλαγή"}` : "PDF ή φωτογραφία (JPG, PNG), έως 20 MB"}</small></span></div>
+    <label>Όνομα που θα βλέπει ο πελάτης<input name="nm" maxlength="120" value="${esc(sf.nm || "")}" placeholder="π.χ. Οδηγός διατροφής"></label>
+    <label>Μήνυμα (προαιρετικό)<textarea name="note" rows="2" maxlength="1000" placeholder="π.χ. Σου στέλνω τον οδηγό που είπαμε 😊">${esc(sf.note || "")}</textarea></label>
+    ${sf.err ? `<div class="msg" style="display:block;color:var(--red-ink)">${esc(sf.err)}</div>` : ""}
+    <div class="sfbtns"><button class="btn ghost" type="button" data-sf="close">Άκυρο</button><button class="btn" type="submit" ${sf.busy ? "disabled" : ""}>${sf.busy ? "Στέλνεται…" : "Αποστολή"}</button></div></form>`;
+}
+function sfRender(){ const d = $("#sfDlg"); const f = d.querySelector("[data-sfform]"); if(f){ sf.nm = f.nm.value; sf.note = f.note.value; if(f.cid) sf.cid = f.cid.value; } d.innerHTML = sfHTML(); const s2 = d.querySelector("[name=cid]"); if(s2 && sf.cid) s2.value = sf.cid; }
+async function sfOpen(o){
+  let d = $("#sfDlg"); if(!d){ d = document.createElement("dialog"); d.id = "sfDlg"; d.setAttribute("aria-label", "Αποστολή αρχείου"); document.body.appendChild(d); }
+  sf = { fixed: o.cid || null, blob: o.blob || null, fn: o.fn || "", nm: o.nm || "", lock: !!o.blob, list: null };
+  d.innerHTML = sfHTML(); d.showModal(); if(!sf.blob && sf.fixed) sfPick();
+  if(!sf.fixed){ sf.list = await sfAppClients(); if(sf && !sf.done) sfRender(); }
+}
+function sfPick(){ const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf,image/jpeg,image/png,image/webp"; i.onchange = () => { const f = i.files?.[0]; if(!f || !sf) return;
+  if(!SF_TYPES[f.type]){ sf.err = "Αυτό το είδος αρχείου δεν στέλνεται. Στείλε PDF ή φωτογραφία (JPG/PNG). Ένα Word το κάνεις PDF με «Αποθήκευση ως PDF»."; sfRender(); return; }
+  if(f.size > 20 * 1024 * 1024){ sf.err = "Το αρχείο είναι πάνω από 20 MB."; sfRender(); return; }
+  sf.blob = f; sf.fn = f.name; sf.err = ""; const f2 = $("#sfDlg [data-sfform]"); if(f2 && !f2.nm.value.trim()) f2.nm.value = f.name.replace(/\.[a-z0-9]+$/i, ""); sfRender(); }; i.click(); }
+async function sfSend(cid, blob, nm, note){
+  const sb = ptlSb(), ext = SF_TYPES[blob.type]; if(!sb || !ext) throw new Error("type");
+  const path = `c/${cid}/file-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const up = await sb.storage.from("portal").upload(path, blob, { contentType: blob.type }); if(up.error) throw up.error;
+  const { error } = await sb.from("portal_messages").insert({ client_id: cid, from_admin: true, body: `📎 ${nm}${note ? "\n" + note : ""}`, photo: path }); if(error) throw error;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-sf]"); if(!b || !sf) return;
+  if(b.dataset.sf === "close"){ $("#sfDlg").close(); sf = null; return; }
+  if(b.dataset.sf === "pick" && !sf.lock) sfPick(); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.matches?.('[data-sf="pick"]')){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-sfform]"); if(!f || !sf) return; e.preventDefault();
+  const cid = sf.fixed || f.cid?.value, nm = f.nm.value.trim() || (sf.fn || "Αρχείο").replace(/\.[a-z0-9]+$/i, ""), note = f.note.value.trim();
+  sf.nm = f.nm.value; sf.note = note; if(f.cid) sf.cid = f.cid.value;
+  if(!cid){ sf.err = "Διάλεξε πελάτη."; sfRender(); return; } if(!sf.blob){ sf.err = "Διάλεξε αρχείο."; sfRender(); return; }
+  sf.busy = true; sf.err = ""; sfRender();
+  try{ await sfSend(cid, sf.blob, nm, note); sf.done = [obFirst(clients.find(c => c.id === cid)) || clients.find(c => c.id === cid)?.name || "πελάτη"]; if(openClient === cid) chLoad(cid); }
+  catch(_){ sf.err = "Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."; }
+  sf.busy = false; sfRender(); });
+/* κουμπί στη μπάρα του πελάτη */
+{ const _sfAS = applySub; applySub = function(){ _sfAS(); const bar = $("#csub"); if(bar && !bar.querySelector(".sfgo")) bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sfgo" data-sfgo title="Στείλε PDF ή φωτογραφία στον πελάτη">📤 Στείλε αρχείο</button>`); }; }
+document.addEventListener("click", async e => { if(!e.target.closest("[data-sfgo]") || !openClient) return; e.stopPropagation(); const cid = openClient;
+  const ok = (await sfAppClients()).some(c => c.id === cid); if(!ok){ alert("Ο πελάτης δεν έχει μπει ακόμη στην εφαρμογή. Στείλε πρώτα την πρόσκληση από την καρτέλα «Εφαρμογή & καταγραφές»."); return; }
+  sfOpen({ cid }); }, true);
+/* Handouts: «Στείλε σε πελάτη» */
+document.querySelectorAll("#vOd .odb").forEach(box => { const a = box.querySelector('a[href^="/_blob/"]'); if(!a) return; const sec = box.closest(".odw"), title = sec?.querySelector(".odh b")?.textContent || "Handout";
+  box.insertAdjacentHTML("beforeend", `<button class="btn ghost odsend" type="button" data-odsend="${esc(a.getAttribute("href"))}" data-odname="${esc(title)}">📤 Στείλε σε πελάτη</button>`); });
+document.addEventListener("click", async e => { const b = e.target.closest("[data-odsend]"); if(!b) return; b.disabled = true;
+  try{ const r = await fetch(b.dataset.odsend); if(!r.ok) throw 0; const raw = await r.blob(), blob = raw.type === "application/pdf" ? raw : new Blob([raw], { type: "application/pdf" }); sfOpen({ blob, fn: b.dataset.odname + ".pdf", nm: b.dataset.odname }); }
+  catch(_){ alert("Το αρχείο δεν φορτώνει. Δοκίμασε ξανά."); } finally{ b.disabled = false; } });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
 const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
 const HM_TAB = { cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
@@ -5383,9 +5447,10 @@ function chHTML(c){
   if(ptl.feat && ptl.feat.chat === false) h += `<p class="gsmtip">Το chat είναι κλειστό για αυτόν τον πελάτη (Εφαρμογή & καταγραφές → «Μηνύματα»). Ο πελάτης δεν μπορεί να σου γράψει.</p>`;
   if(chThread.err && chThread.cid === c.id) return h + `<div class="msg" style="display:block">${esc(chThread.err)}</div>`;
   if(!L) return h + `<div class="msg" style="display:block">…</div>`;
-  h += `<div class="chw" id="chw">${L.length ? "" : `<p class="chempty">Δεν υπάρχουν μηνύματα ακόμη. Γράψε πρώτη — π.χ. «Καλώς ήρθες! Εδώ μπορείς να μου γράφεις όποτε έχεις απορία.»</p>`}${L.map(m => `<div class="chm ${m.from_admin ? "me" : "them"}">${m.photo ? `<img alt="Φωτογραφία" data-ptp="${esc(m.photo)}">` : ""}${m.body ? `<div class="chb">${esc(m.body).replace(/\n/g, "<br>")}</div>` : ""}<small>${chTime(m.created_at)}${m.from_admin ? (m.read_at ? " · ✓ Το είδε" : " · Στάλθηκε") : ""}</small></div>`).join("")}</div>
+  h += `<div class="chw" id="chw">${L.length ? "" : `<p class="chempty">Δεν υπάρχουν μηνύματα ακόμη. Γράψε πρώτη — π.χ. «Καλώς ήρθες! Εδώ μπορείς να μου γράφεις όποτε έχεις απορία.»</p>`}${L.map(m => { const fm = m.photo && /\/file-[^/]+$/.test(m.photo), L0 = String(m.body || "").split("\n"), nm = fm && L0[0].startsWith("📎") ? L0[0].replace(/^📎\s*/, "") : "Αρχείο", body = fm && L0[0].startsWith("📎") ? L0.slice(1).join("\n").trim() : m.body;
+    return `<div class="chm ${m.from_admin ? "me" : "them"}">${fm ? `<a class="chfile" data-chfile="${esc(m.photo)}" target="_blank" rel="noopener">${/\.pdf$/i.test(m.photo) ? "📄" : "🖼️"}<span>${esc(nm)}</span></a>` : m.photo ? `<img alt="Φωτογραφία" data-ptp="${esc(m.photo)}">` : ""}${body ? `<div class="chb">${esc(body).replace(/\n/g, "<br>")}</div>` : ""}<small>${chTime(m.created_at)}${m.from_admin ? (m.read_at ? " · ✓ Το είδε" : " · Στάλθηκε") : ""}</small></div>`; }).join("")}</div>
     <form class="chf" data-chf><textarea name="t" rows="2" maxlength="4000" placeholder="Γράψε μήνυμα… (Enter = αποστολή, Shift+Enter = νέα γραμμή)"></textarea>
-      <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
+      <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-sfgo>📎 Αρχείο</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
       ${chRec ? `<div class="chrec"><input type="search" data-chrq placeholder="Αναζήτηση συνταγής…" aria-label="Αναζήτηση συνταγής"><div class="chrl" id="chrl">${chRecList("")}</div></div>` : ""}</form>`;
   return h;
 }
@@ -5396,6 +5461,7 @@ function chDecorate(){
   let sec = $("#chatSec"); if(!sec){ sec = document.createElement("section"); sec.id = "chatSec"; sec.className = "ptl"; ($("#goalSec") || $("#ptlSec") || $("#cardSec") || $("#cmsg"))?.after(sec); }
   const ta = sec.querySelector("textarea"), draft = ta?.value || "", focused = document.activeElement === ta;
   sec.innerHTML = chHTML(c); ptlPhotos(sec);
+  sec.querySelectorAll("[data-chfile]").forEach(async a => { try{ const { data } = await ptlSb().storage.from("portal").createSignedUrl(a.dataset.chfile, 3600); if(data?.signedUrl) a.href = data.signedUrl; }catch(_){} });
   const t2 = sec.querySelector("textarea"); if(t2){ t2.value = draft; if(focused) t2.focus(); }
   const w = $("#chw"); if(w) w.scrollTop = w.scrollHeight;
   if(cSub === "minimata" && chThread.cid !== openClient && ptl.cid === openClient && ptl.cli){ chThread = { cid: openClient, list: null, err: "" }; chLoad(openClient); }

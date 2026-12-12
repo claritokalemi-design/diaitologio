@@ -160,6 +160,10 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .cm{max-width:82%;display:flex;flex-direction:column;gap:3px}.cm.me{align-self:flex-end;align-items:flex-end}.cm.them{align-self:flex-start}
 .cm .cb{padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .cm.me .cb{background:var(--red);color:#fff;border-bottom-right-radius:5px}.cm.them .cb{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.cfile{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--red);color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;text-align:left;max-width:280px}
+.cm.me .cfile{border-color:var(--line)}.cfile .fi{flex:none;width:38px;height:38px;border-radius:10px;background:var(--red-soft,#FBDCEA);color:var(--red);display:grid;place-items:center;font-size:19px}
+.cfile b{display:block;font-size:14.5px;font-weight:700;overflow-wrap:anywhere}.cfile small{display:block;font-size:12px;color:var(--mute);padding:0!important}
+.flist{display:grid;gap:8px}.flist .cfile{max-width:none;width:100%}.fnew{border:1.5px solid var(--red);background:var(--red-soft,#FBDCEA)}
 .cm small{font-size:11px;color:var(--mute);padding:0 4px}.cph{max-width:220px;max-height:260px;border-radius:14px;object-fit:cover;background:var(--chip);cursor:zoom-in}
 .ccomp{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;align-items:flex-end;padding:8px max(12px, calc(50% - 308px));background:var(--bg);border-top:1px solid var(--line)}
 .ccomp textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;font:inherit;font-size:15px;min-height:44px;max-height:140px;background:var(--surface)}
@@ -627,7 +631,7 @@ async function loadMsgs(){
 }
 function chatBadge(){ const n = msgs.filter(m => m.from_admin && !m.read_at).length, b = $("#chatBadge"); if(b){ b.hidden = !n; b.textContent = n > 9 ? "9+" : n; } }
 async function chatInit(){
-  chatOn = F.chat !== false && (await loadMsgs()) !== null; $('#bn [data-v="Chat"]').hidden = !chatOn;
+  const okM = (await loadMsgs()) !== null; chatOn = F.chat !== false && okM; $('#bn [data-v="Chat"]').hidden = !chatOn; if(okM && (view === "Today" || view === "Acc")) render();
   clearInterval(chatTimer); if(chatOn) chatTimer = setInterval(async () => { if(document.hidden) return; const ch = await loadMsgs(); if(ch && view === "Chat") renderChat(true); }, 25000);
 }
 document.addEventListener("visibilitychange", async () => { if(!document.hidden && chatOn){ const ch = await loadMsgs(); if(ch && view === "Chat") renderChat(true); } });
@@ -636,7 +640,8 @@ function renderChat(keep){
   let last = "", h = `<div class="chd"><span class="cav"><img src="logo.png" alt=""></span><div><b>Klarita Kalemi</b><small>Απαντώ συνήθως μέσα σε 1–2 εργάσιμες. Για κάτι επείγον με την υγεία σου, απευθύνσου σε γιατρό ή στο 112.</small></div></div><div class="cmsgs">`;
   if(!msgs.length) h += `<p class="cempty">Γράψε μου ό,τι σε απασχολεί: μια ερώτηση για το πλάνο, μια φωτογραφία από ετικέτα ή από το πιάτο σου.</p>`;
   for(const m of msgs){ const d = iso(new Date(m.created_at)); if(d !== last){ last = d; h += `<div class="cday"><span>${d === today() ? "Σήμερα" : esc(dLong(d))}</span></div>`; }
-    h += `<div class="cm ${m.from_admin ? "them" : "me"}">${m.photo ? `<img class="cph" alt="Φωτογραφία" data-p="${esc(m.photo)}">` : ""}${m.body ? `<div class="cb">${esc(m.body).replace(/\n/g, "<br>")}</div>` : ""}<small>${hhmm(m.created_at)}${!m.from_admin && m.read_at ? " · ✓ Το είδε" : ""}</small></div>`; }
+    const fm = isFileMsg(m), body = fm ? fileNote(m) : m.body;
+    h += `<div class="cm ${m.from_admin ? "them" : "me"}">${fm ? fileChip(m) : m.photo ? `<img class="cph" alt="Φωτογραφία" data-p="${esc(m.photo)}">` : ""}${body ? `<div class="cb">${esc(body).replace(/\n/g, "<br>")}</div>` : ""}<small>${hhmm(m.created_at)}${!m.from_admin && m.read_at ? " · ✓ Το είδε" : ""}</small></div>`; }
   h += `</div><form class="ccomp" id="cForm"><button type="button" class="cbtn" data-cph aria-label="Φωτογραφία">${ico.cam}</button><textarea id="cTx" rows="1" maxlength="4000" placeholder="Γράψε ένα μήνυμα…" aria-label="Μήνυμα"></textarea><button type="submit" class="cbtn send" aria-label="Αποστολή"><svg class="i" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></svg></button></form>`;
   box.innerHTML = h; $("#cTx").value = draft; fillImgs(box); autoGrow($("#cTx"));
   if(!keep || atBottom) requestAnimationFrame(() => scrollTo(0, document.body.scrollHeight));
@@ -652,6 +657,15 @@ $("#vChat").addEventListener("input", e => { if(e.target.id === "cTx") autoGrow(
 $("#vChat").addEventListener("keydown", e => { if(e.target.id === "cTx" && e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches){ e.preventDefault(); $("#cForm").requestSubmit(); } });
 $("#vChat").addEventListener("submit", async e => { e.preventDefault(); const t = $("#cTx"), v = t.value.trim(); if(!v) return; t.value = ""; if(await sendMsg(v)) renderChat(); else t.value = v; });
 $("#vChat").addEventListener("click", e => { if(e.target.closest("[data-cph]")){ photoFor = { chat: true }; $("#photoIn").click(); } });
+
+/* αρχεία που στέλνει η Klarita (PDF/εικόνες) — έρχονται ως μηνύματα με συνημμένο c/<id>/file-… */
+const isFileMsg = m => m.photo && /\/file-[^/]+$/.test(m.photo);
+const fileName = m => { const l = String(m.body || "").split("\n")[0]; return l.startsWith("📎") ? l.replace(/^📎\s*/, "") : "Αρχείο"; };
+const fileNote = m => { const L = String(m.body || "").split("\n"); return L[0].startsWith("📎") ? L.slice(1).join("\n").trim() : String(m.body || ""); };
+const fileChip = m => `<button type="button" class="cfile" data-file="${esc(m.photo)}" data-mid="${m.id}"><span class="fi" aria-hidden="true">${/\.pdf$/i.test(m.photo) ? "📄" : "🖼️"}</span><span><b>${esc(fileName(m))}</b><small>${/\.pdf$/i.test(m.photo) ? "PDF" : "Εικόνα"} · ${esc(new Date(m.created_at).toLocaleDateString("el-GR"))} · Άνοιγμα</small></span></button>`;
+const myFiles = () => msgs.filter(m => m.from_admin && isFileMsg(m)).slice().reverse();
+async function openFile(path){ await openPdf(path); if(msgs.some(m => m.from_admin && !m.read_at && m.photo === path)) sb.rpc("portal_mark_read").then(() => { msgs.forEach(m => { if(m.from_admin && !m.read_at) m.read_at = new Date().toISOString(); }); chatBadge(); if(view === "Today") render(); }, () => {}); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-file]"); if(b){ e.preventDefault(); openFile(b.dataset.file); } });
 
 /* signed urls for private photos */
 const urlC = new Map();
@@ -786,6 +800,7 @@ function renderToday(){
   let h = `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
+  { const nf = myFiles().filter(m => !m.read_at); if(nf.length) h += `<div class="card fnew"><b>📎 Η Klarita σού έστειλε ${nf.length === 1 ? "ένα αρχείο" : nf.length + " αρχεία"}</b><div class="flist" style="margin-top:10px">${nf.map(fileChip).join("")}</div></div>`; }
   if(F.intake && !intake.at) h += `<div class="card" style="border-color:var(--red)"><b>Συμπλήρωσε το ιστορικό σου</b><p class="small muted" style="margin:4px 0 10px">Περίπου 15 λεπτά — βοηθά την Klarita να προσαρμόσει το πλάνο σε σένα. Μπορείς να σταματήσεις και να συνεχίσεις αργότερα.</p><button class="btn sm" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Ξεκίνα"}</button></div>`;
   if(fut){
     h += `<div class="card fut"><b class="hic">${ico.cal}Αυτή η μέρα δεν έχει έρθει ακόμη</b><p class="small" style="margin:4px 0 10px">Εδώ βλέπεις τι έχει το πλάνο. Θα μπορείς να γράψεις τι έφαγες όταν έρθει η μέρα.</p><button class="btn sm" type="button" data-day="0">Πήγαινε στο σήμερα</button></div>`;
@@ -1261,6 +1276,8 @@ function renderAcc(){
     <div class="card aprof"><span class="av">${esc((me.name || user.email || "?").trim().split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase())}</span><div><b>${esc(me.name || "")}</b><div class="small muted">${esc(user.email || "")}</div></div></div>
     <div class="agrp">
     ${F.intake && !intake.at ? row(ico.note, "Το ιστορικό μου", "Δεν έχει σταλεί ακόμη", `<p class="small muted">Περίπου 15 λεπτά. Αποθηκεύεται αυτόματα, μπορείς να το συνεχίσεις αργότερα.</p><button class="btn block" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Συμπλήρωση"}</button>`, true, "attn") : ""}
+    ${myFiles().length ? row(ico.book, "Τα αρχεία μου", `${myFiles().length} ${myFiles().length === 1 ? "αρχείο" : "αρχεία"} από την Klarita`, `<div class="flist">${myFiles().map(fileChip).join("")}</div>`, myFiles().some(m => !m.read_at)) : ""}
+    ${row(ico.note, "Πώς χρησιμοποιώ την εφαρμογή", "Οδηγός βήμα-βήμα με εικόνες", `<p class="small muted" style="margin-top:0">Όλα όσα χρειάζεσαι: πώς τσεκάρεις τα γεύματα, πώς ανεβάζεις φωτογραφία, πού είναι η λίστα για ψώνια και πώς μου γράφεις.</p><a class="btn block" href="odigos.html" target="_blank" rel="noopener">Άνοιγμα οδηγού</a>`)}
     ${standalone ? "" : row(ico.star, "Βάλε την εφαρμογή στο κινητό", "Για να την ανοίγεις με ένα πάτημα", installEv ? `<button class="btn block" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`)}
     ${row(ico.lock || ico.user, "Σύνδεση δύο βημάτων", mfaState.has ? "✓ Ενεργή" : "Ανενεργή — προτείνεται", `${mfaState.has ? `<p class="small" style="margin-bottom:0">✓ Ενεργή. Σε κάθε νέα σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</p>` : `<p class="small muted">Προστατεύει τα δεδομένα σου ακόμη κι αν κάποιος μάθει τον κωδικό σου.</p><button class="btn sm" type="button" data-mfa>Ενεργοποίηση</button>`}`)}
