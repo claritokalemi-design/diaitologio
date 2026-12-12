@@ -819,6 +819,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 :root[data-theme="dark"] .kd-pink{--k1:#2E1520;--k2:#D4537E;--k3:#F8D6E2;--k4:#EEA1BB}:root[data-theme="dark"] .kd-amber{--k1:#2D2210;--k2:#BA7517;--k3:#F8E2BE;--k4:#EFB860}
 :root[data-theme="dark"] .kd-green{--k1:#1A2711;--k2:#639922;--k3:#DCEDC6;--k4:#A8D16F}:root[data-theme="dark"] .kd-orange{--k1:#2E1810;--k2:#D85A30;--k3:#F8DCD1;--k4:#F0A88E}
 :root[data-theme="dark"] .kd-sky{--k1:#0E262D;--k2:#2E97B0;--k3:#D3EEF5;--k4:#86CCDD}
+.kdeye{margin-left:auto;flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.kdeye:hover,.kdeye:focus-visible{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}.kdeye svg{width:17px;height:17px}
+.kdhid{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:12.5px;color:var(--mute);font-weight:600}.kdhid button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px dashed var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.kdhid button:hover{border-color:var(--red);color:var(--red-ink)}.kdhid svg{width:14px;height:14px}
+.kdmw{position:relative}.kdmw>.kdeye{position:absolute;top:-6px;right:-6px;background:var(--surface);border:1px solid var(--line)}
+.kds>h4,.kdmiss>h4{cursor:pointer;user-select:none}.kdgrip{flex:none;cursor:grab;color:inherit;opacity:.45;font-size:15px;line-height:1;padding:2px 2px 2px 0;margin-left:-4px}.kdgrip:hover{opacity:1}.kdgrip:active{cursor:grabbing}
+.kds.kdf>:not(h4),.kdmiss.kdf>:not(h4){display:none}.kds.kdf>h4,.kdmiss.kdf>h4{margin:0}.kds.kdf,.kdmiss.kdf{padding-top:9px;padding-bottom:9px}
+.kdfold{flex:none;font-size:12px;opacity:.6;transition:transform .15s}.kdf .kdfold{transform:rotate(-90deg)}
+.kds.kddrag,.kdmiss.kddrag{opacity:.35}.kds.kdover-b,.kdmiss.kdover-b{box-shadow:0 -4px 0 var(--red)}.kds.kdover-a,.kdmiss.kdover-a{box-shadow:0 4px 0 var(--red)}
 .kdhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.kdhd h3{margin:0;flex:1;font-size:17px;display:flex;align-items:center;gap:8px}.kdhd h3 svg{width:18px;height:18px;color:var(--red)}
 .kdnew{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--red-soft);border:1.5px solid var(--red);border-radius:12px;padding:10px 14px;margin-bottom:12px}.kdnew p{margin:0;flex:1;font-size:14px;font-weight:700;color:var(--red-ink)}.kdnew p span{font-weight:500;color:var(--mute);font-size:12.5px}
 .kdal{background:var(--k1);border:1.5px solid var(--k2);border-radius:12px;padding:10px 14px;margin-bottom:12px;color:var(--k3)}
@@ -4761,6 +4768,13 @@ function cardHTML(cid){
 let cardEdit = false;
 const KD_SEC = { "Στοιχεία": ["", "👤"], "Στόχοι": ["teal", "🎯"], "Σωματικά στοιχεία": ["blue", "📏"], "Ιατρικό ιστορικό": ["coral", "🩺"], "Θεραπεία GLP-1": ["purple", "💉"], "Για γυναίκες": ["pink", "🌸"], "Πέψη": ["amber", "🌿"], "Τρόπος ζωής": ["green", "🏃"], "Διατροφικές συνήθειες": ["orange", "🍽️"], "Μια τυπική ημέρα": ["sky", "🕒"] };
 const KD_L = { phone: "Τηλέφωνο", dob: "Ημ. γέννησης", sex: "Φύλο", job: "Επάγγελμα", city: "Πόλη / χώρα", src: "Με βρήκε από", goals: "Κύριοι στόχοι", goalTxt: "Με δικά του/της λόγια", when: "Σε πόσο χρόνο", ready: "Ετοιμότητα για αλλαγές", height: "Ύψος (cm)", weight: "Βάρος στο ερωτηματολόγιο (kg)", wGoal: "Επιθυμητό βάρος (kg)", wMax: "Μέγιστο βάρος", wMin: "Ελάχιστο βάρος", wTrend: "Βάρος τους τελευταίους 12 μήνες", dx: "Διαγνώσεις", surg: "Χειρουργεία", meds: "Φάρμακα", supp: "Συμπληρώματα", allerg: "Αλλεργίες / δυσανεξίες", fam: "Οικογενειακό ιστορικό", labs: "Πρόσφατες εξετάσεις", glp: "Φάρμακο GLP-1", glpSince: "Από πότε", glpDose: "Δόση", glpSx: "Ενοχλήσεις", glpPortion: "Μερίδα σε σχέση με πριν", glpLoss: "Κιλά που έχασε", cycle: "Κύκλος", preg: "Εγκυμοσύνη / θηλασμός", gi: "Συχνά συμπτώματα", bowel: "Κενώσεις", appetite: "Όρεξη", work: "Δουλειά", sport: "Άσκηση", steps: "Βήματα / ημέρα", sleepH: "Ώρες ύπνου", sleepQ: "Ποιότητα ύπνου", stress: "Στρες", smoke: "Κάπνισμα", alc: "Αλκοόλ", water: "Νερό / ημέρα", coffee: "Καφές", mealsN: "Γεύματα / ημέρα", bf: "Πρωινό", cook: "Ποιος μαγειρεύει", out: "Φαγητό έξω", pattern: "Διατροφικό πρότυπο", dislike: "Δεν τρώει", fav: "Αγαπημένα", diets: "Προηγούμενες δίαιτες", emoEat: "Συναισθηματική πείνα", loc: "Απώλεια ελέγχου", hard: "Δύσκολη ώρα", d_bf: "Πρωινό", d_m1: "Δεκατιανό", d_lu: "Μεσημεριανό", d_m2: "Απογευματινό", d_di: "Βραδινό", d_sn: "Ενδιάμεσα", more: "Κάτι ακόμη" };
+const KD_EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+let kdOrder = [], kdFold = new Set(); try{ kdOrder = JSON.parse(localStorage.getItem("kdOrder") || "[]"); kdFold = new Set(JSON.parse(localStorage.getItem("kdFold") || "[]")); }catch(_){}
+const kdSave = () => { try{ localStorage.setItem("kdOrder", JSON.stringify(kdOrder)); localStorage.setItem("kdFold", JSON.stringify([...kdFold])); }catch(_){} };
+const kdHead = (id, em, name) => `<h4 data-kdfold="${esc(id)}" title="Πάτα για άνοιγμα/κλείσιμο"><span class="kdgrip" draggable="true" data-kdgrip="${esc(id)}" title="Σύρε για να αλλάξεις σειρά" aria-hidden="true">⠿</span><em>${em}</em>${esc(name)}<span class="kdfold" aria-hidden="true">▾</span>${kdEye(id, name)}</h4>`;
+const kdCls = id => `${kdFold.has(id) ? " kdf" : ""}" data-kdk="${esc(id)}`;
+let kdHidden; try{ kdHidden = new Set(JSON.parse(localStorage.getItem("kdHidden") || "[]")); }catch(_){ kdHidden = new Set(); }
+const kdEye = (id, name) => `<button class="kdeye" type="button" data-kdh="${esc(id)}" title="Απόκρυψη: ${esc(name)}" aria-label="Απόκρυψη: ${esc(name)}">${KD_EYE_OFF}</button>`;
 const KD_NONE = /^(Καμία|Τίποτα από αυτά|Κανένα συγκεκριμένο|Όχι)$/;
 function kdData(cid){ const q = cards.get(cid)?.q || {}, a = intakeOf.get(cid)?.data || {}, m = {}; for(const k of new Set([...Object.keys(a), ...Object.keys(q)])) m[k] = qFilled(q[k]) ? q[k] : a[k]; return m; }
 function kdVal(m, [id, t, , opt]){
@@ -4804,42 +4818,62 @@ function cardDashHTML(cid){
   if(qFilled(m.preg) && !KD_NONE.test(m.preg)) al.push(["🤰 Εγκυμοσύνη / θηλασμός", [String(m.preg)]]);
   const dk = (c.diet?.keys || []).map(k => DIETS.find(d => d[0] === k)?.[1]).filter(Boolean), dal = (c.diet?.al || []).map(k => "Χωρίς " + (AL[k] || k).toLowerCase());
   if(dk.length || dal.length) al.push(["🍽️ Περιορισμοί στα πλάνα", [...dk, ...dal]]);
-  const alHTML = al.filter(([, l]) => l.length).length ? `<div class="kd kd-coral kdal"><h4>⚠️ Πρόσεξε</h4>${al.filter(([, l]) => l.length).map(([t, l]) => `<div class="kdr"><span>${t}</span><div>${l.map(x => `<span class="kdch">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>` : "";
+  const alHTML = al.filter(([, l]) => l.length).length ? `<div class="kd kd-coral kdal"><h4 style="display:flex;align-items:center">⚠️ Πρόσεξε${kdEye("alert", "Πρόσεξε")}</h4>${al.filter(([, l]) => l.length).map(([t, l]) => `<div class="kdr"><span>${t}</span><div>${l.map(x => `<span class="kdch">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>` : "";
   // ενότητες ερωτηματολογίου
   const empty = [];
-  const secs = PTL_INTAKE.filter(s => !s[2] || s[2](m)).map(([sec, qs]) => {
+  const secArr = PTL_INTAKE.filter(s => !s[2] || s[2](m)).map(([sec, qs]) => {
     const [col, em] = KD_SEC[sec] || ["", "•"], rows = [], miss = [];
     for(const q of qs){ const x = kdVal(m, q); if(x) rows.push(`<div class="kdq"><span>${esc(KD_L[q[0]] || q[2])}</span>${kdValHTML(x)}</div>`); else miss.push(KD_L[q[0]] || q[2]); }
     if(!rows.length){ empty.push(`${em} ${sec}`); return ""; }
-    return `<section class="kd kd-${col} kds"><h4><em>${em}</em>${esc(sec)}</h4>${rows.join("")}${miss.length ? `<div class="kdna">${miss.map(t => `<span>⚠️ ${esc(t)}</span>`).join("")}</div>` : ""}</section>`;
-  }).join("");
+    if(kdHidden.has(sec)) return "";
+    return [sec, `<section class="kd kd-${col} kds${kdCls(sec)}">${kdHead(sec, em, sec)}${rows.join("")}${miss.length ? `<div class="kdna">${miss.map(t => `<span>⚠️ ${esc(t)}</span>`).join("")}</div>` : ""}</section>`];
+  }).filter(x => x && x[1]), secs = secArr.length;
   const today = new Date().toISOString().slice(0, 10), measD = meas.slice().reverse(), sess = (c.sess || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d)));
-  const measHTML = `<section class="kd kd-pink kds"><h4><em>⚖️</em>Μετρήσεις</h4>
+  const measHTML = `<section class="kd kd-pink kds${kdCls("meas")}">${kdHead("meas", "⚖️", "Μετρήσεις")}
     ${lastW ? `<div class="kdq"><span>Τελευταία μέτρηση · ${esc(fmtDate(lastW.d))}</span><b>${c1(lastW.w)} kg${CARD_M.slice(1, -1).filter(([k]) => lastW[k] != null).map(([k, l, u]) => ` · ${l.toLowerCase()} ${c1(lastW[k])} ${u}`).join("")}</b></div>` : `<div class="kdna"><span>⚠️ Καμία μέτρηση ακόμη</span></div>`}
     ${kdSpark(wpts)}
     <details><summary>+ Νέα μέτρηση</summary><form class="cmrow" data-cmeas><input type="date" name="d" value="${today}" aria-label="Ημερομηνία">${CARD_M.map(([k, l, u]) => `<input name="${k}" placeholder="${l}${u ? ` (${u})` : ""}" aria-label="${l}" ${k === "bp" ? "" : 'inputmode="decimal"'}>`).join("")}<input name="note" placeholder="Σημείωση" aria-label="Σημείωση"><button class="btn sm" type="submit">Αποθήκευση</button></form></details>
     ${measD.length ? `<details><summary>Όλες οι μετρήσεις (${measD.length})</summary><div style="overflow-x:auto"><table class="pttab"><tr><th>Ημ/νία</th>${CARD_M.map(([, l, u]) => `<th>${l}${u ? ` (${u})` : ""}</th>`).join("")}<th>ΔΜΣ</th><th></th><th></th></tr>
       ${measD.map((r, i) => `<tr><td>${esc(fmtDate(r.d))}</td>${CARD_M.map(([k]) => `<td>${esc(k === "bp" ? r[k] || "" : c1(r[k]))}</td>`).join("")}<td>${r.w && h ? c1(r.w / (h / 100) ** 2) : ""}</td><td>${esc(r.note || "")}</td><td><button class="ptx" type="button" data-cmdel="${esc(r.d)}|${i}" aria-label="Διαγραφή μέτρησης">✕</button></td></tr>`).join("")}</table></div></details>` : ""}
   </section>`;
-  const notesHTML = `<section class="kd kd-amber kds"><h4><em>📝</em>Σημειώσεις</h4>
+  const notesHTML = `<section class="kd kd-amber kds${kdCls("notes")}">${kdHead("notes", "📝", "Σημειώσεις")}
     ${c.notes ? `<div class="kdq"><span>Γενικές σημειώσεις</span><b>${esc(c.notes)}</b></div>` : ""}
     ${sess.map((n, i) => `<div class="kdn"><b>${esc(fmtDate(n.d))}</b><button class="ptx" type="button" data-cndel="${esc(n.d)}|${i}" aria-label="Διαγραφή σημείωσης">✕</button><span>${esc(n.t).replace(/\n/g, "<br>")}</span></div>`).join("")}
     <details ${sess.length || c.notes ? "" : "open"}><summary>+ Σημείωση συνεδρίας</summary><form class="cnrow" data-cnote><input type="date" name="d" value="${today}" aria-label="Ημερομηνία"><textarea name="t" rows="2" placeholder="Τι συζητήσαμε, τι συμφωνήσαμε, επόμενα βήματα"></textarea><button class="btn sm" type="submit">Αποθήκευση</button></form></details>
   </section>`;
   const contact = [c.email ? `<div class="kdq"><span>Email</span><b>${esc(c.email)}</b></div>` : ""].join("");
-  const missHTML = empty.length ? `<section class="kdmiss"><h4>⚠️ Δεν απαντήθηκαν καθόλου</h4>${empty.map(t => `<span class="kdch" style="background:transparent;border-color:currentColor;color:inherit">${esc(t)}</span>`).join("")}<div class="kdgd">Μπορείς να τα συμπληρώσεις με «Επεξεργασία» ή να ζητήσεις από τον πελάτη να τα απαντήσει.</div></section>` : "";
+  const missHTML = empty.length ? `<section class="kdmiss${kdCls("miss")}"><h4 data-kdfold="miss" style="display:flex;align-items:center;gap:7px"><span class="kdgrip" draggable="true" data-kdgrip="miss" title="Σύρε για να αλλάξεις σειρά" aria-hidden="true">⠿</span>⚠️ Δεν απαντήθηκαν καθόλου<span class="kdfold" aria-hidden="true">▾</span>${kdEye("miss", "Δεν απαντήθηκαν")}</h4>${empty.map(t => `<span class="kdch" style="background:transparent;border-color:currentColor;color:inherit">${esc(t)}</span>`).join("")}<div class="kdgd">Μπορείς να τα συμπληρώσεις με «Επεξεργασία» ή να ζητήσεις από τον πελάτη να τα απαντήσει.</div></section>` : "";
   const noData = !secs && !meas.length && !sess.length && !c.notes;
   return `<div class="kdhd"><h3>${ic("edit")}Καρτέλα πελάτη</h3>${cardMsg ? `<span class="msg" style="display:inline">${esc(cardMsg)}</span>` : ""}<button class="btn sm" type="button" data-kd="edit">${ic("edit")}Επεξεργασία</button></div>
     ${fresh ? `<div class="kdnew"><p>● Νέο ιστορικό από την εφαρμογή <span>στάλθηκε ${esc(fmtDate(it.submitted_at))}${it.updated_at && it.updated_at > it.submitted_at ? ` · διορθώθηκε ${esc(fmtDate(it.updated_at))}` : ""} — οι απαντήσεις φαίνονται ήδη παρακάτω</span></p><button class="btn sm" type="button" data-card="seen">Το διάβασα</button><button class="btn sm quiet" type="button" data-card="fill">Αποθήκευση στην καρτέλα</button></div>` : ""}
     ${noData ? `<div class="state" style="margin-top:0"><b>Η καρτέλα είναι άδεια</b>Πάτα «Επεξεργασία» για να τη συμπληρώσεις ή περίμενε το ερωτηματολόγιο από την εφαρμογή.</div>` : ""}
-    ${alHTML}
-    ${tiles.length ? `<div class="kdm">${tiles.map(([l, v, s]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b>${s ? `<i>${esc(s)}</i>` : ""}</div>`).join("")}</div>` : ""}
-    <div class="kdg">${measHTML}${notesHTML}${secs}${missHTML}</div>
+    ${(() => { const names = { alert: "⚠️ Πρόσεξε", tiles: "🔢 Αριθμοί", meas: "⚖️ Μετρήσεις", notes: "📝 Σημειώσεις", miss: "⚠️ Δεν απαντήθηκαν" }; for(const [k, [, e]] of Object.entries(KD_SEC)) names[k] = `${e} ${k}`;
+      const h = [...kdHidden].filter(k => names[k]); return h.length ? `<div class="kdhid">Κρυμμένα (${h.length}):${h.map(k => `<button type="button" data-kds="${esc(k)}" title="Εμφάνιση">${ICP.eye ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP.eye}</svg>` : ""}${esc(names[k])}</button>`).join("")}${h.length > 1 ? `<button type="button" data-kds="*">Εμφάνιση όλων</button>` : ""}</div>` : ""; })()}
+    ${kdHidden.has("alert") ? "" : alHTML}
+    ${tiles.length && !kdHidden.has("tiles") ? `<div class="kdmw">${kdEye("tiles", "Αριθμοί")}<div class="kdm">${tiles.map(([l, v, s]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b>${s ? `<i>${esc(s)}</i>` : ""}</div>`).join("")}</div></div>` : ""}
+    <div class="kdg">${(() => { const L = [["meas", measHTML], ["notes", notesHTML], ...secArr, ["miss", missHTML]].filter(([k, h]) => h && !kdHidden.has(k));
+      const pos = k => { const i = kdOrder.indexOf(k); return i < 0 ? 1e3 : i; }; return L.map((x, i) => [x, i]).sort((a, b) => (pos(a[0][0]) - pos(b[0][0])) || (a[1] - b[1])).map(x => x[0][1]).join(""); })()}</div>
     ${contact ? `<div class="kdgd">${contact}</div>` : ""}
     <div class="cbox cgdpr"><b>Προστασία δεδομένων</b>
       <div class="actions"><button class="btn sm ghost" type="button" data-card="export">${ic("dl")}Εξαγωγή όλων των δεδομένων (αίτημα πρόσβασης)</button><button class="danger" type="button" data-card="erase">${ic("del")}Οριστική διαγραφή πελάτη</button></div>
       <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>`;
 }
+document.addEventListener("click", e => { const h = e.target.closest("[data-kdfold]"); if(!h || e.target.closest("[data-kdh],[data-kdgrip]")) return;
+  const k = h.dataset.kdfold; kdFold.has(k) ? kdFold.delete(k) : kdFold.add(k); kdSave(); h.parentElement.classList.toggle("kdf", kdFold.has(k)); });
+let kdDragK = null;
+document.addEventListener("dragstart", e => { const g = e.target.closest?.("[data-kdgrip]"); if(!g) return; kdDragK = g.dataset.kdgrip; const card = g.closest("[data-kdk]");
+  e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", kdDragK); e.dataTransfer.setDragImage(card, 20, 20); }catch(_){} setTimeout(() => card.classList.add("kddrag"), 0); });
+const kdClr = () => document.querySelectorAll(".kdover-a,.kdover-b,.kddrag").forEach(x => x.classList.remove("kdover-a", "kdover-b", "kddrag"));
+document.addEventListener("dragover", e => { if(!kdDragK) return; const t = e.target.closest?.(".kdg [data-kdk]"); if(!t || t.dataset.kdk === kdDragK) return; e.preventDefault();
+  const r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2; document.querySelectorAll(".kdover-a,.kdover-b").forEach(x => x.classList.remove("kdover-a", "kdover-b")); t.classList.add(after ? "kdover-a" : "kdover-b"); });
+document.addEventListener("drop", e => { if(!kdDragK) return; const t = e.target.closest?.(".kdg [data-kdk]"); if(!t){ kdDragK = null; kdClr(); return; } e.preventDefault();
+  const after = t.classList.contains("kdover-a"), ids = [...t.parentElement.querySelectorAll(":scope>[data-kdk]")].map(x => x.dataset.kdk).filter(k => k !== kdDragK);
+  ids.splice(ids.indexOf(t.dataset.kdk) + (after ? 1 : 0), 0, kdDragK); kdOrder = [...ids, ...kdOrder.filter(k => !ids.includes(k))]; kdSave(); kdDragK = null; kdClr(); cardDecorate(); });
+document.addEventListener("dragend", () => { kdDragK = null; kdClr(); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-kdh],[data-kds]"); if(!b || !openClient) return;
+  if(b.dataset.kdh) kdHidden.add(b.dataset.kdh); else if(b.dataset.kds === "*") kdHidden.clear(); else kdHidden.delete(b.dataset.kds);
+  try{ localStorage.setItem("kdHidden", JSON.stringify([...kdHidden])); }catch(_){}
+  cardDecorate(); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-kd]"); if(!b || !openClient) return;
   if(b.dataset.kd === "edit"){ cardEdit = true; cardOpen = true; cardMsg = ""; } else { cardEdit = false; cardMsg = ""; }
   cardDecorate(); $("#cardSec")?.scrollIntoView({ block: "start", behavior: "smooth" }); });
