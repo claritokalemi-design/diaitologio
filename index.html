@@ -4908,7 +4908,7 @@ document.addEventListener("submit", async e => { const f = e.target.closest("[da
   catch(_){ sf.err = "Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."; }
   sf.busy = false; sfRender(); });
 /* κουμπί στη μπάρα του πελάτη */
-{ const _sfAS = applySub; applySub = function(){ _sfAS(); const bar = $("#csub"); if(bar && !bar.querySelector(".sfgo")) bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sfgo" data-sfgo title="Στείλε PDF ή φωτογραφία στον πελάτη">📤 Στείλε αρχείο</button><button type="button" class="btn sm ghost" data-cinew title="Στείλε ερωτήσεις check-in στον πελάτη" style="align-self:center">📋 Check-in</button>`); }; }
+{ const _sfAS = applySub; applySub = function(){ _sfAS(); const bar = $("#csub"); if(bar && !bar.querySelector(".sfgo")) bar.insertAdjacentHTML("beforeend", `<button type="button" class="btn sm sfgo" data-sfgo title="Στείλε PDF ή φωτογραφία στον πελάτη">📤 Στείλε αρχείο</button>`); }; }
 document.addEventListener("click", async e => { if(!e.target.closest("[data-sfgo]") || !openClient) return; e.stopPropagation(); const cid = openClient;
   const ok = (await sfAppClients()).some(c => c.id === cid); if(!ok){ alert("Ο πελάτης δεν έχει μπει ακόμη στην εφαρμογή. Στείλε πρώτα την πρόσκληση από την καρτέλα «Εφαρμογή & καταγραφές»."); return; }
   sfOpen({ cid }); }, true);
