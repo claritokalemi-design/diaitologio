@@ -320,7 +320,17 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .csub button{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .csub button span{font-size:17px}.csub button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 .csub .cdot{background:#fff;color:var(--red-ink);border-radius:999px;padding:0 7px;font-size:11.5px}.csub button[aria-selected=false] .cdot{background:var(--red);color:#fff}
-#cliPage[data-sub=plans] #cardSec,#cliPage[data-sub=plans] #ptlSec,#cliPage:not([data-sub=stoxoi]) #goalSec{display:none}
+#cliPage[data-sub=plans] #cardSec,#cliPage[data-sub=plans] #ptlSec,#cliPage:not([data-sub=stoxoi]) #goalSec,#cliPage:not([data-sub=minimata]) #chatSec{display:none}
+#cliPage[data-sub=minimata] .plans,#cliPage[data-sub=minimata] .sect,#cliPage[data-sub=minimata] #cardSec,#cliPage[data-sub=minimata] #ptlSec,#cliPage[data-sub=minimata] #nbc{display:none}
+.chw{max-height:min(60vh,560px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#FFF8FA;border:1px solid var(--line);border-radius:14px}
+.chempty{color:var(--mute);text-align:center;margin:30px 10px;font-size:14px}
+.chm{max-width:72%;display:flex;flex-direction:column;gap:3px}.chm.me{align-self:flex-end;align-items:flex-end}.chm.them{align-self:flex-start}
+.chb{padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}.chm.me .chb{background:var(--red);color:#fff;border-bottom-right-radius:5px}.chm.them .chb{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px}
+.chm small{font-size:11.5px;color:var(--mute);padding:0 4px}.chm img{max-width:260px;max-height:260px;border-radius:14px;object-fit:cover;cursor:zoom-in;background:var(--chip)}
+.chf{margin-top:10px}.chf textarea{width:100%;font:inherit;font-size:14.5px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;background:#fff}
+.chfa{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chrec{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}.chrec input{width:100%;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:8px}.chrl{display:flex;flex-wrap:wrap;gap:6px}
+.folder{position:relative}.chdot{position:absolute;top:-8px;right:-8px;box-shadow:0 0 0 3px var(--bg);background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px}
 #cliPage[data-sub=stoxoi] .plans,#cliPage[data-sub=stoxoi] .sect,#cliPage[data-sub=stoxoi] #cardSec,#cliPage[data-sub=stoxoi] #ptlSec,#cliPage[data-sub=stoxoi] #nbc{display:none}
 .gsmh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.gsmh b{font-size:15px}
 .gsmtip{font-size:13px;color:var(--mute);margin:4px 0 12px}
@@ -1447,15 +1457,15 @@ let RSALT = "";
 const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
 function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
 const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
-const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   page.dataset.sub = cSub;
   let bar = $("#csub"); if(!bar){ bar = document.createElement("nav"); bar.id = "csub"; bar.className = "csub"; bar.setAttribute("role", "tablist"); const m = $("#nbc") || $("#cmsg"); (m && !m.hidden ? m : $("#cliPage .chead"))?.after(bar); }
   const isNew = !!$("#cardSec .cnew");
-  bar.innerHTML = CSUB.map(([k, i, l]) => `<button type="button" role="tab" data-csub="${k}" aria-selected="${k === cSub}"><span>${i}</span>${l}${k === "kartela" && isNew ? ` <b class="cdot">νέο</b>` : ""}</button>`).join("");
+  bar.innerHTML = CSUB.map(([k, i, l]) => `<button type="button" role="tab" data-csub="${k}" aria-selected="${k === cSub}"><span>${i}</span>${l}${k === "kartela" && isNew ? ` <b class="cdot">νέο</b>` : ""}${k === "minimata" && chUnread.get(openClient) ? ` <b class="cdot">${chUnread.get(openClient)}</b>` : ""}</button>`).join("");
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); setRoute("pelates/" + cTok(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); if(cSub === "minimata") chDecorate(); setRoute("pelates/" + cTok(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
 function setRoute(p){ if(routing) return; const h = "#/" + p; if(location.hash !== h) history.pushState(null, "", h); }
 function route(){
   const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m) return;
@@ -4256,8 +4266,8 @@ $("#mp").addEventListener("click", e => {
 
 /* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
 const PTL_URL = "https://app.klaritakalemi.com/p/";
-const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["shop","Λίστα για ψώνια"],["goals","Στόχοι SMART της εβδομάδας"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
-const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, mfa: true };
+const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["shop","Λίστα για ψώνια"],["goals","Στόχοι SMART της εβδομάδας"],["chat","Μηνύματα (chat) με την εφαρμογή"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
+const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, chat: true, mfa: true };
 const ptl = { feat: null, cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
 const ptlSb = () => window.__sb || null;
 async function ptlLoad(cid, withLogs){
@@ -5007,6 +5017,75 @@ document.addEventListener("submit", e => {
 document.addEventListener("input", e => { if(e.target.closest("[data-gsmform]")){ gsmRead(); const ok = gsmOk(gsmEd.g); document.querySelectorAll(".gsmrow").forEach((r, i) => i < 5 ? r.querySelector(".gsml").classList.toggle("on", ok[gSM_L[i][0]]) : r.querySelector(".gsml").classList.toggle("on", !!(gsmEd.g.ifs.trim() && gsmEd.g.thn.trim()))); } });
 { const _smRCP = renderClientPage; renderClientPage = function(){ _smRCP(); gsmDecorate(); }; }
 { const _smCD = cardDecorate; cardDecorate = function(){ _smCD(); gsmDecorate(); }; }
+/* ---------- messages (chat) with clients ---------- */
+let chUnread = new Map(), chThread = { cid: null, list: [], err: "" }, chTimer = null, chNotified = -1, chBusy = false, chRec = false;
+async function chPoll(){
+  const sb = ptlSb(); if(!sb) return;
+  const { data, error } = await sb.from("portal_messages").select("client_id").eq("from_admin", false).is("read_at", null).limit(2000);
+  if(error) return; const m = new Map(); (data || []).forEach(r => m.set(r.client_id, (m.get(r.client_id) || 0) + 1));
+  const tot = [...m.values()].reduce((a, b) => a + b, 0), old = [...chUnread.values()].reduce((a, b) => a + b, 0); chUnread = m;
+  document.title = (tot ? `(${tot}) ` : "") + document.title.replace(/^\(\d+\)\s*/, "");
+  if(chNotified >= 0 && tot > old && "Notification" in window && Notification.permission === "granted"){
+    const who = [...m.keys()].map(id => clients.find(c => c.id === id)?.name || "πελάτη").slice(0, 3).join(", ");
+    try{ const n = new Notification("Νέο μήνυμα", { body: `Από: ${who}`, icon: "p/icon-192.png", tag: "kk-chat" }); n.onclick = () => { focus(); n.close(); }; }catch(_){}
+  }
+  chNotified = tot; chDecorateList();
+  if(openClient && chUnread.get(openClient) && cSub === "minimata" && document.visibilityState === "visible") chLoad(openClient);
+  else if(openClient) applySub();
+}
+function chDecorateList(){ document.querySelectorAll("#folders .folder").forEach(f => { const n = chUnread.get(f.dataset.id); let b = f.querySelector(".chdot"); if(n){ if(!b){ b = document.createElement("span"); b.className = "chdot"; f.appendChild(b); } b.textContent = n; b.title = `${n} νέα μηνύματα`; } else b?.remove(); }); }
+async function chLoad(cid){
+  const sb = ptlSb(); if(!sb) return;
+  const { data, error } = await sb.from("portal_messages").select("*").eq("client_id", cid).order("created_at", { ascending: true }).limit(1000);
+  if(cid !== openClient) return;
+  chThread = { cid, list: data || [], err: error ? "Δεν φορτώνουν τα μηνύματα. Έχεις τρέξει το SQL για το chat;" : "" };
+  if(!error && chThread.list.some(m => !m.from_admin && !m.read_at)){ await sb.from("portal_messages").update({ read_at: new Date().toISOString() }).eq("client_id", cid).eq("from_admin", false).is("read_at", null); chUnread.delete(cid); chPoll(); }
+  chDecorate();
+}
+const chTime = iso => new Date(iso).toLocaleString("el-GR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function chHTML(c){
+  const L = chThread.cid === c.id ? chThread.list : null, app = ptl.cid === c.id && ptl.cli;
+  let h = `<div class="pthd"><h3>💬 Μηνύματα με ${esc(obFirst(c) || c.name)}</h3><div>${"Notification" in window && Notification.permission !== "granted" ? `<button class="btn sm ghost" type="button" data-chn>🔔 Ειδοποιήσεις στον υπολογιστή</button>` : ""}</div></div>`;
+  if(!app) return h + `<p class="gsmtip">Το chat ανοίγει όταν ο πελάτης συνδεθεί στην εφαρμογή.</p>`;
+  if(ptl.feat && ptl.feat.chat === false) h += `<p class="gsmtip">Το chat είναι κλειστό για αυτόν τον πελάτη (Εφαρμογή & καταγραφές → «Μηνύματα»). Ο πελάτης δεν μπορεί να σου γράψει.</p>`;
+  if(chThread.err && chThread.cid === c.id) return h + `<div class="msg" style="display:block">${esc(chThread.err)}</div>`;
+  if(!L) return h + `<div class="msg" style="display:block">…</div>`;
+  h += `<div class="chw" id="chw">${L.length ? "" : `<p class="chempty">Δεν υπάρχουν μηνύματα ακόμη. Γράψε πρώτη — π.χ. «Καλώς ήρθες! Εδώ μπορείς να μου γράφεις όποτε έχεις απορία.»</p>`}${L.map(m => `<div class="chm ${m.from_admin ? "me" : "them"}">${m.photo ? `<img alt="Φωτογραφία" data-ptp="${esc(m.photo)}">` : ""}${m.body ? `<div class="chb">${esc(m.body).replace(/\n/g, "<br>")}</div>` : ""}<small>${chTime(m.created_at)}${m.from_admin ? (m.read_at ? " · ✓ Το είδε" : " · Στάλθηκε") : ""}</small></div>`).join("")}</div>
+    <form class="chf" data-chf><textarea name="t" rows="2" maxlength="4000" placeholder="Γράψε μήνυμα… (Enter = αποστολή, Shift+Enter = νέα γραμμή)"></textarea>
+      <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
+      ${chRec ? `<div class="chrec"><input type="search" data-chrq placeholder="Αναζήτηση συνταγής…" aria-label="Αναζήτηση συνταγής"><div class="chrl" id="chrl">${chRecList("")}</div></div>` : ""}</form>`;
+  return h;
+}
+function chRecList(q){ const n = norm(q || "").trim(); return all.filter(r => !n || norm(r.title).includes(n)).slice(0, 12).map(r => `<button type="button" class="dchip" data-chrid="${esc(r.id)}">${esc(r.title)}</button>`).join("") || `<span class="small muted">Καμία συνταγή</span>`; }
+function chRecText(r){ return `📖 ${r.title}${r.servings > 1 ? ` (${r.servings} μερίδες)` : ""}\n\nΥλικά:\n${(r.ings || []).map(i => `• ${[i.q, i.name].filter(Boolean).join(" ")}`).join("\n")}${(r.steps || []).length ? `\n\nΕκτέλεση:\n${r.steps.map((x, i) => `${i + 1}. ${typeof x === "string" ? x : x.t || ""}`).join("\n")}` : ""}`; }
+function chDecorate(){
+  if(!openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return; const c = clients.find(x => x.id === openClient); if(!c) return;
+  let sec = $("#chatSec"); if(!sec){ sec = document.createElement("section"); sec.id = "chatSec"; sec.className = "ptl"; ($("#goalSec") || $("#ptlSec") || $("#cardSec") || $("#cmsg"))?.after(sec); }
+  const ta = sec.querySelector("textarea"), draft = ta?.value || "", focused = document.activeElement === ta;
+  sec.innerHTML = chHTML(c); ptlPhotos(sec);
+  const t2 = sec.querySelector("textarea"); if(t2){ t2.value = draft; if(focused) t2.focus(); }
+  const w = $("#chw"); if(w) w.scrollTop = w.scrollHeight;
+  if(cSub === "minimata" && chThread.cid !== openClient && ptl.cid === openClient && ptl.cli){ chThread = { cid: openClient, list: null, err: "" }; chLoad(openClient); }
+}
+async function chSend(body, photo){
+  const sb = ptlSb(); if(!sb || chBusy) return false; chBusy = true;
+  try{ const { error } = await sb.from("portal_messages").insert({ client_id: openClient, from_admin: true, body: body || "", photo: photo || null }); if(error) throw error; await chLoad(openClient); return true; }
+  catch(_){ alert("Το μήνυμα δεν στάλθηκε. Δοκίμασε ξανά."); return false; } finally{ chBusy = false; }
+}
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-chf]"); if(!f) return; e.preventDefault(); const v = f.t.value.trim(); if(!v) return; f.t.value = ""; if(!(await chSend(v))) f.t.value = v; });
+document.addEventListener("keydown", e => { if(e.target.matches?.("[data-chf] textarea") && e.key === "Enter" && !e.shiftKey){ e.preventDefault(); e.target.form.requestSubmit(); } });
+document.addEventListener("input", e => { if(e.target.matches?.("[data-chrq]")) $("#chrl").innerHTML = chRecList(e.target.value); });
+document.addEventListener("click", async e => {
+  if(!e.target.closest("#chatSec")) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.chn != null){ try{ await Notification.requestPermission(); }catch(_){} chDecorate(); return; }
+  if(b.dataset.chrec != null){ chRec = !chRec; chDecorate(); $("[data-chrq]")?.focus(); return; }
+  if(b.dataset.chrid){ const r = all.find(x => x.id === b.dataset.chrid), t = $("[data-chf] textarea"); if(r && t){ t.value = (t.value ? t.value + "\n\n" : "") + chRecText(r); chRec = false; const v = t.value; chDecorate(); const t3 = $("[data-chf] textarea"); t3.value = v; t3.focus(); } return; }
+  if(b.dataset.chph != null){ const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const f = i.files?.[0]; if(!f) return; try{ const blob = await shrinkImage(f), path = `c/${openClient}/chat-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`; const { error } = await ptlSb().storage.from("portal").upload(path, blob, { contentType: "image/jpeg" }); if(error) throw error; await chSend("", path); }catch(_){ alert("Η φωτογραφία δεν στάλθηκε."); } }; i.click(); }
+});
+{ const _chRCP = renderClientPage; renderClientPage = function(){ _chRCP(); chDecorate(); }; }
+{ const _chPD = ptlDecorate; ptlDecorate = function(){ _chPD(); chDecorate(); }; }
+{ const _chRC = renderClients; renderClients = function(){ _chRC(); chDecorateList(); }; }
+setTimeout(() => { chPoll(); chTimer = setInterval(() => { if(document.visibilityState === "visible" || "Notification" in window) chPoll(); }, 45000); }, 2500);
 /* client page: three sub-tabs so the page is not one long scroll */
 { const _subRCP = renderClientPage; renderClientPage = function(){ _subRCP(); $("#csub")?.remove(); applySub(); }; }
 </script>

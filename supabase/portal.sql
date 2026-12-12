@@ -269,3 +269,67 @@ as $$ declare i public.portal_invites; em text; begin
 end $$;
 revoke execute on function public.portal_claim_invite(text) from public, anon;
 grant execute on function public.portal_claim_invite(text) to authenticated;
+
+-- 9) Μηνύματα (chat) πελάτη ↔ Klarita
+create table if not exists public.portal_messages (
+  id bigint generated always as identity primary key,
+  client_id text not null,
+  from_admin boolean not null default false,
+  body text not null default '' check (length(body) <= 4000),
+  photo text,
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists portal_messages_client on public.portal_messages (client_id, created_at);
+alter table public.portal_messages enable row level security;
+drop policy if exists adm on public.portal_messages;
+create policy adm on public.portal_messages for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists own_read on public.portal_messages;
+create policy own_read on public.portal_messages for select to authenticated using (client_id = public.portal_my_client());
+drop policy if exists own_ins on public.portal_messages;
+create policy own_ins on public.portal_messages for insert to authenticated with check (
+  client_id = public.portal_my_client() and from_admin = false and read_at is null
+  and coalesce((select (s.features ->> 'chat')::boolean from public.portal_settings s where s.client_id = public.portal_my_client()), true));
+-- ο πελάτης σημειώνει ως διαβασμένα τα μηνύματα της Klarita (μόνο αυτό)
+create or replace function public.portal_mark_read() returns void language sql security definer set search_path = public
+as $$ update public.portal_messages set read_at = now() where client_id = public.portal_my_client() and from_admin and read_at is null $$;
+revoke execute on function public.portal_mark_read() from public, anon;
+grant execute on function public.portal_mark_read() to authenticated;
+
+-- Ειδοποίηση στο Gmail (Google Apps Script): μόνο όνομα + πλήθος αδιάβαστων, ποτέ το κείμενο. Ανοίγει μόνο με μυστικό κλειδί.
+create table if not exists public.portal_secrets (k text primary key, v text not null);
+alter table public.portal_secrets enable row level security;
+insert into public.portal_secrets values ('digest', replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')) on conflict (k) do nothing;
+create or replace function public.portal_unread_digest(secret text) returns table (name text, unread int, newest timestamptz)
+language plpgsql stable security definer set search_path = public
+as $$ begin
+  if secret is null or secret <> (select v from public.portal_secrets where k = 'digest') then raise exception 'forbidden'; end if;
+  return query select coalesce(c.name, m.client_id), count(*)::int, max(m.created_at)
+    from public.portal_messages m left join public.portal_clients c on c.client_id = m.client_id
+    where not m.from_admin and m.read_at is null group by 1;
+end $$;
+revoke execute on function public.portal_unread_digest(text) from public;
+grant execute on function public.portal_unread_digest(text) to anon;
+-- διαγραφή λογαριασμού / φακέλου σβήνει και τα μηνύματα
+create or replace function public.portal_delete_me() returns void language plpgsql security definer set search_path = public
+as $$ begin
+  if public.is_admin() then raise exception 'admin'; end if;
+  delete from public.portal_messages where client_id = (select client_id from public.portal_clients where uid = auth.uid());
+  delete from public.portal_invites where email = (select email from public.portal_clients where uid = auth.uid());
+  delete from public.portal_plans where client_id = (select client_id from public.portal_clients where uid = auth.uid());
+  delete from public.portal_intake where client_id = (select client_id from public.portal_clients where uid = auth.uid());
+  delete from auth.users where id = auth.uid();
+end $$;
+create or replace function public.portal_delete_client(cid text) returns void language plpgsql security definer set search_path = public
+as $$ declare u uuid; begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  select uid into u from public.portal_clients where client_id = cid;
+  delete from public.portal_messages where client_id = cid;
+  delete from public.portal_invites where client_id = cid;
+  delete from public.portal_plans where client_id = cid;
+  delete from public.portal_settings where client_id = cid;
+  delete from public.portal_intake where client_id = cid;
+  if u is not null and not exists (select 1 from public.portal_admins where uid = u) then delete from auth.users where id = u; end if;
+end $$;
+-- το μυστικό κλειδί για το Apps Script (αντέγραψέ το):
+select v as "Μυστικό κλειδί για το Apps Script" from public.portal_secrets where k = 'digest';
