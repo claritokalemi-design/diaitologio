@@ -801,6 +801,48 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eGrid .dcol.ddone{box-shadow:inset 0 0 0 3px #2E7D4F}#eGrid .dcol.ddone>header b::after{content:" ✓";color:#2E7D4F}
 .fe.fav{color:#C9A227;font-size:16px}.fe.fav.on{color:#E0A800}.pkadd{background:#EEF7F0;border:1px solid #BFE0C8;color:#22603A;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pkadd .btn{margin-left:auto}
 .pcrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin:4px 0}.pcrow .dl{font-size:12px;color:var(--mute);margin-right:2px}
+.kd{--k1:#F4F1F1;--k2:#DDD3D3;--k3:#3D3434;--k4:#6F6565}
+.kd-teal{--k1:#E1F5EE;--k2:#5DCAA5;--k3:#085041;--k4:#0F6E56}.kd-blue{--k1:#E6F1FB;--k2:#85B7EB;--k3:#0C447C;--k4:#185FA5}
+.kd-coral{--k1:#FCEBEB;--k2:#F09595;--k3:#791F1F;--k4:#A32D2D}.kd-purple{--k1:#EEEDFE;--k2:#AFA9EC;--k3:#3C3489;--k4:#534AB7}
+.kd-pink{--k1:#FBEAF0;--k2:#ED93B1;--k3:#72243E;--k4:#993556}.kd-amber{--k1:#FAEEDA;--k2:#EF9F27;--k3:#633806;--k4:#854F0B}
+.kd-green{--k1:#EAF3DE;--k2:#97C459;--k3:#27500A;--k4:#3B6D11}.kd-orange{--k1:#FAECE7;--k2:#F0997B;--k3:#712B13;--k4:#993C1D}
+.kd-sky{--k1:#E4F4F8;--k2:#7CC4D6;--k3:#0B4757;--k4:#17697E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kd{--k1:#252020;--k2:#4A4040;--k3:#F2ECEC;--k4:#C9BEBE}
+:root:not([data-theme="light"]) .kd-teal{--k1:#0F2A23;--k2:#1D9E75;--k3:#C9F0E2;--k4:#7FD9B8}:root:not([data-theme="light"]) .kd-blue{--k1:#0F2236;--k2:#378ADD;--k3:#D4E7F9;--k4:#93C1EE}
+:root:not([data-theme="light"]) .kd-coral{--k1:#2E1414;--k2:#E24B4A;--k3:#F9D7D7;--k4:#F2A1A1}:root:not([data-theme="light"]) .kd-purple{--k1:#1E1B3A;--k2:#7F77DD;--k3:#E0DEFB;--k4:#B4AEF0}
+:root:not([data-theme="light"]) .kd-pink{--k1:#2E1520;--k2:#D4537E;--k3:#F8D6E2;--k4:#EEA1BB}:root:not([data-theme="light"]) .kd-amber{--k1:#2D2210;--k2:#BA7517;--k3:#F8E2BE;--k4:#EFB860}
+:root:not([data-theme="light"]) .kd-green{--k1:#1A2711;--k2:#639922;--k3:#DCEDC6;--k4:#A8D16F}:root:not([data-theme="light"]) .kd-orange{--k1:#2E1810;--k2:#D85A30;--k3:#F8DCD1;--k4:#F0A88E}
+:root:not([data-theme="light"]) .kd-sky{--k1:#0E262D;--k2:#2E97B0;--k3:#D3EEF5;--k4:#86CCDD}}
+:root[data-theme="dark"] .kd{--k1:#252020;--k2:#4A4040;--k3:#F2ECEC;--k4:#C9BEBE}
+:root[data-theme="dark"] .kd-teal{--k1:#0F2A23;--k2:#1D9E75;--k3:#C9F0E2;--k4:#7FD9B8}:root[data-theme="dark"] .kd-blue{--k1:#0F2236;--k2:#378ADD;--k3:#D4E7F9;--k4:#93C1EE}
+:root[data-theme="dark"] .kd-coral{--k1:#2E1414;--k2:#E24B4A;--k3:#F9D7D7;--k4:#F2A1A1}:root[data-theme="dark"] .kd-purple{--k1:#1E1B3A;--k2:#7F77DD;--k3:#E0DEFB;--k4:#B4AEF0}
+:root[data-theme="dark"] .kd-pink{--k1:#2E1520;--k2:#D4537E;--k3:#F8D6E2;--k4:#EEA1BB}:root[data-theme="dark"] .kd-amber{--k1:#2D2210;--k2:#BA7517;--k3:#F8E2BE;--k4:#EFB860}
+:root[data-theme="dark"] .kd-green{--k1:#1A2711;--k2:#639922;--k3:#DCEDC6;--k4:#A8D16F}:root[data-theme="dark"] .kd-orange{--k1:#2E1810;--k2:#D85A30;--k3:#F8DCD1;--k4:#F0A88E}
+:root[data-theme="dark"] .kd-sky{--k1:#0E262D;--k2:#2E97B0;--k3:#D3EEF5;--k4:#86CCDD}
+.kdhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.kdhd h3{margin:0;flex:1;font-size:17px;display:flex;align-items:center;gap:8px}.kdhd h3 svg{width:18px;height:18px;color:var(--red)}
+.kdnew{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--red-soft);border:1.5px solid var(--red);border-radius:12px;padding:10px 14px;margin-bottom:12px}.kdnew p{margin:0;flex:1;font-size:14px;font-weight:700;color:var(--red-ink)}.kdnew p span{font-weight:500;color:var(--mute);font-size:12.5px}
+.kdal{background:var(--k1);border:1.5px solid var(--k2);border-radius:12px;padding:10px 14px;margin-bottom:12px;color:var(--k3)}
+.kdal h4{margin:0 0 6px;font-size:14px;font-weight:800}.kdal .kdr{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:5px 0;font-size:12.5px}.kdal .kdr>span{min-width:120px;color:var(--k4);font-weight:600}
+.kdch{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--k1);color:var(--k3);border:1px solid var(--k2);margin:2px 4px 2px 0;line-height:1.35}
+.kdal .kdch{background:var(--surface)}
+.kdm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kdm>div{background:var(--chip);border-radius:12px;padding:10px 14px}.kdm small{display:block;font-size:12px;color:var(--mute);font-weight:600}.kdm b{display:block;font-size:22px;font-weight:800;line-height:1.25;color:var(--ink)}.kdm i{display:block;font-style:normal;font-size:12px;color:var(--mute)}
+.kdg{columns:3 290px;column-gap:12px}
+.kds{break-inside:avoid;background:var(--k1);border:1px solid var(--k2);border-radius:14px;padding:12px 14px;margin:0 0 12px;color:var(--k3)}
+.kds h4{margin:0 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}.kds h4 em{font-style:normal;font-size:17px}
+.kdq{padding:5px 0;border-top:1px solid color-mix(in srgb,var(--k2) 45%,transparent)}.kdq:first-of-type{border-top:0}
+.kdq>span{display:block;font-size:12px;color:var(--k4);font-weight:600}.kdq>b{display:block;font-size:14.5px;font-weight:700;white-space:pre-line;line-height:1.4}
+.kdsc{display:flex;gap:3px;margin:4px 0 2px}.kdsc i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--k2) 35%,transparent)}.kdsc i.on{background:var(--k2)}
+.kdsl{display:flex;justify-content:space-between;font-size:11px;color:var(--k4)}
+.kdna{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}.kdna span{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#FFF4D6;color:#7A4B00;border:1px solid #F3C14B}
+.kdmiss{break-inside:avoid;border:1.5px dashed #F3C14B;background:#FFFBEF;color:#7A4B00;border-radius:14px;padding:12px 14px;margin:0 0 12px}.kdmiss h4{margin:0 0 6px;font-size:14px;font-weight:800}
+:root[data-theme="dark"] .kdna span,:root[data-theme="dark"] .kdmiss{background:#2D2410;color:#F6D58A;border-color:#8A6A1F}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kdna span,:root:not([data-theme="light"]) .kdmiss{background:#2D2410;color:#F6D58A;border-color:#8A6A1F}}
+.kds form{margin-top:8px}.kds .cmrow input,.kds .cnrow input,.kds .cnrow textarea{background:var(--surface)}
+.kds details>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--k4);margin-top:8px}
+.kdspark{display:block;width:100%;height:46px;margin:6px 0 2px}
+.kdn{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--k2) 45%,transparent);display:grid;grid-template-columns:1fr auto;gap:2px 8px}.kdn b{font-size:12.5px;color:var(--k4)}.kdn span{grid-column:1/-1;font-size:14px;font-weight:600}
+.kdgd{margin-top:4px;font-size:12.5px;color:var(--mute)}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -4715,15 +4757,101 @@ function cardHTML(cid){
       <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>
   </details>`;
 }
+/* ---------- Καρτέλα πελάτη σε μορφή dashboard (προβολή) ---------- */
+let cardEdit = false;
+const KD_SEC = { "Στοιχεία": ["", "👤"], "Στόχοι": ["teal", "🎯"], "Σωματικά στοιχεία": ["blue", "📏"], "Ιατρικό ιστορικό": ["coral", "🩺"], "Θεραπεία GLP-1": ["purple", "💉"], "Για γυναίκες": ["pink", "🌸"], "Πέψη": ["amber", "🌿"], "Τρόπος ζωής": ["green", "🏃"], "Διατροφικές συνήθειες": ["orange", "🍽️"], "Μια τυπική ημέρα": ["sky", "🕒"] };
+const KD_L = { phone: "Τηλέφωνο", dob: "Ημ. γέννησης", sex: "Φύλο", job: "Επάγγελμα", city: "Πόλη / χώρα", src: "Με βρήκε από", goals: "Κύριοι στόχοι", goalTxt: "Με δικά του/της λόγια", when: "Σε πόσο χρόνο", ready: "Ετοιμότητα για αλλαγές", height: "Ύψος (cm)", weight: "Βάρος στο ερωτηματολόγιο (kg)", wGoal: "Επιθυμητό βάρος (kg)", wMax: "Μέγιστο βάρος", wMin: "Ελάχιστο βάρος", wTrend: "Βάρος τους τελευταίους 12 μήνες", dx: "Διαγνώσεις", surg: "Χειρουργεία", meds: "Φάρμακα", supp: "Συμπληρώματα", allerg: "Αλλεργίες / δυσανεξίες", fam: "Οικογενειακό ιστορικό", labs: "Πρόσφατες εξετάσεις", glp: "Φάρμακο GLP-1", glpSince: "Από πότε", glpDose: "Δόση", glpSx: "Ενοχλήσεις", glpPortion: "Μερίδα σε σχέση με πριν", glpLoss: "Κιλά που έχασε", cycle: "Κύκλος", preg: "Εγκυμοσύνη / θηλασμός", gi: "Συχνά συμπτώματα", bowel: "Κενώσεις", appetite: "Όρεξη", work: "Δουλειά", sport: "Άσκηση", steps: "Βήματα / ημέρα", sleepH: "Ώρες ύπνου", sleepQ: "Ποιότητα ύπνου", stress: "Στρες", smoke: "Κάπνισμα", alc: "Αλκοόλ", water: "Νερό / ημέρα", coffee: "Καφές", mealsN: "Γεύματα / ημέρα", bf: "Πρωινό", cook: "Ποιος μαγειρεύει", out: "Φαγητό έξω", pattern: "Διατροφικό πρότυπο", dislike: "Δεν τρώει", fav: "Αγαπημένα", diets: "Προηγούμενες δίαιτες", emoEat: "Συναισθηματική πείνα", loc: "Απώλεια ελέγχου", hard: "Δύσκολη ώρα", d_bf: "Πρωινό", d_m1: "Δεκατιανό", d_lu: "Μεσημεριανό", d_m2: "Απογευματινό", d_di: "Βραδινό", d_sn: "Ενδιάμεσα", more: "Κάτι ακόμη" };
+const KD_NONE = /^(Καμία|Τίποτα από αυτά|Κανένα συγκεκριμένο|Όχι)$/;
+function kdData(cid){ const q = cards.get(cid)?.q || {}, a = intakeOf.get(cid)?.data || {}, m = {}; for(const k of new Set([...Object.keys(a), ...Object.keys(q)])) m[k] = qFilled(q[k]) ? q[k] : a[k]; return m; }
+function kdVal(m, [id, t, , opt]){
+  const v = m[id], o = qFilled(m[id + "_o"]) ? String(m[id + "_o"]) : "";
+  if(t === "cb"){ const arr = Array.isArray(v) ? v : qFilled(v) ? [String(v)] : []; const list = [...arr, ...(o ? [o] : [])]; return list.length ? { chips: list } : null; }
+  if(t === "sc"){ const n = cnum(v); if(n == null) return null; const [lo, hi, l1, l2] = opt; return { sc: [n, lo, hi, l1, l2] }; }
+  if(!qFilled(v)) return o ? { s: o } : null;
+  return { s: t === "d" ? fmtDate(v) : String(v) };
+}
+function kdValHTML(x){
+  if(x.chips) return `<b>${x.chips.map(c => `<span class="kdch">${esc(c)}</span>`).join("")}</b>`;
+  if(x.sc){ const [n, lo, hi, l1, l2] = x.sc; return `<b>${n} / ${hi}</b><div class="kdsc" aria-hidden="true">${Array.from({ length: hi - lo + 1 }, (_, i) => `<i class="${lo + i <= n ? "on" : ""}"></i>`).join("")}</div><div class="kdsl"><span>${esc(l1)}</span><span>${esc(l2)}</span></div>`; }
+  return `<b>${esc(x.s)}</b>`;
+}
+function kdSpark(pts){
+  if(pts.length < 2) return ""; const W = 300, H = 46, ys = pts.map(p => p.w), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1;
+  const xy = pts.map((p, i) => [Math.round(6 + i * (W - 12) / (pts.length - 1)), Math.round(6 + (hi - p.w) / sp * (H - 12))]);
+  return `<svg class="kdspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="var(--k2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${xy.map(p => p.join(",")).join(" ")}"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--k4)"/>`).join("")}</svg>`;
+}
+function cardDashHTML(cid){
+  const c = cards.get(cid), m = kdData(cid), it = intakeOf.get(cid), fresh = it?.submitted_at && (c.intakeSeen || "") < (it.updated_at || it.submitted_at);
+  const meas = (c.meas || []).slice().sort((x, y) => String(x.d).localeCompare(String(y.d))), wpts = meas.filter(r => r.w != null);
+  const h = cnum(m.height), lastW = wpts.length ? wpts[wpts.length - 1] : null, curW = lastW ? lastW.w : cnum(m.weight), goalW = cnum(m.wGoal), age = ageOf(m.dob);
+  const bmi = curW && h ? curW / (h / 100) ** 2 : null;
+  const tiles = [
+    age != null ? ["Ηλικία", `${age}`, /^(Γυναίκα|Άνδρας)$/.test(m.sex || "") ? m.sex : ""] : null,
+    h ? ["Ύψος", `${c1(h)} cm`, ""] : null,
+    curW ? ["Βάρος τώρα", `${c1(curW)} kg`, lastW ? fmtDate(lastW.d) : "από το ερωτηματολόγιο"] : null,
+    goalW ? ["Στόχος βάρους", `${c1(goalW)} kg`, curW ? (Math.abs(curW - goalW) < 0.05 ? "τον έφτασε!" : `${c1(Math.abs(curW - goalW))} kg ${curW > goalW ? "ακόμη να χάσει" : "ακόμη να πάρει"}`) : ""] : null,
+    bmi ? ["ΔΜΣ", c1(bmi), bmi < 18.5 ? "λιποβαρής" : bmi < 25 ? "φυσιολογικό" : bmi < 30 ? "υπέρβαρος" : "παχυσαρκία"] : null,
+    wpts.length > 1 ? ["Αλλαγή βάρους", `${wpts[wpts.length - 1].w - wpts[0].w > 0 ? "+" : wpts[wpts.length - 1].w - wpts[0].w < 0 ? "−" : ""}${c1(Math.abs(wpts[wpts.length - 1].w - wpts[0].w))} kg`, `από ${fmtDate(wpts[0].d)}`] : null,
+    c.start ? ["Συνεργασία", fmtDate(c.start), c.end ? `έως ${fmtDate(c.end)}` : "ενεργή"] : null
+  ].filter(Boolean);
+  // «Πρόσεξε»: ό,τι μετράει για την ασφάλεια του πλάνου
+  const al = [];
+  const dx = kdVal(m, ["dx", "cb"]); if(dx) al.push(["🩺 Διαγνώσεις", dx.chips.filter(x => !KD_NONE.test(x))]);
+  if(qFilled(m.allerg)) al.push(["⚠️ Αλλεργίες / δυσανεξίες", [String(m.allerg)]]);
+  if(qFilled(m.meds)) al.push(["💊 Φάρμακα", [String(m.meds)]]);
+  if(/^Ναι/.test(m.glp || "")) al.push(["💉 GLP-1", [String(m.glp).replace(/^Ναι – /, "") + (qFilled(m.glpDose) ? ` · ${m.glpDose}` : "")]]);
+  const sx = kdVal(m, ["glpSx", "cb"]); if(sx && /^Ναι/.test(m.glp || "")){ const l = sx.chips.filter(x => !KD_NONE.test(x)); if(l.length) al.push(["🤢 Ενοχλήσεις GLP-1", l]); }
+  if(qFilled(m.preg) && !KD_NONE.test(m.preg)) al.push(["🤰 Εγκυμοσύνη / θηλασμός", [String(m.preg)]]);
+  const dk = (c.diet?.keys || []).map(k => DIETS.find(d => d[0] === k)?.[1]).filter(Boolean), dal = (c.diet?.al || []).map(k => "Χωρίς " + (AL[k] || k).toLowerCase());
+  if(dk.length || dal.length) al.push(["🍽️ Περιορισμοί στα πλάνα", [...dk, ...dal]]);
+  const alHTML = al.filter(([, l]) => l.length).length ? `<div class="kd kd-coral kdal"><h4>⚠️ Πρόσεξε</h4>${al.filter(([, l]) => l.length).map(([t, l]) => `<div class="kdr"><span>${t}</span><div>${l.map(x => `<span class="kdch">${esc(x)}</span>`).join("")}</div></div>`).join("")}</div>` : "";
+  // ενότητες ερωτηματολογίου
+  const empty = [];
+  const secs = PTL_INTAKE.filter(s => !s[2] || s[2](m)).map(([sec, qs]) => {
+    const [col, em] = KD_SEC[sec] || ["", "•"], rows = [], miss = [];
+    for(const q of qs){ const x = kdVal(m, q); if(x) rows.push(`<div class="kdq"><span>${esc(KD_L[q[0]] || q[2])}</span>${kdValHTML(x)}</div>`); else miss.push(KD_L[q[0]] || q[2]); }
+    if(!rows.length){ empty.push(`${em} ${sec}`); return ""; }
+    return `<section class="kd kd-${col} kds"><h4><em>${em}</em>${esc(sec)}</h4>${rows.join("")}${miss.length ? `<div class="kdna">${miss.map(t => `<span>⚠️ ${esc(t)}</span>`).join("")}</div>` : ""}</section>`;
+  }).join("");
+  const today = new Date().toISOString().slice(0, 10), measD = meas.slice().reverse(), sess = (c.sess || []).slice().sort((x, y) => String(y.d).localeCompare(String(x.d)));
+  const measHTML = `<section class="kd kd-pink kds"><h4><em>⚖️</em>Μετρήσεις</h4>
+    ${lastW ? `<div class="kdq"><span>Τελευταία μέτρηση · ${esc(fmtDate(lastW.d))}</span><b>${c1(lastW.w)} kg${CARD_M.slice(1, -1).filter(([k]) => lastW[k] != null).map(([k, l, u]) => ` · ${l.toLowerCase()} ${c1(lastW[k])} ${u}`).join("")}</b></div>` : `<div class="kdna"><span>⚠️ Καμία μέτρηση ακόμη</span></div>`}
+    ${kdSpark(wpts)}
+    <details><summary>+ Νέα μέτρηση</summary><form class="cmrow" data-cmeas><input type="date" name="d" value="${today}" aria-label="Ημερομηνία">${CARD_M.map(([k, l, u]) => `<input name="${k}" placeholder="${l}${u ? ` (${u})` : ""}" aria-label="${l}" ${k === "bp" ? "" : 'inputmode="decimal"'}>`).join("")}<input name="note" placeholder="Σημείωση" aria-label="Σημείωση"><button class="btn sm" type="submit">Αποθήκευση</button></form></details>
+    ${measD.length ? `<details><summary>Όλες οι μετρήσεις (${measD.length})</summary><div style="overflow-x:auto"><table class="pttab"><tr><th>Ημ/νία</th>${CARD_M.map(([, l, u]) => `<th>${l}${u ? ` (${u})` : ""}</th>`).join("")}<th>ΔΜΣ</th><th></th><th></th></tr>
+      ${measD.map((r, i) => `<tr><td>${esc(fmtDate(r.d))}</td>${CARD_M.map(([k]) => `<td>${esc(k === "bp" ? r[k] || "" : c1(r[k]))}</td>`).join("")}<td>${r.w && h ? c1(r.w / (h / 100) ** 2) : ""}</td><td>${esc(r.note || "")}</td><td><button class="ptx" type="button" data-cmdel="${esc(r.d)}|${i}" aria-label="Διαγραφή μέτρησης">✕</button></td></tr>`).join("")}</table></div></details>` : ""}
+  </section>`;
+  const notesHTML = `<section class="kd kd-amber kds"><h4><em>📝</em>Σημειώσεις</h4>
+    ${c.notes ? `<div class="kdq"><span>Γενικές σημειώσεις</span><b>${esc(c.notes)}</b></div>` : ""}
+    ${sess.map((n, i) => `<div class="kdn"><b>${esc(fmtDate(n.d))}</b><button class="ptx" type="button" data-cndel="${esc(n.d)}|${i}" aria-label="Διαγραφή σημείωσης">✕</button><span>${esc(n.t).replace(/\n/g, "<br>")}</span></div>`).join("")}
+    <details ${sess.length || c.notes ? "" : "open"}><summary>+ Σημείωση συνεδρίας</summary><form class="cnrow" data-cnote><input type="date" name="d" value="${today}" aria-label="Ημερομηνία"><textarea name="t" rows="2" placeholder="Τι συζητήσαμε, τι συμφωνήσαμε, επόμενα βήματα"></textarea><button class="btn sm" type="submit">Αποθήκευση</button></form></details>
+  </section>`;
+  const contact = [c.email ? `<div class="kdq"><span>Email</span><b>${esc(c.email)}</b></div>` : ""].join("");
+  const missHTML = empty.length ? `<section class="kdmiss"><h4>⚠️ Δεν απαντήθηκαν καθόλου</h4>${empty.map(t => `<span class="kdch" style="background:transparent;border-color:currentColor;color:inherit">${esc(t)}</span>`).join("")}<div class="kdgd">Μπορείς να τα συμπληρώσεις με «Επεξεργασία» ή να ζητήσεις από τον πελάτη να τα απαντήσει.</div></section>` : "";
+  const noData = !secs && !meas.length && !sess.length && !c.notes;
+  return `<div class="kdhd"><h3>${ic("edit")}Καρτέλα πελάτη</h3>${cardMsg ? `<span class="msg" style="display:inline">${esc(cardMsg)}</span>` : ""}<button class="btn sm" type="button" data-kd="edit">${ic("edit")}Επεξεργασία</button></div>
+    ${fresh ? `<div class="kdnew"><p>● Νέο ιστορικό από την εφαρμογή <span>στάλθηκε ${esc(fmtDate(it.submitted_at))}${it.updated_at && it.updated_at > it.submitted_at ? ` · διορθώθηκε ${esc(fmtDate(it.updated_at))}` : ""} — οι απαντήσεις φαίνονται ήδη παρακάτω</span></p><button class="btn sm" type="button" data-card="seen">Το διάβασα</button><button class="btn sm quiet" type="button" data-card="fill">Αποθήκευση στην καρτέλα</button></div>` : ""}
+    ${noData ? `<div class="state" style="margin-top:0"><b>Η καρτέλα είναι άδεια</b>Πάτα «Επεξεργασία» για να τη συμπληρώσεις ή περίμενε το ερωτηματολόγιο από την εφαρμογή.</div>` : ""}
+    ${alHTML}
+    ${tiles.length ? `<div class="kdm">${tiles.map(([l, v, s]) => `<div><small>${esc(l)}</small><b>${esc(v)}</b>${s ? `<i>${esc(s)}</i>` : ""}</div>`).join("")}</div>` : ""}
+    <div class="kdg">${measHTML}${notesHTML}${secs}${missHTML}</div>
+    ${contact ? `<div class="kdgd">${contact}</div>` : ""}
+    <div class="cbox cgdpr"><b>Προστασία δεδομένων</b>
+      <div class="actions"><button class="btn sm ghost" type="button" data-card="export">${ic("dl")}Εξαγωγή όλων των δεδομένων (αίτημα πρόσβασης)</button><button class="danger" type="button" data-card="erase">${ic("del")}Οριστική διαγραφή πελάτη</button></div>
+      <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-kd]"); if(!b || !openClient) return;
+  if(b.dataset.kd === "edit"){ cardEdit = true; cardOpen = true; cardMsg = ""; } else { cardEdit = false; cardMsg = ""; }
+  cardDecorate(); $("#cardSec")?.scrollIntoView({ block: "start", behavior: "smooth" }); });
 function cardDecorate(){
   if(!db || !openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return;
   let sec = $("#cardSec");
   if(!sec){ sec = document.createElement("section"); sec.id = "cardSec"; sec.className = "ptl"; const m = $("#cmsg"); m ? m.after(sec) : page.appendChild(sec); }
-  sec.innerHTML = cardHTML(openClient);
+  sec.innerHTML = !cardEdit && cards.has(openClient) ? cardDashHTML(openClient) : (cards.has(openClient) ? `<div class="kdhd"><h3>${ic("edit")}Επεξεργασία καρτέλας</h3><button class="btn sm ghost" type="button" data-kd="view">← Πίσω στην προβολή</button></div>` : "") + cardHTML(openClient);
 }
 const _cardRCP = renderClientPage;
 renderClientPage = function(){ _cardRCP(); if(!db || !openClient) return;
-  if(cardFor !== openClient){ cardOpen = false; cardMsg = ""; cardLoad(openClient); }
+  if(cardFor !== openClient){ cardOpen = false; cardEdit = false; cardMsg = ""; cardLoad(openClient); }
   else if(Date.now() - (intakeAt.get(openClient) || 0) > 20000){ const cid = openClient; intakeLoad(cid).then(ch => { if(ch && openClient === cid) cardDecorate(); }); }
   cardDecorate(); };
 const _cardBP = blankPlan;
@@ -4741,7 +4869,7 @@ function cardRead(form, c){
 $("#cliPage").addEventListener("toggle", e => { if(e.target.classList?.contains("cdet")) cardOpen = e.target.open; if(e.target.classList?.contains("csec")){ const i = +e.target.dataset.sec; e.target.open ? cardSecOpen.add(i) : cardSecOpen.delete(i); } }, true);
 $("#cliPage").addEventListener("submit", e => {
   const cid = openClient; if(!cid || !cards.has(cid)) return;
-  if(e.target.closest("[data-cardform]")){ e.preventDefault(); const c = cardRead(e.target, { ...cards.get(cid) }); cardSave(cid, c); return; }
+  if(e.target.closest("[data-cardform]")){ e.preventDefault(); cardEdit = false; const c = cardRead(e.target, { ...cards.get(cid) }); cardSave(cid, c); return; }
   const mf = e.target.closest("[data-cmeas]");
   if(mf){ e.preventDefault(); const r = { d: mf.d.value || new Date().toISOString().slice(0, 10) }; let any = false;
     for(const [k] of CARD_M){ const v = mf[k].value.trim(); if(!v) continue; if(k === "bp"){ r.bp = v; any = true; continue; } const n = cnum(v); if(n == null || n <= 0){ mf[k].focus(); return; } r[k] = n; any = true; }
