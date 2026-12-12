@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πώς χρησιμοποιώ την εφαρμογή · Klarita Kalemi</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(fonts/poppins-bold.woff) format("woff")}
+:root{--red:#ED2224;--red-ink:#B0141A;--pink:#FBDCEA;--pink2:#FDF0F5;--ink:#2A1A1F;--mute:#6E5A61;--line:#F0D9E2;--ok:#2E7D4F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#FFFAFC;font-size:17px;line-height:1.55}
+.top{background:var(--pink);padding:18px 20px 22px}
+.brand{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
+.brand img{width:40px;height:40px}
+.brand b{font-family:Poppins,system-ui,sans-serif;color:var(--red);font-size:20px;line-height:1.1}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.hero{max-width:980px;margin:18px auto 0}
+.hero h1{margin:0;font-size:30px;line-height:1.2}
+.hero p{margin:8px 0 0;color:var(--mute);font-size:17px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.toc a{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;padding:7px 12px;border-radius:999px}
+.toc a:hover{border-color:var(--red)}
+main{max-width:980px;margin:0 auto;padding:10px 20px 40px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px;margin:18px 0;break-inside:avoid;page-break-inside:avoid}
+.sec.noimg{grid-template-columns:1fr}
+.sec h2{margin:0 0 4px;font-size:23px;line-height:1.25;display:flex;align-items:center;gap:10px}
+.sec h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:16px;font-weight:700;font-family:Poppins,system-ui,sans-serif}
+.sec .lead{margin:0 0 12px;color:var(--mute)}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-top:1px dashed var(--line)}
+ol.st li:first-child{border-top:0}
+ol.st li::before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--pink);color:var(--red-ink);font-weight:700;font-size:14px;display:grid;place-items:center}
+ul.ck{margin:0;padding:0;list-style:none}
+ul.ck li{position:relative;padding:6px 0 6px 30px}
+ul.ck li::before{content:"✓";position:absolute;left:4px;top:6px;color:var(--ok);font-weight:800}
+.tip{margin-top:12px;background:var(--pink2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15.5px}
+.tip b{color:var(--red-ink)}
+.warn{margin-top:12px;background:#FFF6E0;border:1px solid #F3C14B;border-radius:14px;padding:10px 14px;font-size:15.5px;color:#5C3D00}
+.btnl{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--red-ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px 8px;font-size:.92em;white-space:nowrap}
+.ph{margin:0;background:var(--pink2);border-radius:26px;padding:10px;border:1px solid var(--line)}
+.ph img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 2px 10px rgba(80,20,40,.12)}
+.ph figcaption{font-size:12.5px;color:var(--mute);text-align:center;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.card h3{margin:0 0 6px;font-size:16.5px}
+.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"▾";color:var(--mute)}
+.faq details[open] summary::after{content:"▴"}
+.faq p{margin:6px 0 0;color:var(--ink)}
+footer{max-width:980px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:14px;text-align:center}
+.back{position:fixed;right:12px;bottom:12px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(237,34,36,.35)}
+body{padding-bottom:56px}
+@media (max-width:760px){
+  body{font-size:16.5px}
+  .hero h1{font-size:26px}
+  .sec{grid-template-columns:1fr;gap:16px;padding:18px 16px;border-radius:18px}
+  .sec .ph{max-width:330px;margin:0 auto;width:100%}
+  .two{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:12mm 12mm 14mm}
+  body{background:#fff;font-size:11.5pt;line-height:1.45}
+  .top{padding:10mm 8mm 8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toc,.back{display:none}
+  main{padding:0}
+  .sec{grid-template-columns:minmax(0,1fr) 52mm;gap:7mm;padding:5mm 6mm;margin:0 0 5mm;border-radius:5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sec.noimg{grid-template-columns:1fr}
+  .ph{padding:2mm;border-radius:6mm}
+  .ph img{max-height:96mm;width:auto;max-width:100%;margin:0 auto;box-shadow:none}
+  .faq details{break-inside:avoid}
+  .faq details>*{display:block}
+  .faq summary::after,.faq details[open] summary::after{content:""}
+  footer{padding-top:4mm}
+  .sec h2{font-size:16pt}.sec .lead{margin-bottom:2mm}ol.st li{padding:1.6mm 0 1.6mm 9mm}ol.st li::before{top:1.6mm;width:6mm;height:6mm;font-size:9pt}ul.ck li{padding:1.2mm 0 1.2mm 7mm}.tip,.warn{margin-top:2.5mm;padding:2mm 3mm}.hero h1{font-size:22pt}.hero p{font-size:11.5pt}
+  .pb{break-before:page}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo.png" alt=""><div><b>Klarita Kalemi</b><small>Διαιτολόγος · Διατροφολόγος, B.Sc.</small></div></div>
+  <div class="hero">
+    <h1>Πώς χρησιμοποιώ την εφαρμογή</h1>
+    <p>Ένας σύντομος οδηγός, βήμα-βήμα, με εικόνες. Δεν χρειάζεται να τα μάθεις όλα από την αρχή. Ξεκίνα από το «Σήμερα» και τα υπόλοιπα θα έρθουν μόνα τους.</p>
+    <nav class="toc" aria-label="Περιεχόμενα">
+      <a href="#kinito">📲 Στο κινητό</a><a href="#simera">📅 Σήμερα</a><a href="#gevmata">🍽️ Γεύματα</a><a href="#stoxoi">🎯 Στόχοι</a><a href="#mera">☀️ Η μέρα μου</a><a href="#kinisi">🚶 Κίνηση</a><a href="#skepseis">💭 Σκέψεις</a><a href="#plano">📋 Πλάνο</a><a href="#psonia">🛒 Ψώνια</a><a href="#proodos">📈 Πρόοδος</a><a href="#minimata">💬 Μηνύματα</a><a href="#logariasmos">👤 Λογαριασμός</a><a href="#erotiseis">❓ Ερωτήσεις</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="sec noimg" id="kinito">
+  <div>
+    <h2><span class="n">1</span>Βάλε την εφαρμογή στο κινητό</h2>
+    <p class="lead">Έτσι την ανοίγεις με ένα πάτημα, σαν κανονική εφαρμογή. Δεν χρειάζεται App Store.</p>
+    <div class="two">
+      <div class="card"><h3>📱 iPhone (Safari)</h3>
+        <ol class="st"><li>Άνοιξε την εφαρμογή στο <b>Safari</b>.</li><li>Πάτα <b>Κοινοποίηση</b> (το τετράγωνο με το βελάκι).</li><li>Διάλεξε <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>.</li></ol></div>
+      <div class="card"><h3>🤖 Android (Chrome)</h3>
+        <ol class="st"><li>Άνοιξε την εφαρμογή στο <b>Chrome</b>.</li><li>Πάτα το μενού <b>⋮</b> πάνω δεξιά.</li><li>Διάλεξε <b>«Εγκατάσταση εφαρμογής»</b> ή «Προσθήκη στην αρχική οθόνη».</li></ol></div>
+    </div>
+    <div class="tip">💡 Θα δεις στο κινητό σου το ροζ εικονίδιο <b>Klarita Kalemi</b>.</div>
+  </div>
+</section>
+
+<section class="sec" id="simera">
+  <div>
+    <h2><span class="n">2</span>«Σήμερα»: η μέρα σου με μια ματιά</h2>
+    <p class="lead">Εδώ ανοίγει πάντα η εφαρμογή. Βλέπεις τι έχει το πλάνο σου σήμερα και τι έχεις ήδη γράψει.</p>
+    <ul class="ck">
+      <li>Πάνω-πάνω βλέπεις πόσα γεύματα έγραψες σήμερα και πόσο νερό ήπιες.</li>
+      <li>Με τα βελάκια <span class="btnl">‹</span> <span class="btnl">›</span> πας σε άλλη μέρα, π.χ. για να γράψεις κάτι που ξέχασες χθες.</li>
+      <li>Οι μέρες που δεν έχουν έρθει ακόμη φαίνονται μόνο για να δεις το πλάνο.</li>
+    </ul>
+    <div class="tip">💡 <b>Δεν χρειάζεται να είσαι τέλειος/α.</b> Ακόμη και 1–2 καταγραφές τη μέρα με βοηθούν πολύ να σε καταλάβω.</div>
+  </div>
+  <figure class="ph"><img src="odigos/01_today.jpg" alt="Η οθόνη Σήμερα με τη σύνοψη της μέρας" loading="lazy"><figcaption>Η οθόνη «Σήμερα»</figcaption></figure>
+</section>
+
+<section class="sec" id="gevmata">
+  <div>
+    <h2><span class="n">3</span>Γράψε τι έφαγες</h2>
+    <p class="lead">Κάθε γεύμα του πλάνου έχει τη δική του κάρτα. Χρειάζεται μόνο ένα πάτημα.</p>
+    <ol class="st">
+      <li>Στο γεύμα, κάτω από το «Πώς πήγε;», πάτα:<br><span class="btnl">✓ Το έφαγα</span> <span class="btnl">⇄ Άλλαξα</span> <span class="btnl">✕ Παρέλειψα</span></li>
+      <li>Αν άλλαξες κάτι, γράψε με λίγα λόγια τι έφαγες.</li>
+      <li>Θες; Πάτα <span class="btnl">📷 Φωτογραφία</span> και τράβηξε το πιάτο σου.</li>
+      <li>Πάτα <span class="btnl">📝 Σημείωση</span> για κάτι που θες να ξέρω, π.χ. «πεινούσα πολύ».</li>
+    </ol>
+    <div class="tip">💡 Έφαγες κάτι εκτός πλάνου; Στο τέλος της σελίδας υπάρχει η κάρτα <b>«Κάτι επιπλέον;»</b>. Χωρίς ενοχές: μας βοηθά να βρούμε τι σου ταιριάζει.</div>
+    <div class="tip">💡 Πάτα το όνομα μιας <b>συνταγής</b> (κόκκινο πλαίσιο) για να δεις υλικά και εκτέλεση.</div>
+  </div>
+  <figure class="ph"><img src="odigos/02_meal.jpg" alt="Κάρτες γευμάτων με τα κουμπιά Το έφαγα, Άλλαξα, Παρέλειψα" loading="lazy"><figcaption>Κάρτες γευμάτων</figcaption></figure>
+</section>
+
+<section class="sec" id="stoxoi">
+  <div>
+    <h2><span class="n">4</span>Οι στόχοι της εβδομάδας</h2>
+    <p class="lead">Μικροί, συγκεκριμένοι στόχοι που βάζουμε μαζί, π.χ. «πρωινό μέσα σε 1 ώρα από το ξύπνημα, 5 φορές».</p>
+    <ol class="st">
+      <li>Όταν τον κάνεις, πάτα <span class="btnl">✓ Το έκανα σήμερα</span>.</li>
+      <li>Τα κυκλάκια <b>Δ Τ Τ Π Π Σ Κ</b> δείχνουν ποιες μέρες τα κατάφερες.</li>
+      <li>Το <b>«Αν… τότε…»</b> είναι το σχέδιό σου για τις δύσκολες μέρες.</li>
+      <li>Θες να βάλεις κι εσύ έναν στόχο; Πάτα <span class="btnl">+ Βάλε δικό σου στόχο</span>.</li>
+    </ol>
+    <div class="tip">🎉 Μόλις φτάσεις τον αριθμό που βάλαμε, ο στόχος γίνεται πράσινος. Μπράβο σου!</div>
+  </div>
+  <figure class="ph"><img src="odigos/03_goals.jpg" alt="Κάρτα με τον στόχο της εβδομάδας και τις μέρες" loading="lazy"><figcaption>Οι στόχοι μου</figcaption></figure>
+</section>
+
+<section class="sec" id="mera">
+  <div>
+    <h2><span class="n">5</span>«Η μέρα μου»: νερό, πείνα, διάθεση</h2>
+    <p class="lead">Στις καρτέλες κάτω από τους στόχους, πάτα <span class="btnl">☀️ Η μέρα μου</span>.</p>
+    <ul class="ck">
+      <li><b>Νερό:</b> πάτα <span class="btnl">+</span> για κάθε ποτήρι που πίνεις.</li>
+      <li><b>Πείνα</b> και <b>διάθεση:</b> διάλεξε από 1 έως 5. Δεν υπάρχει σωστό ή λάθος.</li>
+      <li><b>Σημείωση της ημέρας:</b> ύπνος, στρες, συμπτώματα, ό,τι θες να ξέρω.</li>
+    </ul>
+    <div class="tip">💡 Πάτησες κάτι κατά λάθος; Πάτα ξανά την ίδια επιλογή και σβήνεται.</div>
+  </div>
+  <figure class="ph"><img src="odigos/04_day.jpg" alt="Η μέρα μου: νερό, πείνα, διάθεση" loading="lazy"><figcaption>Η μέρα μου</figcaption></figure>
+</section>
+
+<section class="sec" id="kinisi">
+  <div>
+    <h2><span class="n">6</span>Κίνηση</h2>
+    <p class="lead">Πάτα <span class="btnl">🚶 Κίνηση</span>. Κάθε περπάτημα, χορός, γυμναστήριο ή ποδήλατο μετράει.</p>
+    <ol class="st">
+      <li>Πάτα <span class="btnl">+ Προσθήκη δραστηριότητας</span> και διάλεξε τι έκανες και πόση ώρα.</li>
+      <li>Αν μετράς βήματα, γράψε πόσα έκανες σήμερα.</li>
+      <li>Πόνεσες ή κουράστηκες; Γράψ' το στις σημειώσεις.</li>
+    </ol>
+  </div>
+  <figure class="ph"><img src="odigos/05_ex.jpg" alt="Η καρτέλα Κίνηση" loading="lazy"><figcaption>Κίνηση</figcaption></figure>
+</section>
+
+<section class="sec" id="skepseis">
+  <div>
+    <h2><span class="n">7</span>Σκέψεις: ημερολόγιο σκέψεων και συναισθημάτων</h2>
+    <p class="lead">Όταν τρως χωρίς να πεινάς, ή νιώθεις κάτι έντονο γύρω από το φαγητό, γράψε τι έγινε. Είναι μόνο παρατήρηση, όχι βαθμός.</p>
+    <ol class="st">
+      <li>Πάτα <span class="btnl">💭 Σκέψεις</span> και μετά <span class="btnl">+ Νέα καταγραφή</span>.</li>
+      <li>Ακολούθησε τα 5 μικρά βήματα: <b>Πότε &amp; πού</b> → <b>Πείνα &amp; φαγητό</b> → <b>Συναισθήματα</b> → <b>Σκέψη &amp; αντίδραση</b> → <b>Μετά</b>.</li>
+      <li>Μπορείς να το διορθώσεις ή να το σβήσεις όποτε θες.</li>
+    </ol>
+    <div class="tip">💛 Αυτά τα βλέπουμε μαζί στο ραντεβού, για να βρούμε τι σε βοηθά.</div>
+  </div>
+  <figure class="ph"><img src="odigos/06_cbt.jpg" alt="Η καρτέλα Σκέψεις" loading="lazy"><figcaption>Σκέψεις</figcaption></figure>
+</section>
+
+<section class="sec" id="plano">
+  <div>
+    <h2><span class="n">8</span>Το πλάνο μου και οι συνταγές</h2>
+    <p class="lead">Κάτω στο μενού, πάτα <span class="btnl">📋 Πλάνο</span>. Εκεί είναι όλη η εβδομάδα.</p>
+    <ul class="ck">
+      <li>Πάτα μια μέρα για να ανοίξει. Η σημερινή είναι σημαδεμένη με <b>«Σήμερα»</b>.</li>
+      <li>Οι <b>συνταγές</b> της εβδομάδας είναι πιο κάτω. Πάτα μία για υλικά και βήματα.</li>
+      <li>Αν μια συνταγή είναι για meal prep, οι ποσότητες είναι ήδη υπολογισμένες για όλες τις μερίδες.</li>
+    </ul>
+    <div class="tip">💡 Οι εικόνες των συνταγών είναι εικονογραφήσεις και γράφουν «AI».</div>
+  </div>
+  <figure class="ph"><img src="odigos/09_recipe.jpg" alt="Μια συνταγή με υλικά και εκτέλεση" loading="lazy"><figcaption>Συνταγή</figcaption></figure>
+</section>
+
+<section class="sec" id="psonia">
+  <div>
+    <h2><span class="n">9</span>Λίστα για ψώνια</h2>
+    <p class="lead">Στο <span class="btnl">📋 Πλάνο</span>, πάτα <span class="btnl">🛒 Λίστα για ψώνια</span>. Είναι έτοιμη για όλη την εβδομάδα.</p>
+    <ol class="st">
+      <li>Στο σούπερ μάρκετ, τσέκαρε ό,τι βάζεις στο καλάθι.</li>
+      <li>Πάτα <b>«Μου λείπουν»</b> για να βλέπεις μόνο όσα δεν πήρες ακόμη.</li>
+      <li>Πρόσθεσε δικά σου, π.χ. «χαρτί κουζίνας», στο πεδίο πάνω.</li>
+      <li>Πάτα <span class="btnl">Στείλε όσα λείπουν</span> για να τα στείλεις σε κάποιον που ψωνίζει για σένα.</li>
+    </ol>
+  </div>
+  <figure class="ph"><img src="odigos/08_shop.jpg" alt="Η λίστα για ψώνια ανά κατηγορία" loading="lazy"><figcaption>Λίστα για ψώνια</figcaption></figure>
+</section>
+
+<section class="sec" id="proodos">
+  <div>
+    <h2><span class="n">10</span>Πρόοδος: βάρος και περίμετροι</h2>
+    <p class="lead">Στο μενού, πάτα <span class="btnl">📈 Πρόοδος</span>.</p>
+    <ol class="st">
+      <li>Πάτα <span class="btnl">+ Νέα μέτρηση</span> και γράψε βάρος ή/και μέση.</li>
+      <li>Το γράφημα δείχνει πώς αλλάζει με τον καιρό.</li>
+      <li>Έγραψες λάθος νούμερο; Πάτα το μολυβάκι ✎ στο ιστορικό.</li>
+    </ol>
+    <div class="tip">💡 Ζυγίσου <b>μία φορά την εβδομάδα</b>, ίδια μέρα και ώρα, π.χ. Δευτέρα πρωί πριν το πρωινό. Το βάρος ανεβοκατεβαίνει από μέρα σε μέρα, και αυτό είναι φυσιολογικό.</div>
+  </div>
+  <figure class="ph"><img src="odigos/10_prog.jpg" alt="Η οθόνη Πρόοδος με γράφημα βάρους" loading="lazy"><figcaption>Πρόοδος</figcaption></figure>
+</section>
+
+<section class="sec" id="minimata">
+  <div>
+    <h2><span class="n">11</span>Μηνύματα και αρχεία</h2>
+    <p class="lead">Στο μενού, πάτα <span class="btnl">💬 Μηνύματα</span> για να μου γράψεις.</p>
+    <ul class="ck">
+      <li>Γράψε την ερώτησή σου και πάτα το κόκκινο βελάκι.</li>
+      <li>Με το 📷 μου στέλνεις φωτογραφία, π.χ. μια ετικέτα ή ένα μενού εστιατορίου.</li>
+      <li>Όταν σου στέλνω <b>αρχείο</b> (π.χ. οδηγό ή πλάνο σε PDF), το βλέπεις εδώ, στο «Σήμερα» και στο «Λογαριασμός → Τα αρχεία μου».</li>
+      <li>Το κόκκινο κυκλάκι στο μενού σημαίνει ότι έχεις νέο μήνυμα.</li>
+    </ul>
+    <div class="warn">⚠️ Απαντώ συνήθως μέσα σε 1–2 εργάσιμες. Για κάτι <b>επείγον με την υγεία σου</b>, απευθύνσου σε γιατρό ή κάλεσε το <b>112</b>.</div>
+  </div>
+  <figure class="ph"><img src="odigos/11_chat.jpg" alt="Η οθόνη Μηνύματα με ένα αρχείο PDF" loading="lazy"><figcaption>Μηνύματα</figcaption></figure>
+</section>
+
+<section class="sec" id="logariasmos">
+  <div>
+    <h2><span class="n">12</span>Λογαριασμός</h2>
+    <p class="lead">Στο μενού, πάτα <span class="btnl">👤 Λογαριασμός</span>.</p>
+    <ul class="ck">
+      <li><b>Τα αρχεία μου:</b> όλα όσα σου έχω στείλει, σε ένα σημείο.</li>
+      <li><b>Πώς χρησιμοποιώ την εφαρμογή:</b> αυτός εδώ ο οδηγός.</li>
+      <li><b>Σύνδεση δύο βημάτων:</b> επιπλέον προστασία με κωδικό από το κινητό σου.</li>
+      <li><b>Αλλαγή κωδικού</b> και <b>Τα δεδομένα μου:</b> κατεβάζεις ή σβήνεις τα δεδομένα σου όποτε θες.</li>
+    </ul>
+  </div>
+  <figure class="ph"><img src="odigos/12_acc.jpg" alt="Η οθόνη Λογαριασμός" loading="lazy"><figcaption>Λογαριασμός</figcaption></figure>
+</section>
+
+<section class="sec noimg faq" id="erotiseis">
+  <div>
+    <h2><span class="n">?</span>Συχνές ερωτήσεις</h2>
+    <details open><summary>Ξέχασα να γράψω χθες. Γίνεται;</summary><p>Ναι. Στο «Σήμερα», πάτα το βελάκι ‹ για να πας στη χθεσινή μέρα και γράψε κανονικά.</p></details>
+    <details open><summary>Έγραψα κάτι λάθος. Πώς το διορθώνω;</summary><p>Πάτα ξανά την επιλογή για να αλλάξει ή να σβηστεί. Σε κάθε γεύμα υπάρχει και το «Διαγραφή καταγραφής».</p></details>
+    <details open><summary>Δεν βλέπω κάποια ενότητα από αυτόν τον οδηγό.</summary><p>Κάθε πλάνο είναι προσωπικό, οπότε ανοίγω μόνο όσα σε βοηθούν τώρα. Αν θες κάτι που δεν βλέπεις, γράψε μου.</p></details>
+    <details open><summary>Ποιος βλέπει τις καταγραφές μου;</summary><p>Μόνο εσύ και εγώ. Τα δεδομένα σου είναι προστατευμένα και τα σβήνεις όποτε θέλεις, από το «Λογαριασμός → Τα δεδομένα μου».</p></details>
+    <details open><summary>Ξέχασα τον κωδικό μου.</summary><p>Στην οθόνη σύνδεσης πάτα «Ξέχασα τον κωδικό» και θα σου έρθει email. Αν κολλήσεις, στείλε μου μήνυμα.</p></details>
+    <details open><summary>Πόσο συχνά να γράφω;</summary><p>Όσο σε βολεύει. Λίγες, σταθερές καταγραφές αξίζουν περισσότερο από όλες τις λεπτομέρειες για 2 μέρες και μετά τίποτα.</p></details>
+  </div>
+</section>
+
+</main>
+<footer>Klarita Kalemi · Διαιτολόγος · Διατροφολόγος, B.Sc. · klaritakalemi.diet@gmail.com<br>Ο οδηγός αυτός εξηγεί τη χρήση της εφαρμογής και δεν αντικαθιστά ιατρική συμβουλή.</footer>
+<a class="back" href="./">← Εφαρμογή</a>
+</body>
+</html>
