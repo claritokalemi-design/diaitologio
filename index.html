@@ -1348,6 +1348,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
 <div id="pdfroot" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="p/lessons.js"></script>
 <script>
 /* Standalone runtime: replaces claude.use("db"|"assets"|"downloads") with Supabase. */
 (() => {
@@ -4437,8 +4438,8 @@ $("#mp").addEventListener("click", e => {
 
 /* ---------- client app (app.klaritakalemi.com/p): invite, publish plans, read the client's logs ---------- */
 const PTL_URL = "https://app.klaritakalemi.com/p/";
-const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["shop","Λίστα για ψώνια"],["goals","Στόχοι SMART της εβδομάδας"],["chat","Μηνύματα (chat) με την εφαρμογή"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"]];
-const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, chat: true, mfa: true };
+const PTL_F = [["meals","Τσεκάρισμα γευμάτων & «τι έφαγα»"],["photos","Φωτογραφίες & σημειώσεις γευμάτων"],["day","Νερό, πείνα, διάθεση"],["ex","Κίνηση / άσκηση"],["body","Βάρος & περίμετροι"],["cbt","Ημερολόγιο CBT (σκέψεις & συναισθήματα)"],["kcal","Βλέπει θερμίδες & μακροθρεπτικά"],["shop","Λίστα για ψώνια"],["goals","Στόχοι SMART της εβδομάδας"],["chat","Μηνύματα (chat) με την εφαρμογή"],["intake","Ερωτηματολόγιο ιστορικού"],["mfa","Υποχρεωτική σύνδεση δύο βημάτων (2FA)"],["lessons","Μικρά μαθήματα"]];
+const PTL_DEF = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, chat: true, mfa: true, lessons: false };
 const ptl = { feat: null, cid: null, inv: null, cli: null, pub: new Map(), logs: null, open: false, days: 14, busy: new Set(), msg: "", ld: false, invForm: false, share: "" };
 const ptlSb = () => window.__sb || null;
 async function ptlLoad(cid, withLogs){
@@ -4504,7 +4505,7 @@ function ptlSectionHTML(c){
     const sw = (k, hint) => `<label class="ptsw"><span>${esc(L[k])}${hint ? `<i>${hint}</i>` : ""}</span>${k === "intake" ? `<a href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">Προεπισκόπηση</a>` : ""}<input type="checkbox" role="switch" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""} aria-label="${esc(L[k])}"></label>`;
     h += `<div class="ptfh"><b>Τι βλέπει και τι καταγράφει</b><span>${on} από ${PTL_F.length} ενεργά</span></div><div class="ptgrp">
       <div class="kd kd-teal ptg"><h4>📅 Καθημερινή καταγραφή</h4>${sw("meals", "Τσεκάρει τι έφαγε από το πλάνο")}${sw("photos", "Ανεβάζει φωτογραφίες πιάτων")}${sw("day")}${sw("ex")}${sw("body")}</div>
-      <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}</div>
+      <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}${sw("lessons", "Κάρτες 2 λεπτών με ερώτηση · μόνο όσοι το έχουν ανοιχτό")}</div>
       <div class="kd kd-orange ptg"><h4>🛒 Εργαλεία</h4>${sw("shop")}${sw("chat")}${sw("kcal", "Καλύτερα κλειστό σε διατροφικές διαταραχές")}</div>
       <div class="kd kd-blue ptg"><h4>📝 Ιστορικό & ασφάλεια</h4>${sw("intake", "Ζητά να συμπληρώσει το ιστορικό")}${sw("mfa", "Κωδικός από εφαρμογή στο κινητό")}</div>
     </div>`; }
@@ -5051,8 +5052,11 @@ async function ciLoad(cid){
   const sb = ptlSb(); if(!sb) return; ciView = { cid, reqs: null, ans: null, err: "", t: Date.now() };
   const r = await sb.from("portal_plans").select("id,start,data,published_at").eq("client_id", cid).like("id", "ci-%");
   let ans = [];
-  if(ptl.cid === cid && ptl.cli?.uid){ const l = await sb.from("portal_logs").select("day,key,data,updated_at").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "ci-%"); ans = l.data || []; }
+  let lsl = [];
+  if(ptl.cid === cid && ptl.cli?.uid){ const [l, l2] = await Promise.all([sb.from("portal_logs").select("day,key,data,updated_at").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "ci-%"), sb.from("portal_logs").select("day,key,data").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "ls-%")]); ans = l.data || []; lsl = l2.data || []; }
+  const lsr = await sb.from("portal_plans").select("id,data").eq("client_id", cid).like("id", "ls-%");
   if(ciView.cid !== cid) return;
+  ciView.lsDone = new Map(lsl.filter(x => x.data?.done).map(x => [x.key.slice(3), x.data])); ciView.lsSent = (lsr.data || []).map(x => x.data?.lid);
   ciView.reqs = (r.data || []).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at))); ciView.ans = new Map(ans.map(a => [a.key, a.data])); ciView.err = r.error ? "Δεν φορτώνουν τα check-ins." : "";
   const unseen = ciView.reqs.filter(x => ciView.ans.has(x.id) && !x.data.seen);
   for(const x of unseen){ x.data = { ...x.data, seen: true, seenNew: true }; sb.from("portal_plans").update({ data: { ...x.data, seenNew: undefined } }).eq("id", x.id).then(() => {}, () => {}); }
@@ -5062,7 +5066,9 @@ async function ciLoad(cid){
 function ciFmt(q, v){ if(v == null || v === "") return null; if(q.type === "num") return `${String(v).replace(".", ",")}${q.u ? " " + q.u : ""}`; if(q.type === "sc") return `${v} / 5`; return String(v); }
 function ciScColor(v){ return ["", "#FCEBEB", "#FAEEDA", "#F4F1F1", "#EAF3DE", "#D9EFC6"][v] || ""; }
 function ciHTML(c){
-  let h = `<div class="pthd"><h3>✅ Check-ins με ${esc(obFirst(c) || c.name)}</h3><div><button class="btn sm" type="button" data-cinew>📋 Στείλε νέο check-in</button></div></div>`;
+  let h = `<div class="pthd"><h3>✅ Check-ins με ${esc(obFirst(c) || c.name)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm ghost" type="button" data-lsnew>📚 Στείλε μάθημα</button><button class="btn sm" type="button" data-cinew>📋 Στείλε νέο check-in</button></div></div>`;
+  if(ciView.cid === c.id && ciView.lsDone && window.LESSONS){ const sent = new Set(ciView.lsSent || []), on = ptl.feat?.lessons;
+    h += `<div class="cibox"><h4>📚 Μικρά μαθήματα <span class="st ${on ? "ok" : "wt"}">${on ? "ανοιχτά για τον πελάτη" : "κλειστά για τον πελάτη"}</span></h4><div class="tgs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${LESSONS.map(l => { const d = ciView.lsDone.get(l.id); return `<span class="tg" title="${d ? "Ολοκληρώθηκε " + esc(fmtDate(d.at || "")) : sent.has(l.id) ? "Στάλθηκε" : ""}" style="${d ? "background:#EAF3DE;color:#27500A" : sent.has(l.id) ? "background:#FFF4D6;color:#7A4B00" : ""}">${l.em} ${esc(l.t)} ${d ? (d.ok ? "✓" : "✓ (λάθος στην ερώτηση)") : sent.has(l.id) ? "⏳" : ""}</span>`; }).join("")}</div></div>`; }
   if(!(ptl.cid === c.id && ptl.cli)) return h + `<p class="gsmtip">Τα check-ins ανοίγουν όταν ο πελάτης μπει στην εφαρμογή.</p>`;
   if(ciView.cid !== c.id || !ciView.reqs) return h + `<div class="msg" style="display:block">…</div>`;
   if(ciView.err) return h + `<div class="msg" style="display:block">${esc(ciView.err)}</div>`;
@@ -5216,6 +5222,25 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tsug
   const art = document.querySelector(`#tplList .tpl[data-id="${CSS.escape(tid)}"]`); if(!art) return; const sel = art.querySelector("[data-tc]"); if(sel) sel.value = cid; art.scrollIntoView({ block: "center" }); art.querySelector('[data-ta="apply"]')?.click(); });
 { const _tsAS = applySub; applySub = function(){ _tsAS(); tplSugDecorate(); }; }
 { const _tsCS = crmStripDecorate; crmStripDecorate = function(){ _tsCS(); tplSugDecorate(); }; }
+/* αποστολή μικρού μαθήματος σε πελάτη (ανοίγει και την επιλογή «Μικρά μαθήματα») */
+document.addEventListener("click", async e => { if(!e.target.closest("[data-lsnew]") || !openClient || !window.LESSONS) return; const cid = openClient;
+  let d = $("#ciDlg"); if(!d){ d = document.createElement("dialog"); d.id = "ciDlg"; document.body.appendChild(d); }
+  const sent = new Set(ciView.lsSent || []), done = ciView.lsDone || new Map();
+  d.innerHTML = `<form class="ciw" data-lsform><h3>📚 Στείλε μικρό μάθημα <button class="ptx" type="button" data-lsx aria-label="Κλείσιμο">✕</button></h3>
+    <div class="phint" style="margin:0">Διάλεξε ένα ή περισσότερα. Ο πελάτης τα βλέπει στο «Σήμερα» και στο «Λογαριασμός → Μικρά μαθήματα».</div>
+    <div class="ciql">${LESSONS.map(l => `<label><input type="checkbox" name="l" value="${esc(l.id)}" ${done.has(l.id) || sent.has(l.id) ? "" : ""}><span>${l.em} ${esc(l.t)}</span><small>${done.has(l.id) ? "✓ το διάβασε" : sent.has(l.id) ? "⏳ στάλθηκε" : esc(l.tag || "")}</small></label>`).join("")}</div>
+    <label class="cirec"><label><input type="checkbox" name="chat" checked>Ειδοποίηση στο chat</label></label>
+    <div class="sfbtns"><button class="btn ghost" type="button" data-lsx>Άκυρο</button><button class="btn" type="submit">Αποστολή</button></div></form>`;
+  d.showModal(); });
+document.addEventListener("click", e => { if(e.target.closest("[data-lsx]")) $("#ciDlg")?.close(); });
+document.addEventListener("submit", async e => { const f = e.target.closest("[data-lsform]"); if(!f || !openClient) return; e.preventDefault(); const cid = openClient, sb = ptlSb(); if(!sb) return;
+  const ids = [...f.querySelectorAll("[name=l]:checked")].map(x => x.value); if(!ids.length){ alert("Διάλεξε τουλάχιστον ένα μάθημα."); return; }
+  const at = new Date().toISOString(); f.querySelector("button[type=submit]").disabled = true;
+  try{ const { error } = await sb.from("portal_plans").upsert(ids.map(lid => ({ id: `ls-${cid}-${lid}`, client_id: cid, start: at.slice(0, 10), data: { kind: "lesson", lid, at }, published_at: at })), { onConflict: "id" }); if(error) throw error;
+    if(!ptl.feat?.lessons){ const feat = { ...(ptl.feat || PTL_DEF), lessons: true }; const r2 = await sb.from("portal_settings").upsert({ client_id: cid, features: feat, updated_at: at }, { onConflict: "client_id" }); if(!r2.error && ptl.cid === cid) ptl.feat = feat; }
+    if(f.chat.checked){ const T = ids.map(id => LESSONS.find(l => l.id === id)?.t).filter(Boolean); await sb.from("portal_messages").insert({ client_id: cid, from_admin: true, body: `📚 Σου έστειλα ${T.length === 1 ? "ένα μικρό μάθημα" : T.length + " μικρά μαθήματα"}: ${T.map(t => "«" + t + "»").join(", ")}. Θα τα βρεις στο «Σήμερα», παίρνουν 2 λεπτά 💛` }); }
+    $("#ciDlg").close(); ciView.cid = null; ciDecorate();
+  }catch(_){ alert("Δεν στάλθηκε. Δοκίμασε ξανά."); f.querySelector("button[type=submit]").disabled = false; } });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
 const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["fin", "💶", "Έσοδα", "Πληρωμές & Kleinunternehmer"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
 const HM_TAB = { fin: "#tFin", cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };

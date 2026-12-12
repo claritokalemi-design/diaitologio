@@ -11,6 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klarita">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="lessons.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -189,6 +190,10 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ciin{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,#fff);color:var(--ink)}textarea.ciin{min-height:110px;resize:vertical}
 .cinav{display:flex;gap:10px;margin-top:18px}.cinav .btn{flex:1}
 .cidone{text-align:center;padding:18px 6px}.cidone em{display:block;font-style:normal;font-size:44px}
+.lsslide{font-size:16px;line-height:1.55;white-space:pre-line;margin:6px 0 4px}.lsh{font-size:20px;font-weight:800;margin:8px 0 2px}
+.lsq button.ok{border-color:#2E7D4F!important;background:#E5F3EA!important;font-weight:700}.lsq button.no{border-color:#B3261E!important;background:#FDECEA!important}
+.lswhy{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--chip);font-size:14.5px;line-height:1.5}
+.lslist{display:grid;gap:8px}.lslist button{display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);font:inherit;color:var(--ink);cursor:pointer}.lslist button em{font-style:normal;font-size:22px}.lslist button span{flex:1}.lslist button small{display:block;color:var(--mute);font-size:12.5px}.lslist button b{font-weight:700}
 .cm small{font-size:11px;color:var(--mute);padding:0 4px}.cph{max-width:220px;max-height:260px;border-radius:14px;object-fit:cover;background:var(--chip);cursor:zoom-in}
 .ccomp{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:25;display:flex;gap:8px;align-items:flex-end;padding:8px max(12px, calc(50% - 308px));background:var(--bg);border-top:1px solid var(--line)}
 .ccomp textarea{flex:1;resize:none;border:1.5px solid var(--line);border-radius:20px;padding:10px 14px;font:inherit;font-size:15px;min-height:44px;max-height:140px;background:var(--surface)}
@@ -417,7 +422,7 @@ const dLong = s => { const d = dt(s); return `${DAYN[d.getUTCDay()]} ${d.getUTCD
 const dShort = s => { const d = dt(s); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const ico = { lock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>', plate: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg>', sun: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>', walk: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 21 2.5-6.5L14 17v4M8 11l3-3.5 3 2 2.5 3M11.5 14.5 10 9"/></svg>', cloud: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 .5 9z"/><path d="M8 21h.01M11 21h.01"/></svg>', target: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>', cart: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10l2-8H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>', clock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>', drop: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/></svg>', pen: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>', trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>', cal: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>', chat: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>', bulb: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>', heart: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.5-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/></svg>', leaf: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19 13 11"/></svg>', pot: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/></svg>', user: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>', book: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>', star: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>', cam: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>', note: '<svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5z"/><path d="M8 9h8M8 13h5"/></svg>', plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', l: '<svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', r: '<svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>' };
 
-const DEF_F = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, chat: true, mfa: true };
+const DEF_F = { meals: true, photos: true, day: true, ex: true, body: true, cbt: false, kcal: false, intake: true, shop: true, goals: true, chat: true, mfa: true, lessons: false };
 const EX_ACTS = ["Περπάτημα", "Τρέξιμο", "Ποδήλατο", "Γυμναστήριο / βάρη", "Κολύμβηση", "Γιόγκα / Pilates", "Χορός", "Ομαδικό άθλημα", "Δουλειές σπιτιού / κήπος"];
 const EX_INT = ["ήπια", "μέτρια", "έντονη"], EX_FACE = ["🙁", "😐", "🙂"], EX_EMO = ["ενέργεια", "ηρεμία", "χαρά", "κούραση", "άγχος", "εκνευρισμός"];
 /* intake questionnaire: [id, type, title, options|help, extra] — types t text, p paragraph, mc single, cb multi (+ «Άλλο»), sc scale, d date, n number */
@@ -627,7 +632,7 @@ async function loadAll(){
   setTimeout(lookApply, 0);
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
   plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
-  SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin");
+  SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); LSENT = plans.filter(x => x.kind === "lesson"); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin" && x.kind !== "lesson");
   lib = l.data?.data || { recipes: [], foods: [] };
   logs = new Map((g.data || []).map(r => [LK(r.day, r.kind, r.key), r.data]));
   const fn = (me.name || "").split(" ")[0]; $("#hName").innerHTML = `Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small>`;
@@ -822,6 +827,29 @@ function goalFormHTML(){
 function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
 function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
+/* ---------------- μικρά μαθήματα (μόνο αν τα έχει ανοίξει η Κλαρίτα) ---------------- */
+let LSENT = [], ls = null;
+const LS = () => window.LESSONS || [];
+const lsDone = id => { for(const [k, v] of logs) if(k.endsWith("|day|ls-" + id) && v?.done) return v; return null; };
+function lsCardsHTML(){ if(!F.lessons) return ""; const ids = [...new Set(LSENT.map(x => x.lid))].filter(id => !lsDone(id)); const L = ids.map(id => LS().find(l => l.id === id)).filter(Boolean);
+  return L.map(l => `<div class="card cicard"><b class="t">📚 ${esc(l.t)}</b><p>Ένα μικρό μάθημα από την Κλαρίτα, περίπου 2 λεπτά, με μια ερώτηση στο τέλος.</p><button class="btn block" type="button" data-lsopen="${esc(l.id)}">Άνοιξέ το</button></div>`).join(""); }
+function lsListHTML(){ return `<div class="lslist">${LS().map(l => { const d = lsDone(l.id); return `<button type="button" data-lsopen="${esc(l.id)}"><em>${l.em}</em><span><b>${esc(l.t)}</b><small>${d ? "✓ Το διάβασες" : "2 λεπτά"} · ${esc(l.tag || "")}</small></span>${d ? "✅" : "›"}</button>`; }).join("")}</div>`; }
+function lsOpen(id){ const L = LS().find(x => x.id === id); if(!L) return; ls = { L, i: 0, pick: null }; renderLs(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; }
+function renderLs(){ const { L, i } = ls, n = L.s.length + 1;
+  let body;
+  if(ls.done) body = `<div class="cidone"><em>🎉</em><h3>Μπράβο!</h3><p class="muted">Ολοκλήρωσες το μάθημα «${esc(L.t)}».</p><button class="btn block" type="button" data-lsclose>Κλείσιμο</button></div>`;
+  else if(i < L.s.length){ const sl = L.s[i]; body = `<div class="lsh">${esc(sl.h)}</div><div class="lsslide">${esc(sl.p)}</div>`; }
+  else { const q = L.q, pk = ls.pick; body = `<div class="lsh">❓ ${esc(q.t)}</div><div class="ciopts lsq" role="group">${q.o.map((o, k) => `<button type="button" data-lsa="${k}" class="${pk == null ? "" : k === q.a ? "ok" : k === pk ? "no" : ""}" ${pk == null ? "" : "disabled"}>${esc(o)}</button>`).join("")}</div>${pk == null ? "" : `<div class="lswhy">${pk === q.a ? "✅ Σωστά! " : "Σχεδόν! "}${esc(q.why)}</div>`}`; }
+  const last = i === n - 1;
+  $("#sheetIn").innerHTML = `<div class="cihd"><h3>${L.em} ${esc(L.t)}</h3><button class="x" type="button" aria-label="Κλείσιμο">✕</button></div>
+    ${ls.done ? "" : `<div class="small muted">${i < L.s.length ? `Κάρτα ${i + 1} από ${L.s.length}` : "Ερώτηση"}</div><div class="cibar"><i style="width:${Math.round((i + 1) / n * 100)}%"></i></div>`}${body}
+    ${ls.done ? "" : `<div class="cinav">${i ? `<button class="btn line" type="button" data-lsgo="-1">← Πίσω</button>` : ""}${last ? (ls.pick == null ? "" : `<button class="btn" type="button" data-lsgo="end">Ολοκλήρωση ✓</button>`) : `<button class="btn" type="button" data-lsgo="1">Επόμενο →</button>`}</div>`}`; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-lsopen]"); if(b) lsOpen(b.dataset.lsopen); });
+$("#sheetIn").addEventListener("click", async e => { if(!ls) return; const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.lsclose != null){ ls = null; closeSheet(); render(); return; }
+  if(b.dataset.lsa != null){ ls.pick = +b.dataset.lsa; renderLs(); return; }
+  if(b.dataset.lsgo === "end"){ await putLog(today(), "day", "ls-" + ls.L.id, { done: true, ok: ls.pick === ls.L.q.a, at: new Date().toISOString() }, true); ls.done = true; renderLs(); return; }
+  if(b.dataset.lsgo){ ls.i = Math.max(0, Math.min(ls.L.s.length, ls.i + +b.dataset.lsgo)); renderLs(); } }, true);
 /* ---------------- check-ins: η Klarita στέλνει ερωτήσεις, ο πελάτης απαντά μία-μία ---------------- */
 let CHECKINS = [], ci = null;
 const ciAnswer = id => { for(const [k, v] of logs) if(k.endsWith("|day|" + id)) return v; return null; };
@@ -871,7 +899,7 @@ function heroHTML(){
 function renderToday(){
   const p = planFor(cur), d = p ? p.days[diffD(cur, p.start)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
-  let h = (cur === today() ? heroHTML() + ciCardsHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
+  let h = (cur === today() ? heroHTML() + ciCardsHTML() + lsCardsHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
     <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
     <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
   { const nf = myFiles().filter(m => !m.read_at); if(nf.length) h += `<div class="card fnew"><b>📎 Η Klarita σού έστειλε ${nf.length === 1 ? "ένα αρχείο" : nf.length + " αρχεία"}</b><div class="flist" style="margin-top:10px">${nf.map(fileChip).join("")}</div></div>`; }
@@ -1096,7 +1124,7 @@ async function delPhoto(day, key, i){
 /* ---------------- picker: what did you eat ---------------- */
 let pk = null;
 function openPicker(key){ pk = { key, tab: "r", q: "", sel: null }; renderPicker(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("#pkQ")?.focus(), 50); }
-function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; ci = null; }
+function closeSheet(){ $("#sheet").hidden = true; document.body.style.overflow = ""; pk = null; cb = null; ex = null; sh = null; ci = null; ls = null; }
 $("#sheet").addEventListener("click", e => { if(e.target.id === "sheet" || e.target.closest(".x")) closeSheet(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
 function pkResults(){
@@ -1351,6 +1379,7 @@ function renderAcc(){
     <div class="agrp">
     ${F.intake && !intake.at ? row(ico.note, "Το ιστορικό μου", "Δεν έχει σταλεί ακόμη", `<p class="small muted">Περίπου 15 λεπτά. Αποθηκεύεται αυτόματα, μπορείς να το συνεχίσεις αργότερα.</p><button class="btn block" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Συμπλήρωση"}</button>`, true, "attn") : ""}
     ${myFiles().length ? row(ico.book, "Τα αρχεία μου", `${myFiles().length} ${myFiles().length === 1 ? "αρχείο" : "αρχεία"} από την Klarita`, `<div class="flist">${myFiles().map(fileChip).join("")}</div>`, myFiles().some(m => !m.read_at)) : ""}
+    ${F.lessons ? row(ico.book, "Μικρά μαθήματα", `${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν`, lsListHTML()) : ""}
     ${row(ico.star, "Εμφάνιση", lookNow() === "neutral" ? "Ουδέτερη" : "Ροζ", `<div class="lookpick"><button type="button" data-lookset="pink" aria-pressed="${lookNow() === "pink"}"><i style="background:#FBDCEA"></i>🌸 Ροζ</button><button type="button" data-lookset="neutral" aria-pressed="${lookNow() === "neutral"}"><i style="background:#FAF8F6;border:1px solid #ECE6E2"></i>🤍 Ουδέτερη</button></div>`)}
     ${row(ico.note, "Πώς χρησιμοποιώ την εφαρμογή", "Οδηγός βήμα-βήμα με εικόνες", `<p class="small muted" style="margin-top:0">Όλα όσα χρειάζεσαι: πώς τσεκάρεις τα γεύματα, πώς ανεβάζεις φωτογραφία, πού είναι η λίστα για ψώνια και πώς μου γράφεις.</p><a class="btn block" href="odigos.html" target="_blank" rel="noopener">Άνοιγμα οδηγού</a>`)}
     ${standalone ? "" : row(ico.star, "Βάλε την εφαρμογή στο κινητό", "Για να την ανοίγεις με ένα πάτημα", installEv ? `<button class="btn block" type="button" data-inst>Εγκατάσταση</button>` :
