@@ -863,6 +863,25 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .kdspark{display:block;width:100%;height:46px;margin:6px 0 2px}
 .kdn{padding:7px 0;border-top:1px solid color-mix(in srgb,var(--k2) 45%,transparent);display:grid;grid-template-columns:1fr auto;gap:2px 8px}.kdn b{font-size:12.5px;color:var(--k4)}.kdn span{grid-column:1/-1;font-size:14px;font-weight:600}
 .kdgd{margin-top:4px;font-size:12.5px;color:var(--mute)}
+.hm-hi{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.hm-hi h3{margin:0;font-size:24px;font-weight:800;flex:1;text-transform:none;letter-spacing:0;color:var(--ink)}.hm-hi p{margin:0;color:var(--mute);font-weight:600}
+.hm-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.hm-k button{font:inherit;text-align:left;cursor:pointer;background:var(--k1);border:1px solid var(--k2);color:var(--k3);border-radius:14px;padding:12px 16px}.hm-k button:hover{border-color:var(--k4)}
+.hm-k small{display:block;font-size:12.5px;font-weight:700;color:var(--k4)}.hm-k b{display:block;font-size:28px;font-weight:800;line-height:1.2}
+.hm-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}@media (max-width:860px){.hm-cols{grid-template-columns:1fr}}
+.hm-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.hm-box>h4{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}.hm-box>h4 span{margin-left:auto;font-size:12.5px;color:var(--mute);font-weight:600}
+.hm-it{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;cursor:pointer;background:var(--k1);border:1px solid var(--k2);color:var(--k3);border-radius:12px;padding:10px 12px;margin-bottom:8px}.hm-it:hover{border-color:var(--k4)}
+.hm-it>em{font-style:normal;font-size:20px;flex:none}.hm-it>span{flex:1;min-width:0}.hm-it b{display:block;font-size:14.5px;font-weight:800}.hm-it i{display:block;font-style:normal;font-size:12.5px;color:var(--k4);font-weight:600}
+.hm-it>u{text-decoration:none;flex:none;font-size:12.5px;font-weight:800;background:var(--surface);border:1px solid var(--k2);border-radius:999px;padding:4px 12px;color:var(--k4)}
+.hm-ok{display:flex;align-items:center;gap:10px;padding:16px;border-radius:12px;background:#EAF3DE;color:#27500A;font-weight:700}
+:root[data-theme="dark"] .hm-ok{background:#1A2711;color:#DCEDC6}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hm-ok{background:#1A2711;color:#DCEDC6}}
+.hm-add{display:flex;gap:8px;margin-bottom:10px}.hm-add input{flex:1;font:inherit;font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.hm-td{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:14.5px;font-weight:600}.hm-td:first-of-type{border-top:0}
+.hm-td input{width:20px;height:20px;accent-color:var(--red);flex:none;cursor:pointer}.hm-td span{flex:1;word-break:break-word}.hm-td.done span{text-decoration:line-through;color:var(--mute);font-weight:500}
+.hm-td .ptx{opacity:.5}.hm-td:hover .ptx{opacity:1}
+.hm-box details>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);margin-top:8px}
+.hm-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hm-nav>div{position:relative}.hm-nav button.go{width:100%;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:var(--chip);border:1px solid transparent;border-radius:14px;padding:14px;color:var(--ink);font-weight:800;font-size:14.5px;text-align:left}.hm-nav button.go:hover{border-color:var(--red)}.hm-nav button.go em{font-style:normal;font-size:24px}.hm-nav button.go i{font-style:normal;font-size:12px;color:var(--mute);font-weight:600}
+.hm-nav .off button.go{opacity:.45}.hm-nav label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);margin-top:5px;cursor:pointer}.hm-nav label input{accent-color:var(--red)}
 .fbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:14px}
 .fchip{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 11px;cursor:pointer}
 .fchip svg,.tfl svg,.tfsel svg,.nbf svg{width:15px;height:15px;stroke:currentColor}.fchip small{color:var(--mute);font-weight:500}
@@ -999,7 +1018,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Ενότητες">
-    <button class="tab" role="tab" id="tRec" aria-selected="true" aria-controls="vRec" type="button"><span class="ti" aria-hidden="true">🍲</span>Συνταγές <span class="k" id="kRec"></span></button>
+    <button class="tab" role="tab" id="tHome" aria-selected="true" aria-controls="vHome" type="button"><span class="ti" aria-hidden="true">🏠</span>Αρχική <span class="k" id="kHome"></span></button>
+    <button class="tab" role="tab" id="tRec" aria-selected="false" aria-controls="vRec" type="button"><span class="ti" aria-hidden="true">🍲</span>Συνταγές <span class="k" id="kRec"></span></button>
     <button class="tab" role="tab" id="tCli" aria-selected="false" aria-controls="vCli" type="button"><span class="ti" aria-hidden="true">👤</span>Πελάτες <span class="k" id="kCli"></span></button>
     <button class="tab" role="tab" id="tMeal" aria-selected="false" aria-controls="vMeal" type="button"><span class="ti" aria-hidden="true">🥗</span>Γεύματα <span class="k" id="kMeal"></span></button>
     <button class="tab" role="tab" id="tTpl" aria-selected="false" aria-controls="vTpl" type="button"><span class="ti" aria-hidden="true">📋</span>Πλάνα <span class="k" id="kTpl"></span></button>
@@ -1007,10 +1027,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <button class="tab" role="tab" id="tFood" aria-selected="false" aria-controls="vFood" type="button"><span class="ti" aria-hidden="true">🥕</span>Τρόφιμα <span class="k" id="kFood"></span></button>
     <button class="tab" role="tab" id="tOd" aria-selected="false" aria-controls="vOd" type="button"><span class="ti" aria-hidden="true">📄</span>Handouts</button>
   </nav>
-  <div class="pgt"><h2 id="pgT">Συνταγές</h2><p id="pgP">Όλες οι συνταγές από τα πλάνα σου, στα ελληνικά</p></div>
+  <div class="pgt"><h2 id="pgT">Αρχική</h2><p id="pgP">Τι χρειάζεται σήμερα</p></div>
 
   <!-- ===== Recipes ===== -->
-  <div id="vRec" role="tabpanel" aria-labelledby="tRec">
+  <div id="vHome" role="tabpanel" aria-labelledby="tHome"></div>
+  <div id="vRec" role="tabpanel" aria-labelledby="tRec" hidden>
     <section class="tools" aria-label="Αναζήτηση">
       <div class="searchrow">
         <label class="search" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1495,7 +1516,7 @@ const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerC
 
 /* ---------- tabs ---------- */
 function showTab(which){
-  const T = { rec: ["#tRec","#vRec","Συνταγές","Όλες οι συνταγές από τα πλάνα σου, στα ελληνικά"],
+  const T = { home: ["#tHome","#vHome","Αρχική","Τι χρειάζεται σήμερα"], rec: ["#tRec","#vRec","Συνταγές","Όλες οι συνταγές από τα πλάνα σου, στα ελληνικά"],
     cli: ["#tCli","#vCli","Πελάτες","Τα πλάνα διατροφής κάθε πελάτη, σε ένα σημείο"],
     en: ["#tEn","#vEn","Υπολογιστής ενέργειας","BMR, PAL, METs, στόχος θερμίδων και διαθεσιμότητα ενέργειας — τίποτα δεν αποθηκεύεται"],
     meal: ["#tMeal","#vMeal","Γεύματα","Έτοιμα γεύματα από τρόφιμα, συνταγές και ελεύθερο κείμενο — μπαίνουν στο πλάνο με ένα κλικ"],
@@ -1508,11 +1529,12 @@ function showTab(which){
   if(which === "tpl") renderTplTab();
   if(which === "meal") renderMealTab();
   if(which === "en") renderEn();
+  if(which === "home") renderHome(true);
   if(which !== "cli" || !openClient) setRoute(RT[which]);
   bkShow();
 }
 /* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
-const RT = { rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
+const RT = { home: "arxiki", rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
 let routing = false, cSub = "plans";
 /* clients appear in the address bar only as a scrambled code (never the name): 64-bit FNV hash of id + account id */
 let RSALT = "";
@@ -1530,7 +1552,7 @@ function applySub(){
 document.addEventListener("click", e => { const b = e.target.closest("[data-csub]"); if(!b) return; cSub = b.dataset.csub; applySub(); if(cSub === "minimata") chDecorate(); setRoute("pelates/" + cTok(openClient) + (cSub !== "plans" ? "/" + cSub : "")); });
 function setRoute(p){ if(routing) return; const h = "#/" + p; if(location.hash !== h) history.pushState(null, "", h); }
 function route(){
-  const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m) return;
+  const m = location.hash.match(/^#\/([a-z]+)(?:\/(.+))?$/); if(!m){ if(!location.hash || location.hash === "#" || location.hash === "#/"){ routing = true; try{ showTab("home"); }finally{ routing = false; } } return; }
   const tab = Object.keys(RT).find(k => RT[k] === m[1]); if(!tab) return;
   routing = true;
   try{
@@ -1539,6 +1561,7 @@ function route(){
   } finally { routing = false; }
 }
 addEventListener("popstate", route);
+$("#tHome").addEventListener("click", () => { if(openClient) backToList(); showTab("home"); });
 $("#tRec").addEventListener("click", () => showTab("rec"));
 $("#tCli").addEventListener("click", () => { showTab("cli"); });
 $("#tFood").addEventListener("click", () => showTab("food"));
@@ -4786,6 +4809,95 @@ function cardHTML(cid){
       <div class="phint">Η εξαγωγή περιέχει φάκελο, καρτέλα, πλάνα, ιστορικό και καταγραφές της εφαρμογής σε ένα αρχείο. Η διαγραφή σβήνει τα πάντα για αυτόν τον πελάτη, και στο εργαλείο και στην εφαρμογή.</div></div>
   </details>`;
 }
+/* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
+const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
+const HM_TAB = { cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
+let hm = { data: null, todos: null, busy: false, at: 0, edit: false }, navHidden;
+try{ navHidden = new Set(JSON.parse(localStorage.getItem("navHidden") || "[]")); }catch(_){ navHidden = new Set(); }
+function navApply(){ for(const [k, sel] of Object.entries(HM_TAB)){ const b = $(sel); if(b) b.hidden = navHidden.has(k) && b.getAttribute("aria-selected") !== "true"; } }
+async function homeLoad(){
+  if(hm.busy || !db) return; hm.busy = true;
+  try{
+    const sb = ptlSb(), q = t => sb ? sb.from(t).select("*").then(r => r.data || [], () => []) : Promise.resolve([]);
+    const [pl, cd, pc, pi, pk, td] = await Promise.all([readAll("plans").catch(() => []), readAll("cards").catch(() => []), q("portal_clients"), q("portal_invites"),
+      sb ? sb.from("portal_intake").select("client_id,submitted_at,updated_at").then(r => r.data || [], () => []) : [], db.collection("meta").doc("todos").get().catch(() => null)]);
+    hm.data = { plans: pl.map(p => ({ client: p.client, start: p.start, week: p.week, kind: p.kind, key: pKey(p) })), cards: new Map(cd.map(c => [c.id, c])), pc: new Map(pc.map(r => [r.client_id, r])), pi: new Map(pi.map(r => [r.client_id, r])), pk: new Map(pk.map(r => [r.client_id, r])) };
+    if(!hm.todos) hm.todos = td?.exists ? (td.data().items || []) : [];
+    hm.at = Date.now();
+  }finally{ hm.busy = false; }
+}
+const hmDays = (a, b) => Math.round((new Date(a + "T12:00:00") - new Date(b + "T12:00:00")) / 864e5);
+function homeItems(){
+  const D = hm.data, out = [], today = new Date().toISOString().slice(0, 10); if(!D) return out;
+  for(const c of clients){
+    const cd = D.cards.get(c.id) || {}; if(cd.end && cd.end < today) continue;
+    const pc = D.pc.get(c.id), pi = D.pi.get(c.id), pk = D.pk.get(c.id), n = chUnread.get(c.id) || 0;
+    if(n) out.push([1, "pink", "💬", n === 1 ? "1 νέο μήνυμα" : `${n} νέα μηνύματα`, c, "minimata", "Απάντησε"]);
+    if(pk?.submitted_at && (cd.intakeSeen || "") < (pk.updated_at || pk.submitted_at)) out.push([2, "blue", "📝", "Ήρθε το ιστορικό — δεν το διάβασες", c, "kartela", "Διάβασε"]);
+    const ps = D.plans.filter(p => p.client === c.id && /^\d{4}-\d{2}-\d{2}$/.test(String(p.key || ""))).sort((a, b) => String(b.key).localeCompare(String(a.key))), last = ps[0];
+    if(last){ const end = new Date(new Date(last.key + "T12:00:00").getTime() + 6 * 864e5).toISOString().slice(0, 10), dd = hmDays(end, today);
+      if(dd < 0 && dd >= -21) out.push([3, "coral", "📅", `Το πλάνο έληξε στις ${fmtDate(end)}`, c, "plans", "Νέο πλάνο"]);
+      else if(dd >= 0 && dd <= 2) out.push([3, "amber", "📅", dd === 0 ? "Το πλάνο λήγει σήμερα" : `Το πλάνο λήγει σε ${dd} ${dd === 1 ? "μέρα" : "μέρες"}`, c, "plans", "Νέο πλάνο"]); }
+    else if(pc?.consent_at) out.push([4, "amber", "🆕", "Δεν έχει πλάνο ακόμη", c, "plans", "Φτιάξε πλάνο"]);
+    if(pi && !pc) out.push([5, "purple", "✉️", `Δεν μπήκε ακόμη στην εφαρμογή${cd.invSent?.at ? ` · πρόσκληση ${fmtDate(cd.invSent.at)}` : ""}`, c, "efarmogi", "Υπενθύμιση"]);
+    else if(pc && !pc.consent_at) out.push([5, "purple", "🔐", "Δεν ολοκλήρωσε τη σύνδεση", c, "efarmogi", "Υπενθύμιση"]);
+    else if(pc?.consent_at && !pk?.submitted_at) out.push([6, "teal", "⏳", "Δεν έστειλε ακόμη το ιστορικό", c, "efarmogi", "Υπενθύμιση"]);
+  }
+  return out.sort((a, b) => a[0] - b[0] || a[4].name.localeCompare(b[4].name, "el"));
+}
+function homeAutoHTML(){
+  if(!hm.data) return `<div class="msg">Φορτώνει…</div>`;
+  const L = homeItems(); $("#kHome") && ($("#kHome").textContent = L.length || "");
+  if(!L.length) return `<div class="hm-ok">✅ Όλα εντάξει — δεν περιμένει τίποτα από σένα.</div>`;
+  return L.map(([, col, em, t, c, sub, act]) => `<button class="kd kd-${col} hm-it" type="button" data-hgo="${esc(c.id)}" data-hsub="${sub}"><em>${em}</em><span><b>${esc(c.name)}</b><i>${esc(t)}</i></span><u>${act} →</u></button>`).join("");
+}
+function homeAuto(){ const el = $("#hmAuto"); if(el) el.innerHTML = homeAutoHTML(); const k = $("#hmKpi"); if(k) k.innerHTML = homeKpiHTML(); }
+function homeKpiHTML(){
+  const L = homeItems(), msgs = [...chUnread.values()].reduce((a, b) => a + b, 0), open = (hm.todos || []).filter(t => !t.done).length;
+  const act = hm.data ? clients.filter(c => !((hm.data.cards.get(c.id) || {}).end < new Date().toISOString().slice(0, 10))).length : clients.length;
+  return [["coral", "Εκκρεμότητες", L.length, "hmAuto"], ["pink", "Αδιάβαστα μηνύματα", msgs, "hmAuto"], ["amber", "Δικές μου εργασίες", open, "hmTodo"], ["teal", "Ενεργοί πελάτες", act, "cli"]]
+    .map(([col, l, n, to]) => `<button class="kd kd-${col}" type="button" data-hk="${to}"><small>${l}</small><b>${n}</b></button>`).join("");
+}
+function homeTodoHTML(){
+  const T = hm.todos; if(!T) return `<div class="msg">Φορτώνει…</div>`;
+  const open = T.filter(t => !t.done), done = T.filter(t => t.done);
+  const row = t => `<div class="hm-td${t.done ? " done" : ""}"><input type="checkbox" data-htd="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="Έγινε"><span>${esc(t.t)}</span><button class="ptx" type="button" data-htx="${esc(t.id)}" aria-label="Διαγραφή">✕</button></div>`;
+  return `<form class="hm-add" data-hadd><input name="t" maxlength="200" placeholder="Τι πρέπει να κάνω; π.χ. «Να πάρω τηλέφωνο τη Μαρία»" aria-label="Νέα εργασία" autocomplete="off"><button class="btn" type="submit">Προσθήκη</button></form>
+    ${open.length ? open.map(row).join("") : `<div class="msg">Καμία εργασία. Γράψε κάτι παραπάνω και πάτα Enter.</div>`}
+    ${done.length ? `<details><summary>Ολοκληρωμένες (${done.length})</summary>${done.map(row).join("")}<button class="btn sm quiet" type="button" data-hclr style="margin-top:6px">Καθαρισμός ολοκληρωμένων</button></details>` : ""}`;
+}
+function homeNavHTML(){
+  return HM_NAV.map(([k, em, l, sub]) => `<div class="${navHidden.has(k) ? "off" : ""}"><button class="go" type="button" data-hnav="${k}"><em>${em}</em>${esc(l)}<i>${esc(sub)}</i></button>${hm.edit ? `<label><input type="checkbox" data-hvis="${k}" ${navHidden.has(k) ? "" : "checked"}>Στο μενού πάνω</label>` : ""}</div>`).join("");
+}
+function renderHome(load){
+  const v = $("#vHome"); if(!v) return;
+  const h = new Date().getHours(), hi = h < 13 ? "Καλημέρα" : h < 20 ? "Καλησπέρα" : "Καλό βράδυ";
+  v.innerHTML = `<div class="hm-hi"><h3>${hi}, Κλαρίτα ☀️</h3><p>${esc(new Date().toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))}</p></div>
+    <div class="hm-k" id="hmKpi">${homeKpiHTML()}</div>
+    <div class="hm-cols">
+      <section class="hm-box" id="hmAutoBox"><h4>⚡ Χρειάζεται τώρα <span>ενημερώνεται μόνο του</span></h4><div id="hmAuto">${homeAutoHTML()}</div></section>
+      <section class="hm-box" id="hmTodo"><h4>✅ Τα to-do μου</h4><div id="hmTd">${homeTodoHTML()}</div></section>
+    </div>
+    <section class="hm-box" style="margin-top:14px"><h4>🧭 Πού θέλεις να πας; <button class="btn sm ${hm.edit ? "" : "ghost"}" type="button" data-hedit style="margin-left:auto">${hm.edit ? "Έτοιμο" : "✎ Προσαρμογή μενού"}</button></h4>
+      ${hm.edit ? `<div class="phint" style="margin:-4px 0 10px">Ξετσέκαρε ό,τι δεν θέλεις να βλέπεις στο μενού πάνω. Από εδώ μπαίνεις πάντα σε όλα.</div>` : ""}<div class="hm-nav">${homeNavHTML()}</div></section>`;
+  if(load && (!hm.data || Date.now() - hm.at > 30000)) homeLoad().then(() => { if(!$("#vHome").hidden){ homeAuto(); const t = $("#hmTd"); if(t && !t.contains(document.activeElement)) t.innerHTML = homeTodoHTML(); } });
+}
+async function homeSaveTodos(){ try{ await db.collection("meta").doc("todos").set({ items: hm.todos }); }catch(_){} }
+document.addEventListener("submit", e => { const f = e.target.closest("[data-hadd]"); if(!f) return; e.preventDefault(); const t = f.t.value.trim(); if(!t || !hm.todos) return;
+  hm.todos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, done: false, at: new Date().toISOString() }); homeSaveTodos();
+  $("#hmTd").innerHTML = homeTodoHTML(); $("#hmTd [name=t]")?.focus(); $("#hmKpi").innerHTML = homeKpiHTML(); });
+document.addEventListener("change", e => { const c = e.target.closest("[data-htd]"); if(c){ const t = hm.todos?.find(x => x.id === c.dataset.htd); if(!t) return; t.done = c.checked; t.doneAt = c.checked ? new Date().toISOString() : undefined; homeSaveTodos(); setTimeout(() => { $("#hmTd").innerHTML = homeTodoHTML(); $("#hmKpi").innerHTML = homeKpiHTML(); }, 250); return; }
+  const v = e.target.closest("[data-hvis]"); if(v){ v.checked ? navHidden.delete(v.dataset.hvis) : navHidden.add(v.dataset.hvis); try{ localStorage.setItem("navHidden", JSON.stringify([...navHidden])); }catch(_){} navApply(); v.closest("div").classList.toggle("off", !v.checked); } });
+document.addEventListener("click", e => {
+  const x = e.target.closest("[data-htx]"); if(x){ hm.todos = hm.todos.filter(t => t.id !== x.dataset.htx); homeSaveTodos(); $("#hmTd").innerHTML = homeTodoHTML(); $("#hmKpi").innerHTML = homeKpiHTML(); return; }
+  if(e.target.closest("[data-hclr]")){ hm.todos = hm.todos.filter(t => !t.done); homeSaveTodos(); $("#hmTd").innerHTML = homeTodoHTML(); return; }
+  if(e.target.closest("[data-hedit]")){ hm.edit = !hm.edit; renderHome(false); return; }
+  const g = e.target.closest("[data-hgo]"); if(g){ const sub = g.dataset.hsub; location.hash = "#/pelates/" + cTok(g.dataset.hgo) + (sub !== "plans" ? "/" + sub : ""); return; }
+  const n = e.target.closest("[data-hnav]"); if(n){ if(hm.edit) return; showTab(n.dataset.hnav); navApply(); window.scrollTo(0, 0); return; }
+  const k = e.target.closest("[data-hk]"); if(k){ const to = k.dataset.hk; if(to === "cli"){ showTab("cli"); navApply(); } else $("#" + to)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+{ const _st = showTab; showTab = function(w){ _st(w); navApply(); }; }
+navApply();
 /* ---------- Καρτέλα πελάτη σε μορφή dashboard (προβολή) ---------- */
 let cardEdit = false;
 const KD_SEC = { "Στοιχεία": ["", "👤"], "Στόχοι": ["teal", "🎯"], "Σωματικά στοιχεία": ["blue", "📏"], "Ιατρικό ιστορικό": ["coral", "🩺"], "Θεραπεία GLP-1": ["purple", "💉"], "Για γυναίκες": ["pink", "🌸"], "Πέψη": ["amber", "🌿"], "Τρόπος ζωής": ["green", "🏃"], "Διατροφικές συνήθειες": ["orange", "🍽️"], "Μια τυπική ημέρα": ["sky", "🕒"] };
@@ -5213,7 +5325,7 @@ async function chPoll(){
     const who = [...m.keys()].map(id => clients.find(c => c.id === id)?.name || "πελάτη").slice(0, 3).join(", ");
     try{ const n = new Notification("Νέο μήνυμα", { body: `Από: ${who}`, icon: "p/icon-192.png", tag: "kk-chat" }); n.onclick = () => { focus(); n.close(); }; }catch(_){}
   }
-  chNotified = tot; chDecorateList();
+  chNotified = tot; chDecorateList(); try{ if(!$("#vHome").hidden) homeAuto(); }catch(_){}
   if(openClient && chUnread.get(openClient) && cSub === "minimata" && document.visibilityState === "visible") chLoad(openClient);
   else if(openClient) applySub();
 }
