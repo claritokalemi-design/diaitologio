@@ -919,6 +919,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .citr{overflow-x:auto;margin-top:10px}.citr table{border-collapse:collapse;font-size:13px}.citr th,.citr td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.citr th:first-child,.citr td:first-child{text-align:left}
 .cisc5{display:inline-block;min-width:26px;padding:2px 6px;border-radius:7px;font-weight:800}
 #cliPage:not([data-sub=plirwmes]) #finSec{display:none}
+#cliPage:not([data-sub=cbte]) #cbteSec{display:none}
+#cliPage[data-sub=cbte] .plans,#cliPage[data-sub=cbte] .sect,#cliPage[data-sub=cbte] #cardSec,#cliPage[data-sub=cbte] #ptlSec,#cliPage[data-sub=cbte] #nbc,#cliPage[data-sub=cbte] #goalSec,#cliPage[data-sub=cbte] #chatSec,#cliPage[data-sub=cbte] #ciSec,#cliPage[data-sub=cbte] #finSec{display:none}
+.cbmsg{font-size:13px;font-weight:700;color:#2E7D4F}.cbmsg.err{color:#B3261E}
+.cbpre{font:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.cbed{margin:8px 0 12px}.cbrow.off .ptsw span{opacity:.75}
+.cbhow{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px}
+.cbch{font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--k2) 70%,transparent);background:var(--surface);color:var(--k3);cursor:pointer}.cbch[aria-pressed=true]{background:var(--k4);border-color:var(--k4);color:#fff}
+.cbin{width:100%;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--k2);border-radius:10px;background:var(--surface);color:var(--ink);box-sizing:border-box}
+.cbhwf{display:grid;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:var(--chip)}.cbhwf select,.cbhwf input,.cbhwf textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}.cbdue{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.cbhwl{display:grid;gap:6px;margin-top:10px}.cbhwl>div{position:relative;border:1px solid var(--line);border-radius:12px;padding:9px 34px 9px 12px}.cbhwl>div.done{background:#EAF3DE;border-color:transparent}.cbhwl b{display:block;font-size:14px}.cbhwl small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.cbhwl em{display:block;font-size:13px;margin-top:4px}.cbhwl .ptx{position:absolute;top:6px;right:6px}
+.cbdia{display:grid;gap:4px;margin-top:10px;font-size:13.5px}.cbdia .dh{font-weight:800;margin-top:6px;color:var(--mute);font-size:12.5px}.cbdia .de{display:flex;gap:10px;padding:6px 10px;border-radius:10px;background:var(--chip)}.cbdia .de.st{background:#FCEBEB}.cbdia .de b{min-width:42px}.cbdia .de span{flex:1}.cbdia small{display:block;color:var(--mute);font-size:12.5px}.cbdia small.cp{color:#9A6A00;font-weight:700}.cbdia i{font-style:normal;font-weight:800;color:#B3261E;font-size:16px}
+.cbwf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.cbwf input{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;width:auto}
+.cbwl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13.5px;color:var(--mute)}.cbwl b{color:var(--ink)}.cbwl .ptx{margin-left:4px}
+.cbpies{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.cbpies>div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex-wrap:wrap}.cbpies small{width:100%;color:var(--mute);font-weight:700}.cbleg{display:grid;gap:2px;font-size:12.5px}.cbleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.cbps{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.cbps summary{cursor:pointer;font-weight:700;font-size:14px}
+.cbpre2{white-space:pre-line;margin:8px 0 0;font-size:14.5px}.cbwin{margin:6px 0;font-size:14px}
 #cliPage[data-sub=plirwmes] .plans,#cliPage[data-sub=plirwmes] .sect,#cliPage[data-sub=plirwmes] #cardSec,#cliPage[data-sub=plirwmes] #ptlSec,#cliPage[data-sub=plirwmes] #nbc,#cliPage[data-sub=plirwmes] #goalSec,#cliPage[data-sub=plirwmes] #chatSec,#cliPage[data-sub=plirwmes] #ciSec{display:none}
 #cliPage[data-sub=checkins] #finSec{display:none}
 .crmst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
@@ -1349,7 +1365,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
 <div id="pdfroot" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
-<script src="p/lessons.js"></script>
+<script src="p/lessons.js"></script><script src="p/cbte-lib.js"></script>
 <script>
 /* Standalone runtime: replaces claude.use("db"|"assets"|"downloads") with Supabase. */
 (() => {
@@ -1628,7 +1644,7 @@ let RSALT = "";
 const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
 function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
 const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
-const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["plirwmes", "💶", "Πληρωμές"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["plirwmes", "💶", "Πληρωμές"], ["cbte", "🧠", "CBT-E"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   page.dataset.sub = cSub;
@@ -4507,7 +4523,7 @@ function ptlSectionHTML(c){
     const sw = (k, hint) => `<label class="ptsw"><span>${esc(L[k])}${hint ? `<i>${hint}</i>` : ""}</span>${k === "intake" ? `<a href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">Προεπισκόπηση</a>` : ""}<input type="checkbox" role="switch" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""} aria-label="${esc(L[k])}"></label>`;
     h += `<div class="ptfh"><b>Τι βλέπει και τι καταγράφει</b><span>${on} από ${PTL_F.length} ενεργά</span></div><div class="ptgrp">
       <div class="kd kd-teal ptg"><h4>📅 Καθημερινή καταγραφή</h4>${sw("meals", "Τσεκάρει τι έφαγε από το πλάνο")}${sw("photos", "Ανεβάζει φωτογραφίες πιάτων")}${sw("day")}${sw("ex")}${sw("body")}</div>
-      <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}${sw("lessons", "Κάρτες 2 λεπτών με ερώτηση · μόνο όσοι το έχουν ανοιχτό")}</div>
+      <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}${sw("lessons", "Κάρτες 2 λεπτών με ερώτηση · μόνο όσοι το έχουν ανοιχτό")}<button type="button" class="cbch" data-csub="cbte" style="margin:6px 0 4px">🧠 Εργαλεία CBT-E →</button></div>
       <div class="kd kd-orange ptg"><h4>🛒 Εργαλεία</h4>${sw("shop")}${sw("chat")}${sw("kcal", "Καλύτερα κλειστό σε διατροφικές διαταραχές")}</div>
       <div class="kd kd-blue ptg"><h4>📝 Ιστορικό & ασφάλεια</h4>${sw("intake", "Ζητά να συμπληρώσει το ιστορικό")}${sw("mfa", "Κωδικός από εφαρμογή στο κινητό")}</div>
     </div>`; }
@@ -5100,6 +5116,131 @@ document.addEventListener("click", async e => {
 { const _ciRCP = renderClientPage; renderClientPage = function(){ _ciRCP(); ciDecorate(); }; }
 { const _ciPD = ptlDecorate; ptlDecorate = function(){ _ciPD(); ciDecorate(); }; }
 document.addEventListener("click", e => { if(e.target.closest('[data-csub="checkins"]')) setTimeout(ciDecorate, 0); });
+/* ---------- CBT-E: εργαλεία ανά πελάτη (features.cbte) + βιβλιοθήκη ασκήσεων + τα δεδομένα του πελάτη ---------- */
+let cbV = { cid: null, logs: null, t: 0, msg: "", hwOpen: false };
+const CBX = () => window.CBTE || { TOOLS: [], EX: [], DEF: {}, GROUPS: [] };
+function cbCfg(){ const D = CBX().DEF, c = ptl.feat?.cbte || {};
+  return { ...JSON.parse(JSON.stringify(D)), ...JSON.parse(JSON.stringify(c)), t: { ...(c.t || {}) }, ed: { ...D.ed, ...(c.ed || {}) }, dia: { ...D.dia, ...(c.dia || {}) }, reg: { ...D.reg, ...(c.reg || {}) }, wt: { ...D.wt, ...(c.wt || {}) }, sos: { ...D.sos, ...(c.sos || {}) } }; }
+let cbSaveT = null;
+async function cbSave(fn, now){
+  const sb = ptlSb(); if(!sb || !ptl.feat || ptl.cid !== openClient) return;
+  const c = cbCfg(); fn(c); ptl.feat = { ...ptl.feat, cbte: c };
+  clearTimeout(cbSaveT);
+  const run = async () => { const { error } = await sb.from("portal_settings").upsert({ client_id: ptl.cid, features: ptl.feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
+    cbV.msg = error ? "⚠️ Δεν αποθηκεύτηκε. Δοκίμασε ξανά." : "✓ Αποθηκεύτηκε"; const m = $("#cbMsg"); if(m){ m.textContent = cbV.msg; m.className = error ? "cbmsg err" : "cbmsg"; } };
+  if(now) await run(); else cbSaveT = setTimeout(run, 600);
+}
+async function cbLoad(){
+  const sb = ptlSb(); if(!sb || !ptl.cli?.uid) return; const cid = openClient; cbV = { ...cbV, cid, logs: null, t: Date.now() };
+  const r = await sb.from("portal_logs").select("day,key,data,updated_at").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "cbte%").limit(5000);
+  if(cbV.cid !== cid) return; cbV.logs = r.data || []; cbDecorate();
+}
+const cbL = key => (cbV.logs || []).filter(x => x.key === key).sort((a, b) => a.day.localeCompare(b.day));
+const cbL0 = key => (cbV.logs || []).find(x => x.key === key && x.day === "2000-01-01")?.data || {};
+const cbDS = d => { const x = new Date(d + "T12:00:00"); return `${x.getDate()}/${x.getMonth() + 1}`; };
+const cbAdd = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const cbToday = () => { const x = new Date(); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+function cbDonut(S){ const tot = S.reduce((a, s) => a + (+s.v || 0), 0) || 1, C = ["#ED2224", "#F08BA8", "#7F77DD", "#1D9E75", "#EF9F27", "#378ADD", "#D85A30", "#888"]; let a0 = -Math.PI / 2, o = "";
+  S.forEach((s, i) => { const v = (+s.v || 0) / tot; if(!v) return; const a1 = a0 + v * Math.PI * 2; o += v >= .999 ? `<circle cx="50" cy="50" r="42" fill="${C[i % 8]}"/>` : `<path d="M50 50L${50 + 42 * Math.cos(a0)} ${50 + 42 * Math.sin(a0)}A42 42 0 ${v > .5 ? 1 : 0} 1 ${50 + 42 * Math.cos(a1)} ${50 + 42 * Math.sin(a1)}Z" fill="${C[i % 8]}"/>`; a0 = a1; });
+  return `<svg viewBox="0 0 100 100" width="92" height="92">${o}<circle cx="50" cy="50" r="20" fill="#fff"/></svg><div class="cbleg">${S.filter(s => +s.v).map(s => `<span><i style="background:${C[S.indexOf(s) % 8]}"></i>${esc(s.n)} <b>${Math.round(s.v / tot * 100)}%</b></span>`).join("")}</div>`; }
+function cbSetHTML(c){
+  const C = cbCfg(), n = Object.values(C.t).filter(Boolean).length, T = Object.fromEntries(CBX().TOOLS.map(t => [t[0], t]));
+  const chip = (path, val, label, on) => `<button type="button" class="cbch" data-cbset="${path}" data-v='${JSON.stringify(val)}' aria-pressed="${!!on}">${label}</button>`;
+  const sw = id => { const t = T[id], on = !!C.t[id]; let how = "";
+    if(on && id === "dia") how = ["where:Πού", "star:✱ «Πολύ»", "comp:Αντισταθμιστικά", "thought:Σκέψεις", "hunger:Πείνα 0–10"].map(x => { const [k, l] = x.split(":"); return chip("dia." + k, !C.dia[k], l, C.dia[k]); }).join("");
+    if(on && id === "reg") how = chip("reg.who", "me", "Ορίζω εγώ τις ώρες", C.reg.who === "me") + chip("reg.who", "client", "Τις ορίζει ο πελάτης", C.reg.who === "client") + (C.reg.who === "me" ? `<input class="cbin" data-cbtxt="reg.times" value="${esc((C.reg.times || []).join(", "))}" placeholder="08:00, 10:30, 13:30, 16:30, 19:30" title="Ώρες χωρισμένες με κόμμα">` : "");
+    if(on && id === "wt") how = chip("wt.mode", "session", "Μόνο εγώ στη συνεδρία", C.wt.mode === "session") + chip("wt.mode", "client", "Ο πελάτης 1×/εβδ.", C.wt.mode === "client") + chip("wt.trend", !C.wt.trend, "Δείχνω τάση 4 εβδ.", C.wt.trend) + chip("wt.hide", !C.wt.hide, "Κρυφό τελείως", C.wt.hide);
+    if(on && id === "cyc") how = `<textarea class="cbin" rows="4" data-cbtxt="cyc" placeholder="Ένα κουτί ανά γραμμή, π.χ.\nΑυστηρή δίαιτα\nΠείνα & στέρηση\nΥπερφαγία\nΕνοχή → «από αύριο πιο αυστηρά»">${esc((C.cyc || []).join("\n"))}</textarea>`;
+    if(on && id === "lad") how = `<textarea class="cbin" rows="4" data-cbtxt="lad" placeholder="Μία τροφή ανά γραμμή, από την πιο εύκολη στην πιο δύσκολη">${esc((C.lad || []).join("\n"))}</textarea>`;
+    if(on && id === "bc") how = `<textarea class="cbin" rows="3" data-cbtxt="bc">${esc((C.bc || []).join("\n"))}</textarea>`;
+    if(on && id === "sos") how = [10, 15, 20, 30].map(m => chip("sos.min", m, m + "΄", C.sos.min === m)).join("") + `<textarea class="cbin" rows="3" data-cbtxt="sos.alts" placeholder="Εναλλακτικές, μία ανά γραμμή">${esc((C.sos.alts || []).join("\n"))}</textarea>`;
+    return `<div class="cbrow${on ? "" : " off"}"><label class="ptsw"><span>${t[1]} ${esc(t[2])}<i>${esc(t[3])}</i></span><input type="checkbox" role="switch" data-cbtool="${id}" ${on ? "checked" : ""} aria-label="${esc(t[2])}"></label>${how ? `<div class="cbhow">${how}</div>` : ""}</div>`; };
+  const KC = ["kd-teal", "kd-purple", "kd-orange"];
+  return `<div class="pthd"><h3>🧠 CBT-E εργαλεία</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="cbMsg" class="cbmsg">${esc(cbV.msg || "")}</span><select class="cbpre" data-cbpre aria-label="Γρήγορη επιλογή"><option value="">Γρήγορη επιλογή…</option>${Object.entries(CBX().PRESET_L).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}<option value="none">Όλα κλειστά</option></select></div></div>
+    <p class="gsmtip" style="margin-top:0">Ο πελάτης βλέπει μόνο ό,τι ανοίξεις εδώ (${n} ανοιχτά). Οι αλλαγές αποθηκεύονται αμέσως.</p>
+    <div class="kd kd-blue ptg cbed"><h4>🛡️ Λειτουργία ΔΕ (ασφάλεια)</h4><div class="cbrow${C.ed.on ? "" : " off"}"><label class="ptsw"><span>Κρύβει νούμερα από τον πελάτη<i>Για διατροφικές διαταραχές</i></span><input type="checkbox" role="switch" data-cbset2="ed.on" ${C.ed.on ? "checked" : ""} aria-label="Λειτουργία ΔΕ"></label>${C.ed.on ? `<div class="cbhow">${chip("ed.kcal", !C.ed.kcal, "Θερμίδες & μακροθρεπτικά", C.ed.kcal)}${chip("ed.wt", !C.ed.wt, "Βάρος στην «Πρόοδο»", C.ed.wt)}</div>` : ""}</div></div>
+    <div class="ptgrp">${CBX().GROUPS.map(([g, ids], i) => `<div class="kd ${KC[i]} ptg"><h4>${esc(g)}</h4>${ids.map(sw).join("")}</div>`).join("")}</div>`;
+}
+function cbHwHTML(C){
+  const D = cbL0("cbteh").d || {}, L = (C.hw || []).slice().reverse(), byT = {}; CBX().EX.forEach(x => (byT[x[1]] = byT[x[1]] || []).push(x));
+  return `<div class="cibox"><h4>📝 Ασκήσεις για το σπίτι <span class="st ${C.t.hw ? "ok" : "wt"}">${C.t.hw ? "ο πελάτης τις βλέπει" : "κλειστό για τον πελάτη"}</span><button class="btn sm" type="button" data-cbhwnew style="margin-left:auto">+ Νέα άσκηση</button></h4>
+    ${cbV.hwOpen ? `<div class="cbhwf"><select data-cbhwsel><option value="">— Από τη βιβλιοθήκη —</option>${CBX().TOOLS.filter(t => byT[t[0]]).map(t => `<optgroup label="${esc(t[1] + " " + t[2])}">${byT[t[0]].map(x => `<option value="${esc(x[0])}">${esc(x[2])}</option>`).join("")}</optgroup>`).join("")}</select>
+      <input data-cbhwt placeholder="Τίτλος"><textarea data-cbhwd rows="3" placeholder="Τι ακριβώς να κάνει"></textarea><label class="cbdue">Έως <input type="date" data-cbhwdue></label>
+      <div class="sfbtns"><button class="btn sm ghost" type="button" data-cbhwx>Άκυρο</button><button class="btn sm" type="button" data-cbhwadd>Ανάθεση</button></div></div>` : ""}
+    ${L.length ? `<div class="cbhwl">${L.map(x => { const d = D[x.id]; return `<div class="${d ? "done" : ""}"><b>${d ? "✅" : "⏳"} ${esc(x.t)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ""}<small>Ανατέθηκε ${esc(cbDS(x.at))}${x.due ? ` · έως ${esc(cbDS(x.due))}` : ""}${d ? ` · έγινε ${esc(cbDS(d.at))}` : ""}</small>${d?.note ? `<em>«${esc(d.note)}»</em>` : ""}<button class="ptx" type="button" data-cbhwdel="${esc(x.id)}" aria-label="Διαγραφή">✕</button></div>`; }).join("")}</div>` : `<p class="gsmtip">Δεν έχεις αναθέσει ασκήσεις ακόμη.</p>`}</div>`;
+}
+function cbDataHTML(C){
+  if(!cbV.logs) return `<div class="msg" style="display:block">…</div>`;
+  const T = cbToday(), d14 = cbAdd(T, -13), out = [];
+  const pre = cbL0("cbtepre"); if(pre.txt) out.push(`<div class="cibox new"><h4>💬 Για το επόμενο ραντεβού <span class="phint" style="margin:0">${esc(cbDS(pre.at))}</span></h4><p class="cbpre2">${esc(pre.txt)}</p></div>`);
+  /* ημερολόγιο */
+  const dia = cbL("cbted"); if(C.t.dia || dia.length){
+    const wk = [0, 1, 2, 3].map(k => { const a = cbAdd(T, -7 * k - 6), b = cbAdd(T, -7 * k), L = dia.filter(x => x.day >= a && x.day <= b).flatMap(x => x.data.list || []); return { a, n: L.length, st: L.filter(e => e.star).length, cp: L.filter(e => e.comp?.length).length, days: new Set(dia.filter(x => x.day >= a && x.day <= b).map(x => x.day)).size }; }).reverse();
+    const rec = dia.filter(x => x.day >= cbAdd(T, -6)).reverse();
+    out.push(`<div class="cibox"><h4>📓 Ημερολόγιο CBT-E</h4><div class="citr"><table><tr><th>Εβδομάδα από</th>${wk.map(w => `<th>${cbDS(w.a)}</th>`).join("")}</tr><tr><td>Μέρες με καταγραφή</td>${wk.map(w => `<td>${w.days}/7</td>`).join("")}</tr><tr><td>Καταγραφές</td>${wk.map(w => `<td>${w.n}</td>`).join("")}</tr><tr><td>✱ «πολύ»</td>${wk.map(w => `<td><b style="color:${w.st ? "#B3261E" : "inherit"}">${w.st}</b></td>`).join("")}</tr><tr><td>Αντισταθμιστικά</td>${wk.map(w => `<td><b style="color:${w.cp ? "#9A6A00" : "inherit"}">${w.cp}</b></td>`).join("")}</tr></table></div>
+      ${rec.length ? `<div class="cbdia">${rec.map(x => `<div class="dh">${esc(cbDS(x.day))}</div>${(x.data.list || []).map(e => `<div class="de${e.star ? " st" : ""}"><b>${esc(e.time || "")}</b><span>${esc(e.food || "")}${e.where ? `<small>📍 ${esc(e.where)}</small>` : ""}${e.hunger != null ? `<small>Πείνα ${e.hunger}/10</small>` : ""}${e.comp?.length ? `<small class="cp">⚠️ ${esc(e.comp.join(", "))}</small>` : ""}${e.thought ? `<small>💭 ${esc(e.thought)}</small>` : ""}</span>${e.star ? "<i>✱</i>" : ""}</div>`).join("")}`).join("")}</div>` : `<p class="gsmtip">Καμία καταγραφή τις τελευταίες 7 μέρες.</p>`}</div>`); }
+  /* κανονικό φαγητό */
+  const reg = cbL("cbter"); if(C.t.reg){ const times = cbL0("cbter-t").times || C.reg.times || []; const days = [...Array(14).keys()].map(k => cbAdd(T, -13 + k)), M = new Map(reg.map(x => [x.day, x.data.t || {}]));
+    const tot = days.reduce((a, d) => a + times.filter(t => M.get(d)?.[t]).length, 0);
+    out.push(`<div class="cibox"><h4>⏰ Κανονικό φαγητό <span class="st ${tot / (times.length * 14 || 1) >= .7 ? "ok" : "wt"}">${Math.round(tot / (times.length * 14 || 1) * 100)}% των γευμάτων, 14 μέρες</span></h4><div class="citr"><table><tr><th>Ώρα</th>${days.map(d => `<th>${cbDS(d)}</th>`).join("")}</tr>${times.map(t => `<tr><td>${esc(t)}</td>${days.map(d => `<td>${M.get(d)?.[t] ? "✓" : "·"}</td>`).join("")}</tr>`).join("")}</table></div></div>`); }
+  /* ζύγισμα */
+  if(C.t.wt){ const W = C.wt.mode === "session" ? (C.wt.wts || []).slice().sort((a, b) => a.d.localeCompare(b.d)) : cbL("cbtew").map(x => ({ d: x.day, w: x.data.w }));
+    out.push(`<div class="cibox"><h4>⚖️ Ζύγισμα <span class="st ok">${C.wt.mode === "session" ? "στη συνεδρία" : "από τον πελάτη"}</span></h4>${C.wt.mode === "session" ? `<div class="cbwf"><input type="date" data-cbwd value="${T}"><input data-cbww inputmode="decimal" placeholder="kg"><button class="btn sm" type="button" data-cbwadd>+ Προσθήκη</button></div>` : ""}
+      ${W.length ? `<div class="cbwl">${W.slice().reverse().map((p, i) => `<span>${esc(cbDS(p.d))} <b>${String(p.w).replace(".", ",")} kg</b>${C.wt.mode === "session" ? `<button class="ptx" type="button" data-cbwdel="${esc(p.d)}" aria-label="Διαγραφή">✕</button>` : ""}</span>`).join("")}</div>` : `<p class="gsmtip">Καμία μέτρηση ακόμη.</p>`}</div>`); }
+  /* πίτα */
+  const pies = cbL("cbtep"); if(pies.length) out.push(`<div class="cibox"><h4>🥧 Η πίτα της αξίας</h4><div class="cbpies"><div><small>Αρχή · ${esc(cbDS(pies[0].day))}</small>${cbDonut(pies[0].data.s || [])}</div>${pies.length > 1 ? `<div><small>Τελευταία · ${esc(cbDS(pies[pies.length - 1].day))}</small>${cbDonut(pies[pies.length - 1].data.s || [])}</div>` : ""}</div></div>`);
+  /* σκάλα */
+  const lad = cbL0("cbtel"), items = [...(C.lad || []), ...(lad.own || [])]; if(items.length && (C.t.lad || lad.tr)) out.push(`<div class="cibox"><h4>🪜 Σκάλα φοβισμένων τροφών</h4><div class="cia">${items.map(x => { const t = lad.tr?.[x] || []; return `<span>${esc(x)}${(lad.own || []).includes(x) ? " <i>(δική του)</i>" : ""}</span><b>${t.length ? `${t.length}× · άγχος ${t.map(y => y.a).join(" → ")}` : "—"}</b>`; }).join("")}</div></div>`);
+  /* έλεγχος σώματος */
+  const bc = cbL("cbteb").filter(x => x.day >= d14); if(bc.length){ const keys = [...new Set(bc.flatMap(x => Object.keys(x.data.c || {})))], days = [...Array(14).keys()].map(k => cbAdd(T, -13 + k)), M = new Map(bc.map(x => [x.day, x.data.c || {}]));
+    out.push(`<div class="cibox"><h4>🪞 Έλεγχος σώματος (14 μέρες)</h4><div class="citr"><table><tr><th></th>${days.map(d => `<th>${cbDS(d)}</th>`).join("")}</tr>${keys.map(k => `<tr><td>${esc(k)}</td>${days.map(d => `<td>${M.get(d)?.[k] || "·"}</td>`).join("")}</tr>`).join("")}</table></div></div>`); }
+  /* SOS */
+  const sos = cbL("cbtes").filter(x => x.day >= d14).flatMap(x => (x.data.list || []).map(y => ({ ...y, d: x.day }))); if(sos.length) out.push(`<div class="cibox"><h4>🆘 Παρορμήσεις (14 μέρες) <span class="st ok">${sos.filter(x => x.ok).length} από ${sos.length} πέρασαν</span></h4><div class="cbwl">${sos.reverse().map(x => `<span>${esc(cbDS(x.d))} ${esc(x.t)} ${x.ok ? "✅" : "❌"}</span>`).join("")}</div></div>`);
+  /* επίλυση προβλημάτων */
+  const ps = cbL("cbteps").reverse(); if(ps.length){ const Q = [["p", "Πρόβλημα"], ["s", "Λύσεις"], ["pc", "Υπέρ/κατά"], ["c", "Επιλογή"], ["h", "Πώς"], ["r", "Αποτέλεσμα"]];
+    out.push(`<div class="cibox"><h4>🧩 Επίλυση προβλημάτων</h4>${ps.slice(0, 6).flatMap(x => (x.data.list || []).map(e => `<details class="cbps"><summary>${esc(cbDS(x.day))} · ${esc(e.p || "")}</summary><div class="cia">${Q.filter(([k]) => e[k]).map(([k, l]) => `<span>${l}</span><b>${esc(e[k])}</b>`).join("")}</div></details>`)).join("")}</div>`); }
+  const mnt = cbL0("cbtem"); if(Object.keys(mnt).length) out.push(`<div class="cibox"><h4>🛡️ Πλάνο συντήρησης</h4><div class="cia">${[["kept", "Τι βοήθησε"], ["signs", "Σημάδια"], ["do", "Τι κάνει τότε"], ["who", "Ποιοι βοηθούν"]].filter(([k]) => mnt[k]).map(([k, l]) => `<span>${l}</span><b>${esc(mnt[k])}</b>`).join("")}</div></div>`);
+  const wins = cbL("cbtewin").filter(x => x.day >= cbAdd(T, -6)).reverse(); if(wins.length) out.push(`<div class="cibox"><h4>🌟 Μικρές νίκες (7 μέρες)</h4>${wins.map(x => `<p class="cbwin"><b>${esc(cbDS(x.day))}</b> ${(x.data.list || []).map(esc).join(" · ")}</p>`).join("")}</div>`);
+  return out.join("") || `<p class="gsmtip">Δεν υπάρχουν ακόμη καταγραφές από τα εργαλεία CBT-E.</p>`;
+}
+function cbHTML(c){
+  if(!(ptl.cid === c.id && ptl.cli)) return `<div class="pthd"><h3>🧠 CBT-E εργαλεία</h3></div><p class="gsmtip">Τα εργαλεία ανοίγουν όταν ο πελάτης μπει στην εφαρμογή.</p>`;
+  if(!ptl.feat) return `<div class="msg" style="display:block">…</div>`;
+  const C = cbCfg();
+  return cbSetHTML(c) + `<div class="ptfh" style="margin-top:18px"><b>Τι κάνει ο πελάτης</b><button class="lk" type="button" data-cbre>↻ Ανανέωση</button></div>` + cbHwHTML(C) + cbDataHTML(C);
+}
+function cbDecorate(){
+  if(!openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return; const c = clients.find(x => x.id === openClient); if(!c) return;
+  let sec = $("#cbteSec"); if(!sec){ sec = document.createElement("section"); sec.id = "cbteSec"; sec.className = "ptl"; ($("#ciSec") || $("#goalSec") || $("#ptlSec") || $("#cardSec") || $("#cmsg"))?.after(sec); }
+  if(cSub !== "cbte") return;
+  const y = scrollY; sec.innerHTML = cbHTML(c); scrollTo(0, y);
+  if(ptl.cid === openClient && ptl.cli && (cbV.cid !== openClient || Date.now() - (cbV.t || 0) > 15000)){ cbV.cid = openClient; cbV.t = Date.now(); cbLoad(); }
+}
+const cbSetPath = (c, path, v) => { const [a, b] = path.split("."); if(b) c[a] = { ...(c[a] || {}), [b]: v }; else c[a] = v; };
+document.addEventListener("change", e => {
+  const x = e.target; if(!x.closest?.("#cbteSec")) return;
+  if(x.dataset.cbtool){ cbSave(c => { c.t[x.dataset.cbtool] = x.checked; }); cbDecorate(); return; }
+  if(x.dataset.cbset2){ cbSave(c => cbSetPath(c, x.dataset.cbset2, x.checked)); cbDecorate(); return; }
+  if(x.dataset.cbpre != null && x.value){ const P = x.value === "none" ? [] : CBX().PRESETS[x.value] || []; cbSave(c => { c.t = Object.fromEntries(CBX().TOOLS.map(t => [t[0], P.includes(t[0])])); if(x.value === "s1" || x.value === "s2") c.ed = { ...c.ed, on: true }; }); cbDecorate(); return; }
+  if(x.dataset.cbtxt){ const p = x.dataset.cbtxt, raw = x.value, v = p === "reg.times" ? raw.split(/[,\s]+/).map(s => s.trim()).filter(s => /^\d{1,2}[:.]\d{2}$/.test(s)).map(s => s.replace(".", ":").padStart(5, "0")).sort() : raw.split("\n").map(s => s.trim()).filter(Boolean); cbSave(c => cbSetPath(c, p, v)); return; }
+  if(x.dataset.cbhwsel != null){ const ex = CBX().EX.find(z => z[0] === x.value); if(ex){ $("#cbteSec [data-cbhwt]").value = ex[2]; $("#cbteSec [data-cbhwd]").value = ex[3]; } }
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#cbteSec button"); if(!b) return; const d = b.dataset;
+  if(d.cbset){ const v = JSON.parse(d.v); cbSave(c => cbSetPath(c, d.cbset, v)); cbDecorate(); return; }
+  if(d.cbre != null){ cbV.t = 0; cbDecorate(); return; }
+  if(d.cbhwnew != null){ cbV.hwOpen = true; cbDecorate(); return; }
+  if(d.cbhwx != null){ cbV.hwOpen = false; cbDecorate(); return; }
+  if(d.cbhwadd != null){ const t = $("#cbteSec [data-cbhwt]").value.trim(), ds = $("#cbteSec [data-cbhwd]").value.trim(), due = $("#cbteSec [data-cbhwdue]").value; if(!t){ alert("Γράψε τίτλο ή διάλεξε από τη βιβλιοθήκη."); return; }
+    await cbSave(c => { c.hw = [...(c.hw || []), { id: "h" + Date.now().toString(36), t, d: ds || undefined, due: due || undefined, at: cbToday() }]; c.t = { ...c.t, hw: true }; }, true); cbV.hwOpen = false; cbDecorate(); return; }
+  if(d.cbhwdel){ if(!confirm("Να διαγραφεί η άσκηση;")) return; await cbSave(c => { c.hw = (c.hw || []).filter(h => h.id !== d.cbhwdel); }, true); cbDecorate(); return; }
+  if(d.cbwadd != null){ const dd = $("#cbteSec [data-cbwd]").value, w = parseFloat(String($("#cbteSec [data-cbww]").value).replace(",", ".")); if(!dd || !(w > 20 && w < 400)){ alert("Έλεγξε ημερομηνία και κιλά."); return; }
+    await cbSave(c => { c.wt = { ...c.wt, wts: [...(c.wt.wts || []).filter(p => p.d !== dd), { d: dd, w }] }; }, true); cbDecorate(); return; }
+  if(d.cbwdel){ await cbSave(c => { c.wt = { ...c.wt, wts: (c.wt.wts || []).filter(p => p.d !== d.cbwdel) }; }, true); cbDecorate(); return; }
+});
+{ const _cbRCP = renderClientPage; renderClientPage = function(){ _cbRCP(); cbDecorate(); }; }
+{ const _cbPD = ptlDecorate; ptlDecorate = function(){ _cbPD(); cbDecorate(); }; }
+document.addEventListener("click", e => { if(e.target.closest('[data-csub="cbte"]')) setTimeout(() => { cbV.t = 0; cbDecorate(); }, 0); });
 /* ---------- CRM: ετικέτες, κατάσταση, χρέωση & πληρωμές (στο card.crm), λίστα πελατών ως πίνακας ---------- */
 const CRM_ST = { active: "🟢 Ενεργός", paused: "⏸️ Σε παύση", done: "🏁 Ολοκλήρωσε" };
 const CRM_MODEL = { session: "ανά συνεδρία", month: "τον μήνα", package: "πακέτο" };
