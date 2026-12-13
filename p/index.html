@@ -1658,7 +1658,10 @@ function ctRender(){
     if(o.where) h += F2("Πού ήμουν (και με ποιον)", `<input type="text" data-ctf="where" value="${esc(e.where || "")}" placeholder="π.χ. κουζίνα, μόνη">`);
     if(o.hunger) h += `<div class="sec">Πείνα πριν (0–10)</div><div class="ct10">${[...Array(11).keys()].map(n => `<button type="button" data-ctv="hunger" data-n="${n}" aria-pressed="${e.hunger === n}">${n}</button>`).join("")}</div>`;
     if(o.star) h += `<button type="button" class="ctstar" data-cttog="star" aria-pressed="${!!e.star}"><b>✱</b><span>Ένιωσα ότι ήταν «πολύ» / έχασα τον έλεγχο</span></button>`;
-    if(o.comp) h += `<div class="sec">Έκανα κάτι μετά για να «αντισταθμίσω»;</div><div class="chips">${CX().COMP.map(c => `<button type="button" data-ctcomp="${esc(c)}" aria-pressed="${e.comp.includes(c)}">${esc(c)}</button>`).join("")}</div>`;
+    if(o.comp){ const mine = ctG(CT0, "cbtecomp").list || [], yes = e.cy || (e.comp || []).length > 0, extra = (e.comp || []).filter(c => !mine.includes(c));
+      h += `<div class="sec">Έκανες κάτι μετά για να «αντισταθμίσεις» αυτό που έφαγες;</div><div class="chips"><button type="button" data-ctcy="0" aria-pressed="${!yes && e.cy === false}">Όχι</button><button type="button" data-ctcy="1" aria-pressed="${!!yes}">Ναι</button></div>`;
+      if(yes) h += `${mine.length ? `<div class="chips">${mine.map(c => `<button type="button" data-ctcomp="${esc(c)}" aria-pressed="${(e.comp || []).includes(c)}">${esc(c)}</button>`).join("")}</div>` : ""}${extra.map(c => `<div class="chips"><button type="button" data-ctcomp="${esc(c)}" aria-pressed="true">${esc(c)}</button></div>`).join("")}
+        <div class="ctrow"><input type="text" data-ctf="compnew" aria-label="${mine.length ? "Κάτι άλλο" : "Τι έκανες;"}" placeholder="${mine.length ? "Κάτι άλλο;" : "Τι έκανες; (με δικά σου λόγια)"}"><button class="btn sm line" type="button" data-ctcompadd>+</button></div>`; }
     if(o.thought) h += F2("Σκέψεις και συναισθήματα", ctTA("thought", "Τι σκεφτόμουν, τι ένιωθα, τι συνέβη πριν", e.thought, 3));
     h += `<div class="cnav">${ct.di >= 0 ? `<button class="btn line danger" type="button" data-ctdel>Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-ctsave>Αποθήκευση ✓</button></div>`;
   }
@@ -1786,7 +1789,9 @@ $("#sheetIn").addEventListener("click", async e => {
   const re = () => { const y = $("#sheetIn").parentElement.scrollTop; ctRender(); $("#sheetIn").parentElement.scrollTop = y; };
   if(d.cttog){ ctRead(); ct.e[d.cttog] = !ct.e[d.cttog]; re(); return; }
   if(d.ctv){ ctRead(); ct.e[d.ctv] = ct.e[d.ctv] === +d.n ? undefined : +d.n; re(); return; }
-  if(d.ctcomp){ ctRead(); const s = new Set(ct.e.comp); s.has(d.ctcomp) ? s.delete(d.ctcomp) : s.add(d.ctcomp); ct.e.comp = [...s]; re(); return; }
+  if(d.ctcomp){ ctRead(); const s = new Set(ct.e.comp || []); s.has(d.ctcomp) ? s.delete(d.ctcomp) : s.add(d.ctcomp); ct.e.comp = [...s]; re(); return; }
+  if(d.ctcy != null){ ctRead(); ct.e.cy = d.ctcy === "1"; if(!ct.e.cy) ct.e.comp = []; re(); return; }
+  if(d.ctcompadd != null){ ctRead(); const v = (ct.e.compnew || "").trim(); if(!v) return; ct.e.comp = [...new Set([...(ct.e.comp || []), v])]; ct.e.compnew = ""; re(); return; }
   if(d.cttadd != null){ ct.T.push(""); re(); return; }
   if(d.cttdel != null){ ct.T.splice(+d.cttdel, 1); re(); return; }
   if(d.ctpadd != null){ ct.S.push({ n: "", v: 0 }); re(); return; }
@@ -1818,7 +1823,9 @@ $("#sheetIn").addEventListener("click", async e => {
   if(d.ctwdel != null){ const L = [...(ctG(cur, "cbtewin").list || [])]; L.splice(+d.ctwdel, 1); await putLog(cur, "day", "cbtewin", L.length ? { list: L } : null, true); re(); return; }
   if(d.ctsave != null){
     ctRead();
-    if(t === "dia"){ const x = { ...ct.e }; for(const k of Object.keys(x)) if(x[k] === "" || x[k] == null || (Array.isArray(x[k]) && !x[k].length) || x[k] === false) delete x[k];
+    if(t === "dia"){ if((ct.e.compnew || "").trim()) ct.e.comp = [...new Set([...(ct.e.comp || []), ct.e.compnew.trim()])]; const x = { ...ct.e }; delete x.cy; delete x.compnew;
+      const mine = ctG(CT0, "cbtecomp").list || [], add = (x.comp || []).filter(c => !mine.includes(c)); if(add.length) putLog(CT0, "day", "cbtecomp", { list: [...mine, ...add] }, true);
+      for(const k of Object.keys(x)) if(x[k] === "" || x[k] == null || (Array.isArray(x[k]) && !x[k].length) || x[k] === false) delete x[k];
       if(!x.food && !x.thought){ toast("Γράψε τι έφαγες ή ήπιες."); return; }
       const L = [...(ctG(cur, "cbted").list || [])]; if(ct.di >= 0) L[ct.di] = x; else L.push(x); L.sort((a, b) => String(a.time || "").localeCompare(String(b.time || ""))); await putLog(cur, "day", "cbted", { list: L }, true); }
     if(t === "reg"){ const T = [...new Set(ct.T.filter(Boolean))].sort(); await putLog(CT0, "day", "cbter-t", T.length ? { times: T } : null, true); }
