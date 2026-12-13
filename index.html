@@ -903,6 +903,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .csub .sfgo{margin-left:auto;align-self:center}
 .chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
 .odsend{margin-left:0}
+.myodf{display:grid;gap:10px;background:var(--chip);border-radius:14px;padding:14px;margin:6px 0 10px}.myodf label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.myodf input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 #cliPage:not([data-sub=checkins]) #ciSec{display:none}
 #cliPage[data-sub=checkins] .plans,#cliPage[data-sub=checkins] .sect,#cliPage[data-sub=checkins] #cardSec,#cliPage[data-sub=checkins] #ptlSec,#cliPage[data-sub=checkins] #nbc,#cliPage[data-sub=checkins] #goalSec,#cliPage[data-sub=checkins] #chatSec{display:none}
 #ciDlg{border:0;border-radius:18px;padding:0;width:min(560px,95vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ciDlg::backdrop{background:rgba(30,10,15,.45)}
@@ -1242,6 +1243,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
   <div id="vFin" role="tabpanel" aria-labelledby="tFin" hidden></div>
   <div id="vMsg" role="tabpanel" aria-labelledby="tMsg" hidden></div>
   <div id="vOd" role="tabpanel" aria-labelledby="tOd" hidden>
+    <section class="odw" id="odMine"></section>
     <section class="odw">
       <div class="odh"><div><b>Οδηγός διατροφής για τον πελάτη</b><span>3 σελίδες A4: Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το διατροφικό μου πλάνο</span></div>
         <div class="odb"><button class="btn" type="button" id="odDl">Λήψη PDF</button><a class="btn ghost" id="odOpen" href="p/handouts/odigos-diatrofis.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
@@ -1260,6 +1262,11 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
         <figure><img alt="Σελίδα ημέρας" src="/_blob/44726ebb1ab3737fea821b39ee8ca4ef"><figcaption>Σελίδα ημέρας (× 7)</figcaption></figure>
       </div>
       <p class="hint" id="odMsg2"></p>
+    </section>
+    <section class="odw" id="odMetr">
+      <div class="odh" style="border:0"><div><b>📏 Μετρήσεις σώματος</b><span>Φυλλάδια για σωστές μετρήσεις</span></div></div>
+      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>📏 Πώς μετράω τις περιμέτρους μου</b><span>1 σελίδα: 6 σημεία μέτρησης (γυναίκα & άνδρας), όρια περιφέρειας μέσης, 5 κανόνες για σωστή μέτρηση</span></div>
+          <div class="odb"><a class="btn" href="p/handouts/metriseis-perimetron.pdf" download="Πώς μετράω τις περιμέτρους μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/metriseis-perimetron.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/metriseis-perimetron.pdf" data-odname="Πώς μετράω τις περιμέτρους μου">📤 Στείλε σε πελάτη</button></div></div>
     </section>
     <section class="odw" id="odIbs">
       <div class="odh" style="border:0"><div><b>🌿 IBS · low FODMAP (Monash)</b><span>Ο οδηγός σου και 2 φυλλάδια για πελάτες με ΣΕΕ</span></div></div>
@@ -1689,6 +1696,7 @@ function showTab(which){
   if(which === "en") renderEn();
   if(which === "home") renderHome(true);
   if(which === "fin") renderFin();
+  if(which === "od") renderMyOd();
   if(which === "msg") renderMsgHub();
   if(which !== "cli" || !openClient) setRoute(RT[which]);
   bkShow();
@@ -5031,8 +5039,37 @@ document.addEventListener("click", async e => { if(!e.target.closest("[data-sfgo
 /* Handouts: «Στείλε σε πελάτη» */
 document.querySelectorAll("#vOd .odb").forEach(box => { const a = box.querySelector('a[href^="/_blob/"]'); if(!a) return; const sec = box.closest(".odw"), title = sec?.querySelector(".odh b")?.textContent || "Handout";
   box.insertAdjacentHTML("beforeend", `<button class="btn ghost odsend" type="button" data-odsend="${esc(a.getAttribute("href"))}" data-odname="${esc(title)}">📤 Στείλε σε πελάτη</button>`); });
+/* ---------- τα δικά μου handouts: ανεβάζει η Κλαρίτα PDF/εικόνες (assets + meta/handouts) ---------- */
+let myOd = null, myOdForm = false, myOdMsg = "";
+const OD_TY = { "application/pdf": "PDF", "image/jpeg": "Εικόνα", "image/png": "Εικόνα", "image/webp": "Εικόνα" };
+async function myOdLoad(){ try{ const g = await db.collection("meta").doc("handouts").get(); myOd = g.exists && Array.isArray(g.data().list) ? g.data().list : []; }catch(_){ myOd = []; } renderMyOd(); }
+async function myOdSave(){ await db.collection("meta").doc("handouts").set({ list: myOd }); }
+function renderMyOd(){
+  const el = $("#odMine"); if(!el) return; if(myOd == null){ el.innerHTML = `<div class="odh" style="border:0"><div><b>📂 Τα δικά μου handouts</b><span>Φορτώνει…</span></div></div>`; myOdLoad(); return; }
+  const ext = t => ({ "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[t] || ".pdf");
+  el.innerHTML = `<div class="odh" style="border:0"><div><b>📂 Τα δικά μου handouts</b><span>Ανέβασε δικά σου PDF ή εικόνες (έως 20 MB) — τα βλέπεις εδώ και τα στέλνεις σε πελάτη με ένα κουμπί</span></div><div class="odb"><button class="btn" type="button" data-myodnew>+ Ανέβασμα handout</button></div></div>
+    ${myOdForm ? `<form class="myodf" data-myodf><label>Αρχείο (PDF, JPG, PNG, WEBP)<input type="file" name="f" accept="application/pdf,image/jpeg,image/png,image/webp" required></label><label>Τίτλος<input name="t" required placeholder="π.χ. Πώς μετράω τις περιμέτρους"></label><label>Σύντομη περιγραφή (προαιρετικό)<input name="d" placeholder="π.χ. 6 σημεία μέτρησης, γυναίκα και άνδρας"></label>
+      <div class="sfbtns"><button class="btn ghost" type="button" data-myodx>Άκυρο</button><button class="btn" type="submit">Ανέβασμα</button></div><p class="hint" data-myodm>${esc(myOdMsg)}</p></form>` : ""}
+    ${myOd.length ? myOd.map(x => `<div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>${x.type === "application/pdf" ? "📄" : "🖼️"} ${esc(x.t)}</b><span>${esc([OD_TY[x.type] || "Αρχείο", x.d, new Date(x.at).toLocaleDateString("el-GR")].filter(Boolean).join(" · "))}</span></div>
+      <div class="odb"><a class="btn" href="/_blob/${esc(x.id)}" download="${esc(x.t)} - Κλαρίτα Καλέμι${ext(x.type)}">Λήψη</a><a class="btn ghost" href="/_blob/${esc(x.id)}" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="/_blob/${esc(x.id)}" data-odtype="${esc(x.type)}" data-odname="${esc(x.t)}">📤 Στείλε σε πελάτη</button><button class="btn ghost" type="button" data-myoddel="${esc(x.id)}" aria-label="Διαγραφή">🗑</button></div></div>`).join("") : `<p class="hint" style="margin:6px 0 0">Δεν έχεις ανεβάσει ακόμη δικά σου handouts.</p>`}`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#odMine button"); if(!b) return;
+  if(b.dataset.myodnew != null){ myOdForm = true; myOdMsg = ""; renderMyOd(); return; }
+  if(b.dataset.myodx != null){ myOdForm = false; renderMyOd(); return; }
+  if(b.dataset.myoddel){ const x = myOd.find(z => z.id === b.dataset.myoddel); if(!x || !confirm(`Να διαγραφεί το «${x.t}»; Οι πελάτες που το έχουν ήδη λάβει το κρατάνε.`)) return;
+    myOd = myOd.filter(z => z.id !== x.id); await myOdSave(); try{ await assets.delete(x.id); }catch(_){} renderMyOd(); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("[data-myodf]"); if(!f) return; e.preventDefault();
+  const file = f.f.files[0], t = f.t.value.trim(), d = f.d.value.trim(), m = f.querySelector("[data-myodm]");
+  if(!file || !t) return; if(!OD_TY[file.type]){ m.textContent = "Μόνο PDF, JPG, PNG ή WEBP."; return; } if(file.size > 20 * 1024 * 1024){ m.textContent = "Το αρχείο είναι πάνω από 20 MB."; return; }
+  const btn = f.querySelector("[type=submit]"); btn.disabled = true; m.textContent = "Ανεβαίνει…";
+  try{ const up = await assets.upload(file); myOd = [{ id: up.id, t, d: d || undefined, type: file.type, at: new Date().toISOString() }, ...myOd]; await myOdSave(); myOdForm = false; myOdMsg = ""; renderMyOd(); }
+  catch(err){ m.textContent = "Δεν ανέβηκε. Δοκίμασε ξανά."; btn.disabled = false; }
+});
 document.addEventListener("click", async e => { const b = e.target.closest("[data-odsend]"); if(!b) return; b.disabled = true;
-  try{ const r = await fetch(b.dataset.odsend); if(!r.ok) throw 0; const raw = await r.blob(), blob = raw.type === "application/pdf" ? raw : new Blob([raw], { type: "application/pdf" }); sfOpen({ blob, fn: b.dataset.odname + ".pdf", nm: b.dataset.odname }); }
+  try{ const r = await fetch(b.dataset.odsend); if(!r.ok) throw 0; const raw = await r.blob(), ty = b.dataset.odtype || (raw.type.startsWith("image/") ? raw.type : "application/pdf"), blob = raw.type === ty ? raw : new Blob([raw], { type: ty }), ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[ty] || ".pdf"; sfOpen({ blob, fn: b.dataset.odname + ext, nm: b.dataset.odname }); }
   catch(_){ alert("Το αρχείο δεν φορτώνει. Δοκίμασε ξανά."); } finally{ b.disabled = false; } });
 /* μήνυμα αρχικής: ανά πελάτη (portal_settings.features.home) και γενικό (portal_library id=home) */
 async function ptlHomeSave(home){ const sb = ptlSb(); if(!sb || !ptl.feat) return;
