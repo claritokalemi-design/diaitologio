@@ -1582,7 +1582,7 @@ function renderTools(){
   if(ctOn("reg") && cur === today()){ const Tm = ctTimes(), dn = ctG(cur, "cbter").t || {}; if(Tm.length) h += `<h3 class="tgh">⏰ Οι ώρες φαγητού μου <small>${Object.keys(dn).length}/${Tm.length}</small></h3><div class="ctreg tregw">${Tm.map(t => `<button type="button" data-ctreg="${esc(t)}" aria-pressed="${!!dn[t]}">${dn[t] ? "✓" : "○"} ${esc(t)}</button>`).join("")}${CT.reg.who === "client" ? `<button type="button" data-ct="reg" class="tedit">Αλλαγή</button>` : ""}</div>`; }
   h += grp("Κάθε μέρα", [ctOn("dia") ? row(`data-tsel="dia"`, "📓", "#FBEAF0", T.dia[2], nDia ? `${nDia} ${nDia === 1 ? "καταγραφή" : "καταγραφές"} σήμερα` : "Γράψε αμέσως μόλις φας") : "", ibsOn() ? row(`data-tsel="ibs"`, "🌿", "#EAF3DE", "Το έντερό μου", ibsL?.s && Object.keys(ibsL.s).length ? "✓ καταγράφηκε σήμερα" : "Συμπτώματα και κενώσεις") : "",
     ct("win", "#FAEEDA", wins ? `${wins} σήμερα` : null), ct("bc", "#EEEDFE"), ct("wt", "#E6F1FB"), F.cbt ? row(`data-tsel="cbt"`, "💭", "#EEEDFE", "Σκέψεις & συναισθήματα", "Όταν κάτι σε δυσκολεύει") : ""]);
-  h += grp("Η δουλειά μας", [ct("cyc", "#FBEAF0"), ct("pc", "#E1F5EE"), ct("mf", "#FAECE7"), ct("pie", "#EEEDFE"), ct("rul", "#FAEEDA", rul.length ? `${rul.filter(r => r.st === "done").length} από ${rul.length} έσπασαν` : null), ct("lad", "#EAF3DE")]);
+  h += grp("Η δουλειά μας", [ct("cyc", "#FBEAF0"), ct("pc", "#E1F5EE"), ct("mf", "#FAECE7"), ct("pie", "#EEEDFE", !ctPies().length && ctPie0() ? "Την ξεκινήσαμε μαζί — δες την" : null), ct("rul", "#FAEEDA", rul.length ? `${rul.filter(r => r.st === "done").length} από ${rul.length} έσπασαν` : null), ct("lad", "#EAF3DE")]);
   h += grp("Όταν δυσκολεύομαι", [ct("bin", "#FCEBEB"), ct("ps", "#E6F1FB")]);
   h += grp("Για το ραντεβού", [ct("pre", "#E1F5EE", ctG(CT0, "cbtepre").txt ? "✓ έχεις γράψει κάτι" : null), ct("rev", "#FBEAF0"), ctOn("hw") && (CT.hw || []).length ? row(`data-ct="hw"`, "📝", "#FAEEDA", "Όλες οι ασκήσεις μου", `${(CT.hw || []).length - hwO.length} από ${(CT.hw || []).length} έγιναν`) : ""]);
   h += grp("Για μετά", [ct("mnt", "#E1F5EE")]);
@@ -1665,6 +1665,7 @@ function worthBars(S, prev){
   return `<div class="wbars">${S.filter(s => s.n).map(s => { const v = Math.round((+s.v || 0) / tot * 100), pv = P && P[s.n] != null ? Math.round(P[s.n] / tp * 100) : null, body = /σωμ|βαρ|φαγ/.test(norm(s.n));
     return `<div class="wb${body ? " body" : ""}"><span class="we">${worthEm(s.n)}</span><span class="wn">${esc(s.n)}</span><span class="wt"><i style="width:${v}%"></i>${pv != null ? `<u style="left:${pv}%" title="Αρχή: ${pv}%"></u>` : ""}</span><b>${v}%${pv != null && pv !== v ? `<small>${v > pv ? "▲" : "▼"} από ${pv}%</small>` : ""}</b></div>`; }).join("")}</div>`;
 }
+function ctPie0(){ const L = (CT.pie || []).map(l => { const m = String(l).match(/^(.*?)\s*(\d+)\s*%?\s*$/); return m ? { n: m[1].replace(/[-–:]\s*$/, "").trim(), v: +m[2] } : { n: String(l).trim(), v: 0 }; }).filter(x => x.n); return L.length ? L : null; }
 function ctPies(K){ K = K || "cbtep"; const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === K && v?.s) out.push({ d, s: v.s }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctWts(){ if(CT.wt.mode === "session") return (CT.wt.wts || []).slice().sort((a, b) => a.d.localeCompare(b.d)); const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === "cbtew" && v?.w) out.push({ d, w: v.w }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctTrend(W){
@@ -1712,7 +1713,7 @@ function ctRender(){
     h += C.length ? `<p class="small muted" style="margin-top:0">Αυτός είναι ο κύκλος που κρατάει το πρόβλημα. Κάθε κουτί οδηγεί στο επόμενο — και το τελευταίο ξανά στο πρώτο. Η θεραπεία «σπάει» τον κύκλο σε κάποιο σημείο.</p><div class="ctcyc">${C.map((x, i) => `<div class="b">${esc(x)}</div>${i < C.length - 1 ? `<div class="a">↓</div>` : `<div class="a">↺ και ξανά από την αρχή</div>`}`).join("")}</div>` : `<p>Τον κύκλο σου θα τον φτιάξουμε μαζί στη συνεδρία. Θα εμφανιστεί εδώ.</p>`;
   }
   if(t === "pie" || t === "mf"){
-    const mf = t === "mf", P = ctPies(mf ? "cbtemf" : "cbtep"), S = ct.S || (ct.S = (P[P.length - 1]?.s || (mf ? (CT.mf?.length ? CT.mf : CX().MF0) : CX().PIE0).map(n => ({ n, v: 0 }))).map(x => ({ ...x })));
+    const mf = t === "mf", P = ctPies(mf ? "cbtemf" : "cbtep"), S = ct.S || (ct.S = (P[P.length - 1]?.s || (!mf && ctPie0()) || (mf ? (CT.mf?.length ? CT.mf : CX().MF0) : CX().PIE0).map(n => ({ n, v: 0 }))).map(x => ({ ...x })));
     const sum = S.reduce((a, s) => a + (+s.v || 0), 0);
     h += `<p class="small muted" style="margin-top:0">${mf ? "Πόσο πιστεύεις ότι το καθένα κρατάει το πρόβλημα; Μοίρασε 100%. Το μεγαλύτερο κομμάτι είναι αυτό με το οποίο αξίζει να δουλέψουμε πρώτα." : "Όταν νιώθεις καλά ή άσχημα με τον εαυτό σου, από τι εξαρτάται; Μοίρασε 100% στα κομμάτια."}</p>
       <div class="ctpie">${mf ? donut(S) : worthBars(S)}</div>
