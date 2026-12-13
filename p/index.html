@@ -288,6 +288,15 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .ctalt{margin:0 0 10px;padding-left:20px;line-height:1.7}
 .cthwb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cthwb.done{background:var(--ok-soft);border-color:transparent}.cthwb p{margin:4px 0;font-size:14px}.cthwb small{color:var(--mute)}.cthwb textarea{min-height:50px;margin-top:6px}
 .ctwin{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}.ctwin span{flex:1}.ctwin button{border:0;background:none;color:var(--mute)}
+.ibsph{background:#EAF3DE;border-radius:12px;padding:8px 12px;margin-bottom:6px}.ibsph b{display:block;color:#3B6D11;font-size:14px}.ibsph span{font-size:13px;color:var(--sub)}
+.ibsr{display:grid;grid-template-columns:92px 1fr;gap:6px;align-items:center;margin-bottom:6px}.ibsr>span{font-size:13.5px;font-weight:600;line-height:1.2}
+.ibsl{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.ibsl button{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:36px;font-size:12.5px;font-weight:600;color:var(--ink);padding:0 2px}
+.ibsl button[aria-pressed=true].lv0{background:#EAF3DE;border-color:#639922;color:#27500A}.ibsl button[aria-pressed=true].lv1{background:#FAEEDA;border-color:#BA7517;color:#633806}.ibsl button[aria-pressed=true].lv2{background:#FBE3D3;border-color:#D85A30;color:#712B13}.ibsl button[aria-pressed=true].lv3{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.ibsb{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.ibsb button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 2px;display:grid;justify-items:center;gap:2px;color:var(--ink)}.ibsb b{font-size:17px}.ibsb small{font-size:11px;line-height:1.1;color:var(--mute);text-align:center}
+.ibsb .b1,.ibsb .b2,.ibsst .b1,.ibsst .b2{border-color:#BA7517}.ibsb .b3,.ibsb .b4,.ibsb .b5,.ibsst .b3,.ibsst .b4,.ibsst .b5{border-color:#639922}.ibsb .b6,.ibsb .b7,.ibsst .b6,.ibsst .b7{border-color:#D85A30}
+.ibsst{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ibsst span{border:1.5px solid;border-radius:999px;padding:3px 4px 3px 10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px}.ibsst button{border:0;background:none;color:var(--mute);font-size:12px}
+.ibsch{border:1.5px solid #639922;border-radius:14px;padding:10px 12px;margin:8px 0}.ibsct{font-weight:700;font-size:14.5px;margin-bottom:4px}.ibsch p{margin:4px 0 8px;font-size:14px}
+.ibsres{display:flex;flex-wrap:wrap;gap:6px}.ibsres span{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;background:var(--pink-2)}.ibsres small{color:var(--mute);font-weight:500}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .chips button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
 .chips button[aria-pressed=true]{background:var(--red-soft);border-color:var(--red);color:var(--red-ink)}
@@ -954,7 +963,7 @@ function renderToday(){
     h += `<div class="card ov"><div class="ovh"><b>${done === meals.length ? "Όλα τα γεύματα καταγράφηκαν!" : `${done} από ${meals.length} γεύματα καταγράφηκαν`}</b>${F.day ? `<span>💧 ${w}</span>` : ""}</div>
       <div class="ovm">${meals.map(m => { const s = getLog(cur, "meal", m)?.s; return `<button type="button" class="ovp ${s || "no"}" data-jump="${esc(m)}"><i>${s ? ST_I[s][0] : mealEmo(m)}</i><span>${esc(m)}</span></button>`; }).join("")}</div></div>`;
   }
-  h += goalsHTML(dy) + cbteTodayHTML();
+  h += goalsHTML(dy) + cbteTodayHTML() + ibsTodayHTML(dy);
   const tabs = [["meals", ico.plate, "Γεύματα", F.meals || F.photos], ["day", ico.sun, "Η μέρα μου", F.day], ["ex", ico.walk, "Κίνηση", F.ex], ["cbt", ico.cloud, "Σκέψεις", F.cbt], ["cbted", ico.note, "Ημερολόγιο", ctOn("dia")]].filter(t => t[3]);
   if(!tabs.some(t => t[0] === tsec)) tsec = tabs[0]?.[0];
   if(tabs.length > 1) h += `<div class="tsec" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" data-tsec="${k}" aria-selected="${k === tsec}"><span>${i}</span>${l}</button>`).join("")}</div>`;
@@ -1679,6 +1688,57 @@ document.addEventListener("click", e => {
   if(b.dataset.ctreg){ const D = { ...ctG(cur, "cbter") }, T = { ...(D.t || {}) }; T[b.dataset.ctreg] ? delete T[b.dataset.ctreg] : T[b.dataset.ctreg] = 1; putLog(cur, "day", "cbter", Object.keys(T).length ? { t: T } : null); renderToday(); return; }
   const t = b.dataset.ct; if(t === "dia") ctOpen("dia", { di: +(b.dataset.di ?? -1) }); else ctOpen(t);
 }, true);
+
+/* ---------------- Ημερολόγιο IBS (Monash low-FODMAP): ανοίγει ανά πελάτη (features.ibs) ---------------- */
+const IBS_SX = [["tot", "Συνολικά"], ["pain", "Πόνος στην κοιλιά"], ["bloat", "Φούσκωμα"], ["gas", "Αέρια"], ["naus", "Ναυτία"]];
+const IBS_LV = ["Καθόλου", "Λίγο", "Μέτρια", "Πολύ"];
+const BRISTOL = [[1, "σκληρές μπαλίτσες"], [2, "σκληρό, σβολιασμένο"], [3, "με ρωγμές"], [4, "μαλακό, λείο"], [5, "μαλακά κομμάτια"], [6, "χυλώδες"], [7, "υδαρές"]];
+const IBS_PH = { 1: ["Βήμα 1 · Low FODMAP", "2–6 εβδομάδες με τρόφιμα χαμηλά σε FODMAP, για να ηρεμήσει το έντερο."], 2: ["Βήμα 2 · Επανεισαγωγή", "Δοκιμάζουμε μία ομάδα FODMAP τη φορά, 3 μέρες με αυξανόμενη ποσότητα."], 3: ["Βήμα 3 · Το δικό μου μενού", "Τρως ελεύθερα ό,τι ανέχεσαι και λιγότερο ό,τι σε ενοχλεί."] };
+const ibsC = () => F.ibs && typeof F.ibs === "object" ? F.ibs : null;
+const ibsOn = () => !!ibsC()?.on;
+const ibsLvl = (key, v, cur) => `<div class="ibsl">${IBS_LV.map((l, n) => `<button type="button" data-ibs="${key}" data-n="${n}" aria-pressed="${cur === n}" class="lv${n}">${l}</button>`).join("")}</div>`;
+function ibsChal(){
+  const C = ibsC(); if(!C || +C.phase !== 2) return null;
+  const ch = (C.ch || []).find(x => x.id === C.cur); if(!ch || !ch.start) return null;
+  const n = Math.round((new Date(today() + "T12:00:00") - new Date(ch.start + "T12:00:00")) / 864e5) + 1;
+  return { ch, n };
+}
+function ibsTodayHTML(dy){
+  if(!ibsOn()) return "";
+  const C = ibsC(), L = getLog(cur, "day", "ibs") || {}, s = L.s || {}, P = IBS_PH[+C.phase || 1];
+  let h = `<article class="card ibsc"><h3 class="hic">🌿 Το έντερό μου</h3><div class="ibsph"><b>${esc(P[0])}</b><span>${esc(P[1])}</span></div>`;
+  const X = ibsChal();
+  if(X && cur === today()){
+    const R = (getLog("2000-01-01", "day", "ibsc") || {}).r?.[X.ch.id] || {};
+    if(X.n >= 1 && X.n <= 3){ const d = R[X.n] || {}, dose = X.ch["d" + X.n];
+      h += `<div class="ibsch"><div class="ibsct">🧪 Δοκιμή: <b>${esc(X.ch.food || "")}</b> · μέρα ${X.n} από 3</div>${dose ? `<p>Σήμερα: <b>${esc(dose)}</b>, μία φορά, μαζί με το κανονικό σου (χαμηλό σε FODMAP) φαγητό.</p>` : ""}
+        <button type="button" class="btn sm${d.eat ? " line" : ""}" data-ibseat="${X.n}">${d.eat ? "✓ Το έφαγα" : "Το έφαγα"}</button>
+        ${d.eat ? `<div class="sec">Πώς ένιωσες μετά;</div>${ibsLvl("ch" + X.n, null, d.sx)}<p class="small muted" style="margin:4px 0 0">Αν ένιωσες «Μέτρια» ή «Πολύ», σταμάτα τη δοκιμή και στείλε μου μήνυμα. Λίγα αέρια ή φούσκωμα είναι φυσιολογικά.</p>` : ""}</div>`;
+    } else if(X.n > 3 && X.n <= 6) h += `<div class="ibsch"><div class="ibsct">⏸️ Διάλειμμα μετά τη δοκιμή «${esc(X.ch.food || "")}»</div><p>2–3 μέρες μόνο με το χαμηλό σε FODMAP φαγητό σου, πριν την επόμενη δοκιμή.</p></div>`;
+  }
+  h += `<div class="sec">Πώς ήταν η κοιλιά σου ${cur === today() ? "σήμερα" : "αυτή τη μέρα"};</div>`;
+  h += IBS_SX.map(([k, l]) => `<div class="ibsr"><span>${l}</span>${ibsLvl(k, null, s[k])}</div>`).join("");
+  const st = L.st || [];
+  h += `<div class="sec">Κενώσεις <small class="muted">(πάτα τον τύπο κάθε φορά)</small></div><div class="ibsb">${BRISTOL.map(([n, l]) => `<button type="button" data-ibsst="${n}" class="b${n}"><b>${n}</b><small>${l}</small></button>`).join("")}</div>
+    ${st.length ? `<div class="ibsst">${st.map((n, i) => `<span class="b${n}">Τύπος ${n}<button type="button" data-ibsstx="${i}" aria-label="Αφαίρεση">✕</button></span>`).join("")}</div>` : `<p class="small muted" style="margin:4px 0 0">Καμία ακόμη.</p>`}
+    <div class="ibsr" style="margin-top:10px"><span>Άγχος / στρες</span>${ibsLvl("stress", null, L.stress)}</div>
+    <label class="f" style="margin-top:8px">Σημείωση (προαιρετικό)<input type="text" data-ibsnote value="${esc(L.note || "")}" placeholder="π.χ. έφαγα έξω, περίοδος, κακός ύπνος"></label>`;
+  const res = (C.ch || []).filter(x => x.res);
+  if(res.length) h += `<div class="sec">Τι έχω βρει μέχρι τώρα</div><div class="ibsres">${res.map(x => `<span class="r-${x.res}">${x.res === "ok" ? "✅" : x.res === "mod" ? "🟡" : "⛔"} ${esc(x.food || x.g)}${x.g ? ` <small>(${esc(x.g)})</small>` : ""}</span>`).join("")}</div>`;
+  return h + `</article>`;
+}
+function ibsPut(fn){ const L = { ...(getLog(cur, "day", "ibs") || {}) }; fn(L); if(L.s && !Object.keys(L.s).length) delete L.s; if(L.st && !L.st.length) delete L.st; if(!L.note) delete L.note; if(L.stress == null) delete L.stress; putLog(cur, "day", "ibs", Object.keys(L).length ? L : null); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("#vToday .ibsc button"); if(!b) return; const d = b.dataset;
+  if(d.ibs && !d.ibs.startsWith("ch")){ const n = +d.n; ibsPut(L => { if(d.ibs === "stress") L.stress = L.stress === n ? null : n; else { L.s = { ...(L.s || {}) }; L.s[d.ibs] === n ? delete L.s[d.ibs] : L.s[d.ibs] = n; } }); renderToday(); return; }
+  if(d.ibsst){ ibsPut(L => { L.st = [...(L.st || []), +d.ibsst]; }); renderToday(); return; }
+  if(d.ibsstx != null){ ibsPut(L => { L.st = [...(L.st || [])]; L.st.splice(+d.ibsstx, 1); }); renderToday(); return; }
+  const X = ibsChal(); if(!X) return;
+  const upd = fn => { const D = { ...(getLog("2000-01-01", "day", "ibsc") || {}) }, r = { ...(D.r || {}) }, c = { ...(r[X.ch.id] || {}) }; fn(c); r[X.ch.id] = c; D.r = r; putLog("2000-01-01", "day", "ibsc", D, true); };
+  if(d.ibseat){ upd(c => { const k = d.ibseat, v = { ...(c[k] || {}) }; v.eat = !v.eat; if(!v.eat) delete v.sx; v.at = today(); c[k] = v; }); renderToday(); return; }
+  if(d.ibs && d.ibs.startsWith("ch")){ const k = d.ibs.slice(2), n = +d.n; upd(c => { const v = { ...(c[k] || {}) }; v.sx = v.sx === n ? undefined : n; c[k] = v; }); if(n >= 2) toast("Σταμάτα τη δοκιμή και στείλε μου μήνυμα. 💛"); renderToday(); return; }
+}, true);
+document.addEventListener("change", e => { const x = e.target; if(x.matches?.("#vToday [data-ibsnote]")) ibsPut(L => { L.note = x.value.trim(); }); });
 
 /* ---------------- boot ---------------- */
 const RECOVERY = /type=recovery/.test(location.hash);

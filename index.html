@@ -920,7 +920,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cisc5{display:inline-block;min-width:26px;padding:2px 6px;border-radius:7px;font-weight:800}
 #cliPage:not([data-sub=plirwmes]) #finSec{display:none}
 #cliPage:not([data-sub=cbte]) #cbteSec{display:none}
-#cliPage[data-sub=cbte] .plans,#cliPage[data-sub=cbte] .sect,#cliPage[data-sub=cbte] #cardSec,#cliPage[data-sub=cbte] #ptlSec,#cliPage[data-sub=cbte] #nbc,#cliPage[data-sub=cbte] #goalSec,#cliPage[data-sub=cbte] #chatSec,#cliPage[data-sub=cbte] #ciSec,#cliPage[data-sub=cbte] #finSec{display:none}
+#cliPage:not([data-sub=ibs]) #ibsSec{display:none}
+.mbadge{background:#E2272B;color:#fff;border-radius:999px;font-size:11.5px;font-weight:800;padding:1px 7px;margin-left:6px}
+.mh{max-width:860px}.mhbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.mhbar input{flex:1;min-width:180px;font:inherit;font-size:14.5px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.mhl{display:grid;gap:8px}.mhi{display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.mhi:hover{border-color:#E2272B}.mhi.new{border-color:#E2272B;background:#FFF5F6}.mhi .av{flex:none;width:42px;height:42px;border-radius:50%;background:#FBDCEA;color:#B3171B;display:grid;place-items:center;font-weight:800;font-size:15px}
+.mhi .tx{flex:1;min-width:0}.mhi .tx b{display:flex;gap:8px;align-items:center;font-size:15.5px}.mhi .tx span{display:block;color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}.mhi.new .tx span{color:var(--ink);font-weight:600}
+.mhi .rt{display:grid;justify-items:end;gap:4px;font-size:12px;color:var(--mute);white-space:nowrap}.mhi .rt i{font-style:normal;background:#E2272B;color:#fff;border-radius:999px;padding:1px 8px;font-weight:800;font-size:12px}
+#cliPage[data-sub=ibs] .plans,#cliPage[data-sub=ibs] .sect,#cliPage[data-sub=ibs] #cardSec,#cliPage[data-sub=ibs] #ptlSec,#cliPage[data-sub=ibs] #nbc,#cliPage[data-sub=ibs] #goalSec,#cliPage[data-sub=ibs] #chatSec,#cliPage[data-sub=ibs] #ciSec,#cliPage[data-sub=ibs] #finSec,#cliPage[data-sub=ibs] #cbteSec{display:none}
+.ibt td,.ibt th{text-align:center;padding:3px 4px;font-size:12px}.ibt td:first-child{text-align:left;white-space:nowrap;font-weight:700}.ibt td.bt{font-size:11px}
+.ibch{display:grid;gap:8px}.ibrow{display:grid;grid-template-columns:auto 1.2fr 1.3fr repeat(3,.8fr) auto 1.4fr auto;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px}.ibrow.cur{border-color:#639922;background:#F3F8EC}
+.ibrow input,.ibrow select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-width:0}.ibcur{font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:900px){.ibrow{grid-template-columns:1fr 1fr}}
+#cliPage[data-sub=cbte] .plans,#cliPage[data-sub=cbte] .sect,#cliPage[data-sub=cbte] #cardSec,#cliPage[data-sub=cbte] #ptlSec,#cliPage[data-sub=cbte] #nbc,#cliPage[data-sub=cbte] #goalSec,#cliPage[data-sub=cbte] #chatSec,#cliPage[data-sub=cbte] #ciSec,#cliPage[data-sub=cbte] #finSec,#cliPage[data-sub=cbte] #ibsSec{display:none}
 .cbmsg{font-size:13px;font-weight:700;color:#2E7D4F}.cbmsg.err{color:#B3261E}
 .cbpre{font:inherit;font-size:13.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .cbed{margin:8px 0 12px}.cbrow.off .ptsw span{opacity:.75}
@@ -1104,6 +1116,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
 
   <nav class="tabs" role="tablist" aria-label="Ενότητες">
     <button class="tab" role="tab" id="tHome" aria-selected="true" aria-controls="vHome" type="button"><span class="ti" aria-hidden="true">🏠</span>Αρχική <span class="k" id="kHome"></span></button>
+    <button class="tab" role="tab" id="tMsg" aria-selected="false" aria-controls="vMsg" type="button"><span class="ti" aria-hidden="true">💬</span>Μηνύματα<span class="mbadge" id="msgBadge" hidden></span></button>
     <button class="tab" role="tab" id="tRec" aria-selected="false" aria-controls="vRec" type="button"><span class="ti" aria-hidden="true">🍲</span>Συνταγές <span class="k" id="kRec"></span></button>
     <button class="tab" role="tab" id="tCli" aria-selected="false" aria-controls="vCli" type="button"><span class="ti" aria-hidden="true">👤</span>Πελάτες <span class="k" id="kCli"></span></button>
     <button class="tab" role="tab" id="tMeal" aria-selected="false" aria-controls="vMeal" type="button"><span class="ti" aria-hidden="true">🥗</span>Γεύματα <span class="k" id="kMeal"></span></button>
@@ -1227,6 +1240,7 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
   </div>
 
   <div id="vFin" role="tabpanel" aria-labelledby="tFin" hidden></div>
+  <div id="vMsg" role="tabpanel" aria-labelledby="tMsg" hidden></div>
   <div id="vOd" role="tabpanel" aria-labelledby="tOd" hidden>
     <section class="odw">
       <div class="odh"><div><b>Οδηγός διατροφής για τον πελάτη</b><span>3 σελίδες A4: Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το διατροφικό μου πλάνο</span></div>
@@ -1246,6 +1260,15 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
         <figure><img alt="Σελίδα ημέρας" src="/_blob/44726ebb1ab3737fea821b39ee8ca4ef"><figcaption>Σελίδα ημέρας (× 7)</figcaption></figure>
       </div>
       <p class="hint" id="odMsg2"></p>
+    </section>
+    <section class="odw" id="odIbs">
+      <div class="odh" style="border:0"><div><b>🌿 IBS · low FODMAP (Monash)</b><span>Ο οδηγός σου και 2 φυλλάδια για πελάτες με ΣΕΕ</span></div></div>
+      <div class="odh" style="border-top:1px solid var(--line);background:#EEF2FB;border-radius:12px;padding:10px 12px"><div><b>📖 Ο οδηγός μου: IBS στην εφαρμογή (μόνο για μένα)</b><span>1 σελίδα: ρύθμιση, δοκιμές, τι κοιτάω, προσοχές, πότε στον γιατρό</span></div>
+          <div class="odb"><a class="btn" href="p/handouts/ibs-odigos.pdf" download="Ο οδηγός μου: IBS στην εφαρμογή (μόνο για μένα) - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-odigos.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
+      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🌿 Το ημερολόγιο του εντέρου μου</b><span>1 σελίδα: τα 3 βήματα, τι γράφω κάθε μέρα, κλίμακα Bristol, πότε στον γιατρό</span></div>
+          <div class="odb"><a class="btn" href="p/handouts/ibs-imerologio.pdf" download="Το ημερολόγιο του εντέρου μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-imerologio.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/ibs-imerologio.pdf" data-odname="Το ημερολόγιο του εντέρου μου">📤 Στείλε σε πελάτη</button></div></div>
+      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🧪 Οι δοκιμές επανεισαγωγής</b><span>1 σελίδα: κανόνες, πίνακας δοκιμών με κενά για ποσότητες, τι σημαίνει το αποτέλεσμα</span></div>
+          <div class="odb"><a class="btn" href="p/handouts/ibs-epaneisagogi.pdf" download="Οι δοκιμές επανεισαγωγής - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-epaneisagogi.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/ibs-epaneisagogi.pdf" data-odname="Οι δοκιμές επανεισαγωγής">📤 Στείλε σε πελάτη</button></div></div>
     </section>
     <section class="odw" id="odCbte">
       <div class="odh" style="border:0"><div><b>🧠 CBT-E</b><span>Ο οδηγός σου για τα εργαλεία και 14 φυλλάδια για τους πελάτες (ένα για κάθε εργαλείο)</span></div></div>
@@ -1657,7 +1680,7 @@ function showTab(which){
     meal: ["#tMeal","#vMeal","Γεύματα","Έτοιμα γεύματα από τρόφιμα, συνταγές και ελεύθερο κείμενο — μπαίνουν στο πλάνο με ένα κλικ"],
     tpl: ["#tTpl","#vTpl","Πλάνα","Έτοιμα πλάνα που βάζεις σε όποιον πελάτη θέλεις"],
     food: ["#tFood","#vFood","Τρόφιμα","Βασικά τρόφιμα, USDA και τα δικά σου — διατροφική αξία ανά 100 g"],
-    od: ["#tOd","#vOd","Handouts","Ο οδηγός διατροφής που δίνεις στους πελάτες σου"], fin: ["#tFin","#vFin","Έσοδα","Πληρωμές, οφειλές και το όριο Kleinunternehmer"] };
+    od: ["#tOd","#vOd","Handouts","Ο οδηγός διατροφής που δίνεις στους πελάτες σου"], fin: ["#tFin","#vFin","Έσοδα","Πληρωμές, οφειλές και το όριο Kleinunternehmer"], msg: ["#tMsg","#vMsg","Μηνύματα","Όλες οι συζητήσεις με τους πελάτες σου, σε ένα σημείο"] };
   for(const k in T){ $(T[k][0]).setAttribute("aria-selected", k === which); $(T[k][1]).hidden = k !== which; }
   $("#pgT").textContent = T[which][2]; $("#pgP").textContent = T[which][3];
   if(which === "food") renderFoodTab();
@@ -1666,18 +1689,19 @@ function showTab(which){
   if(which === "en") renderEn();
   if(which === "home") renderHome(true);
   if(which === "fin") renderFin();
+  if(which === "msg") renderMsgHub();
   if(which !== "cli" || !openClient) setRoute(RT[which]);
   bkShow();
 }
 /* addresses in the browser bar (#/pelates, #/syntages …) so back/forward and bookmarks work */
-const RT = { fin: "esoda", home: "arxiki", rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
+const RT = { msg: "inbox", fin: "esoda", home: "arxiki", rec: "syntages", cli: "pelates", meal: "geumata", tpl: "plana", en: "energeia", food: "trofima", od: "odigies" };
 let routing = false, cSub = "plans";
 /* clients appear in the address bar only as a scrambled code (never the name): 64-bit FNV hash of id + account id */
 let RSALT = "";
 const saltP = (async () => { try{ const r = await window.__sb?.auth.getSession(); RSALT = r?.data?.session?.user?.id || ""; }catch(_){} })();
 function cTok(id){ let h = 0xcbf29ce484222325n; const P = 0x100000001b3n, M = (1n << 64n) - 1n; for(const ch of new TextEncoder().encode(RSALT + "|" + id)){ h ^= BigInt(ch); h = (h * P) & M; } return h.toString(36).padStart(13, "0"); }
 const cByTok = t => clients.find(c => cTok(c.id) === t)?.id;
-const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["plirwmes", "💶", "Πληρωμές"], ["cbte", "🧠", "CBT-E"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
+const CSUB = [["plans", "📋", "Πλάνα"], ["stoxoi", "🎯", "Στόχοι SMART"], ["checkins", "✅", "Check-ins"], ["plirwmes", "💶", "Πληρωμές"], ["cbte", "🧠", "CBT-E"], ["ibs", "🌿", "IBS"], ["minimata", "💬", "Μηνύματα"], ["kartela", "🗂️", "Καρτέλα & ιστορικό"], ["efarmogi", "📱", "Εφαρμογή & καταγραφές"]];
 function applySub(){
   const page = $("#cliPage"); if(!page || page.hidden) return;
   page.dataset.sub = cSub;
@@ -1706,6 +1730,7 @@ $("#tMeal").addEventListener("click", () => showTab("meal"));
 $("#tEn").addEventListener("click", () => showTab("en"));
 $("#tOd").addEventListener("click", () => showTab("od"));
 $("#tFin").addEventListener("click", () => { if(openClient) backToList(); showTab("fin"); });
+$("#tMsg").addEventListener("click", () => { if(openClient) backToList(); showTab("msg"); });
 $("#vOd").addEventListener("click", async e => {
   const b = e.target.closest("[data-oddl]"); if(!b) return; const msg = $("#odMsg2"); b.disabled = true; msg.textContent = "Ετοιμάζεται…";
   try{ const blob = await (await fetch("/_blob/" + b.dataset.oddl)).blob(), fn = b.dataset.odfn;
@@ -5275,6 +5300,87 @@ document.addEventListener("click", async e => {
 { const _cbRCP = renderClientPage; renderClientPage = function(){ _cbRCP(); cbDecorate(); }; }
 { const _cbPD = ptlDecorate; ptlDecorate = function(){ _cbPD(); cbDecorate(); }; }
 document.addEventListener("click", e => { if(e.target.closest('[data-csub="cbte"]')) setTimeout(() => { cbV.t = 0; cbDecorate(); }, 0); });
+/* ---------- IBS / low-FODMAP (Monash): ρύθμιση ανά πελάτη + ημερολόγιο του πελάτη ---------- */
+const IBS_G = [["Φρουκτόζη", "π.χ. μέλι ή μάνγκο"], ["Λακτόζη", "π.χ. γάλα ή γιαούρτι"], ["Σορβιτόλη", "π.χ. αβοκάντο ή βατόμουρα"], ["Μαννιτόλη", "π.χ. μανιτάρια ή κουνουπίδι"], ["Φρουκτάνες · σιτάρι", "π.χ. ψωμί σίτου"], ["Φρουκτάνες · κρεμμύδι", "π.χ. κρεμμύδι"], ["Φρουκτάνες · σκόρδο", "π.χ. σκόρδο"], ["GOS", "π.χ. φακές ή ρεβίθια"]];
+const IBS_SXA = [["tot", "Συνολικά"], ["pain", "Πόνος"], ["bloat", "Φούσκωμα"], ["gas", "Αέρια"], ["naus", "Ναυτία"], ["stress", "Άγχος"]];
+const IBS_RES = [["", "— αποτέλεσμα —"], ["ok", "✅ Καμία ενόχληση: ελεύθερα"], ["mod", "🟡 Ήπια/μέτρια: λίγο, πιο σπάνια"], ["no", "⛔ Έντονα: περιορισμός, ξανά αργότερα"]];
+let ibV = { cid: null, logs: null, t: 0, msg: "" };
+const ibCfg = () => ({ on: false, phase: 1, since: "", ch: [], cur: "", ...(ptl.feat?.ibs || {}) });
+async function ibSave(fn){
+  const sb = ptlSb(); if(!sb || !ptl.feat || ptl.cid !== openClient) return;
+  const c = JSON.parse(JSON.stringify(ibCfg())); fn(c); ptl.feat = { ...ptl.feat, ibs: c };
+  const { error } = await sb.from("portal_settings").upsert({ client_id: ptl.cid, features: ptl.feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
+  ibV.msg = error ? "⚠️ Δεν αποθηκεύτηκε" : "✓ Αποθηκεύτηκε"; ibDecorate();
+}
+async function ibLoad(){
+  const sb = ptlSb(); if(!sb || !ptl.cli?.uid) return; const cid = openClient; ibV = { ...ibV, cid, logs: null, t: Date.now() };
+  const r = await sb.from("portal_logs").select("day,key,data").eq("uid", ptl.cli.uid).eq("kind", "day").like("key", "ibs%").limit(3000);
+  if(ibV.cid !== cid) return; ibV.logs = r.data || []; ibDecorate();
+}
+function ibDataHTML(C){
+  if(!ibV.logs) return `<div class="msg" style="display:block">…</div>`;
+  const T = cbToday(), days = [...Array(28).keys()].map(k => cbAdd(T, -27 + k)), M = new Map(ibV.logs.filter(x => x.key === "ibs").map(x => [x.day, x.data || {}]));
+  const col = v => v == null ? "" : ["#EAF3DE", "#FAEEDA", "#FBD9C4", "#F7C1C1"][v];
+  const cell = v => `<td style="background:${col(v)}">${v == null ? "·" : v}</td>`;
+  const filled = days.filter(d => M.has(d)).length;
+  let h = `<div class="cibox"><h4>📅 Ημερολόγιο 28 ημερών <span class="st ${filled >= 20 ? "ok" : "wt"}">${filled}/28 μέρες</span></h4><div class="citr"><table class="ibt"><tr><th></th>${days.map(d => `<th>${cbDS(d).split("/")[0]}</th>`).join("")}</tr>
+    ${IBS_SXA.map(([k, l]) => `<tr><td>${l}</td>${days.map(d => { const x = M.get(d); return cell(k === "stress" ? x?.stress : x?.s?.[k]); }).join("")}</tr>`).join("")}
+    <tr><td>Κενώσεις (τύπος)</td>${days.map(d => `<td class="bt">${(M.get(d)?.st || []).join(" ")}</td>`).join("")}</tr></table></div>
+    <p class="gsmtip">0 = καθόλου · 1 = λίγο · 2 = μέτρια · 3 = πολύ · Κενώσεις: κλίμακα Bristol 1–7 (3–5 = φυσιολογικό).</p>
+    ${(() => { const N = days.filter(d => M.get(d)?.note).slice(-8).reverse(); return N.length ? `<div class="cia">${N.map(d => `<span>${cbDS(d)}</span><b>${esc(M.get(d).note)}</b>`).join("")}</div>` : ""; })()}</div>`;
+  const R = (ibV.logs.find(x => x.key === "ibsc" && x.day === "2000-01-01")?.data || {}).r || {};
+  const chs = (C.ch || []).filter(x => R[x.id]);
+  if(chs.length) h += `<div class="cibox"><h4>🧪 Τι κατέγραψε στις δοκιμές</h4><div class="citr"><table><tr><th>Δοκιμή</th><th>Μέρα 1</th><th>Μέρα 2</th><th>Μέρα 3</th></tr>${chs.map(x => `<tr><td><b>${esc(x.food || "")}</b> <small>${esc(x.g)}</small></td>${[1, 2, 3].map(n => { const d = R[x.id][n]; return d?.eat ? `<td style="background:${col(d.sx)}">✓ ${d.sx != null ? ["καθόλου", "λίγο", "μέτρια", "πολύ"][d.sx] : "χωρίς βαθμό"}</td>` : "<td>—</td>"; }).join("")}</tr>`).join("")}</table></div></div>`;
+  return h;
+}
+function ibHTML(c){
+  if(!(ptl.cid === c.id && ptl.cli)) return `<div class="pthd"><h3>🌿 IBS · low FODMAP</h3></div><p class="gsmtip">Ανοίγει όταν ο πελάτης μπει στην εφαρμογή.</p>`;
+  if(!ptl.feat) return `<div class="msg" style="display:block">…</div>`;
+  const C = ibCfg();
+  let h = `<div class="pthd"><h3>🌿 IBS · low FODMAP (Monash)</h3><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="cbmsg">${esc(ibV.msg)}</span><a class="cbch" style="text-decoration:none" href="p/handouts/ibs-odigos.pdf" target="_blank" rel="noopener">📖 Ο οδηγός μου</a><button type="button" class="cbch" data-ibodg>📄 Φυλλάδια</button></div></div>
+    <div class="kd kd-teal ptg"><div class="cbrow${C.on ? "" : " off"}"><label class="ptsw"><span>Ημερολόγιο IBS στην εφαρμογή<i>Συμπτώματα, κενώσεις (Bristol), άγχος, δοκιμές επανεισαγωγής</i></span><input type="checkbox" role="switch" data-ibon ${C.on ? "checked" : ""} aria-label="Ημερολόγιο IBS"></label></div>
+    ${C.on ? `<div class="cbhow" style="align-items:center">${[1, 2, 3].map(n => `<button type="button" class="cbch" data-ibph="${n}" aria-pressed="${+C.phase === n}">${["", "Βήμα 1 · Low FODMAP", "Βήμα 2 · Επανεισαγωγή", "Βήμα 3 · Προσωπικό μενού"][n]}</button>`).join("")}<label class="cbdue">από <input type="date" data-ibsince value="${esc(C.since || "")}"></label></div>` : ""}</div>`;
+  if(C.on){
+    h += `<div class="cibox"><h4>🧪 Δοκιμές επανεισαγωγής (Βήμα 2) <button class="btn sm" type="button" data-ibadd style="margin-left:auto">+ Δοκιμή</button></h4>
+      <p class="gsmtip" style="margin-top:0">Μία ομάδα τη φορά · 3 μέρες με αυξανόμενη ποσότητα · 2–3 μέρες διάλειμμα. Ο πελάτης βλέπει στο «Σήμερα» την <b>τρέχουσα</b> δοκιμή από την ημερομηνία έναρξης.</p>
+      ${(C.ch || []).length ? `<div class="ibch">${C.ch.map(x => `<div class="ibrow${C.cur === x.id ? " cur" : ""}">
+        <label class="ibcur"><input type="radio" name="ibcur" data-ibcur="${x.id}" ${C.cur === x.id ? "checked" : ""}> τρέχουσα</label>
+        <select data-ibf="g" data-id="${x.id}">${IBS_G.map(([g]) => `<option${x.g === g ? " selected" : ""}>${g}</option>`).join("")}</select>
+        <input data-ibf="food" data-id="${x.id}" value="${esc(x.food || "")}" placeholder="${esc((IBS_G.find(g => g[0] === x.g) || IBS_G[0])[1])}">
+        <input data-ibf="d1" data-id="${x.id}" value="${esc(x.d1 || "")}" placeholder="Μέρα 1"><input data-ibf="d2" data-id="${x.id}" value="${esc(x.d2 || "")}" placeholder="Μέρα 2"><input data-ibf="d3" data-id="${x.id}" value="${esc(x.d3 || "")}" placeholder="Μέρα 3">
+        <input type="date" data-ibf="start" data-id="${x.id}" value="${esc(x.start || "")}" title="Έναρξη">
+        <select data-ibf="res" data-id="${x.id}">${IBS_RES.map(([v, l]) => `<option value="${v}"${(x.res || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <button class="ptx" type="button" data-ibdel="${x.id}" aria-label="Διαγραφή">✕</button></div>`).join("")}</div>` : `<p class="gsmtip">Καμία δοκιμή ακόμη.</p>`}
+      <p class="gsmtip">Τις ποσότητες τις γράφεις εσύ (π.χ. «1 κ.γ. μέλι» → «2 κ.γ.» → «1 κ.σ.»), με βάση την εφαρμογή Monash. Το αποτέλεσμα που διαλέγεις το βλέπει ο πελάτης στο «Τι έχω βρει».</p></div>`;
+    h += `<div class="ptfh" style="margin-top:14px"><b>Τι καταγράφει ο πελάτης</b><button class="lk" type="button" data-ibre>↻ Ανανέωση</button></div>` + ibDataHTML(C);
+  }
+  return h;
+}
+function ibDecorate(){
+  if(!openClient) return; const page = $("#cliPage"); if(!page || page.hidden) return; const c = clients.find(x => x.id === openClient); if(!c) return;
+  let sec = $("#ibsSec"); if(!sec){ sec = document.createElement("section"); sec.id = "ibsSec"; sec.className = "ptl"; ($("#cbteSec") || $("#ciSec") || $("#cardSec") || $("#cmsg"))?.after(sec); }
+  if(cSub !== "ibs") return;
+  const y = scrollY; sec.innerHTML = ibHTML(c); scrollTo(0, y);
+  if(ptl.cid === openClient && ptl.cli && ibCfg().on && (ibV.cid !== openClient || Date.now() - (ibV.t || 0) > 15000)){ ibV.cid = openClient; ibV.t = Date.now(); ibLoad(); }
+}
+document.addEventListener("change", e => {
+  const x = e.target; if(!x.closest?.("#ibsSec")) return;
+  if(x.dataset.ibon != null) return ibSave(c => { c.on = x.checked; if(x.checked && !c.since) c.since = cbToday(); });
+  if(x.dataset.ibsince != null) return ibSave(c => { c.since = x.value; });
+  if(x.dataset.ibcur) return ibSave(c => { c.cur = x.dataset.ibcur; });
+  if(x.dataset.ibf) return ibSave(c => { const r = c.ch.find(z => z.id === x.dataset.id); if(r){ r[x.dataset.ibf] = x.value; if(!x.value) delete r[x.dataset.ibf]; } });
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("#ibsSec button"); if(!b) return; const d = b.dataset;
+  if(d.ibph) return ibSave(c => { c.phase = +d.ibph; c.since = cbToday(); });
+  if(d.ibadd != null){ const used = new Set((ibCfg().ch || []).map(x => x.g)); const g = (IBS_G.find(x => !used.has(x[0])) || IBS_G[0])[0]; return ibSave(c => { const id = "c" + Date.now().toString(36); c.ch = [...(c.ch || []), { id, g }]; if(!c.cur) c.cur = id; }); }
+  if(d.ibdel){ if(!confirm("Να διαγραφεί η δοκιμή;")) return; return ibSave(c => { c.ch = c.ch.filter(z => z.id !== d.ibdel); if(c.cur === d.ibdel) c.cur = ""; }); }
+  if(d.ibre != null){ ibV.t = 0; ibDecorate(); return; }
+  if(d.ibodg != null){ showTab("od"); setTimeout(() => $("#odIbs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return; }
+});
+{ const _ibRCP = renderClientPage; renderClientPage = function(){ _ibRCP(); ibDecorate(); }; }
+{ const _ibPD = ptlDecorate; ptlDecorate = function(){ _ibPD(); ibDecorate(); }; }
+document.addEventListener("click", e => { if(e.target.closest('[data-csub="ibs"]')) setTimeout(() => { ibV.t = 0; ibDecorate(); }, 0); });
 /* ---------- CRM: ετικέτες, κατάσταση, χρέωση & πληρωμές (στο card.crm), λίστα πελατών ως πίνακας ---------- */
 const CRM_ST = { active: "🟢 Ενεργός", paused: "⏸️ Σε παύση", done: "🏁 Ολοκλήρωσε" };
 const CRM_MODEL = { session: "ανά συνεδρία", month: "τον μήνα", package: "πακέτο" };
@@ -5429,8 +5535,8 @@ document.addEventListener("submit", async e => { const f = e.target.closest("[da
     $("#ciDlg").close(); ciView.cid = null; ciDecorate();
   }catch(_){ alert("Δεν στάλθηκε. Δοκίμασε ξανά."); f.querySelector("button[type=submit]").disabled = false; } });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
-const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["fin", "💶", "Έσοδα", "Πληρωμές & Kleinunternehmer"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
-const HM_TAB = { fin: "#tFin", cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
+const HM_NAV = [["cli", "👤", "Πελάτες", "Φάκελοι, πλάνα, μηνύματα"], ["msg", "💬", "Μηνύματα", "Όλες οι συζητήσεις"], ["fin", "💶", "Έσοδα", "Πληρωμές & Kleinunternehmer"], ["rec", "🍲", "Συνταγές", "Η βιβλιοθήκη σου"], ["meal", "🥗", "Γεύματα", "Έτοιμα γεύματα"], ["tpl", "📋", "Πλάνα", "Πρότυπα πλάνων"], ["en", "🔥", "Υπολογιστής ενέργειας", "BMR, PAL, στόχος"], ["food", "🥕", "Τρόφιμα", "USDA και δικά σου"], ["od", "📄", "Handouts", "Οδηγοί για πελάτες"]];
+const HM_TAB = { msg: "#tMsg", fin: "#tFin", cli: "#tCli", rec: "#tRec", meal: "#tMeal", tpl: "#tTpl", en: "#tEn", food: "#tFood", od: "#tOd" };
 let hm = { data: null, todos: null, busy: false, at: 0, edit: false }, navHidden;
 try{ navHidden = new Set(JSON.parse(localStorage.getItem("navHidden") || "[]")); }catch(_){ navHidden = new Set(); }
 function navApply(){ for(const [k, sel] of Object.entries(HM_TAB)){ const b = $(sel); if(b) b.hidden = navHidden.has(k) && b.getAttribute("aria-selected") !== "true"; } }
@@ -6000,6 +6106,39 @@ async function chPoll(){
   if(openClient && chUnread.get(openClient) && cSub === "minimata" && document.visibilityState === "visible") chLoad(openClient);
   else if(openClient) applySub();
 }
+/* ---------- κεντρικά μηνύματα: όλες οι συζητήσεις, ποιος έστειλε ---------- */
+let mhV = { list: null, f: "", only: false, err: "" };
+async function mhLoad(){
+  const sb = ptlSb(); if(!sb){ mhV.err = "Δεν υπάρχει σύνδεση με την εφαρμογή πελατών."; return renderMsgHub(); }
+  const { data, error } = await sb.from("portal_messages").select("client_id,from_admin,body,photo,created_at,read_at").order("created_at", { ascending: false }).limit(3000);
+  if(error){ mhV.err = "Δεν φόρτωσαν τα μηνύματα. Δοκίμασε ξανά."; return renderMsgHub(); }
+  const G = new Map(); for(const m of data || []){ const g = G.get(m.client_id) || { cid: m.client_id, last: m, n: 0, total: 0 }; if(!G.has(m.client_id)) G.set(m.client_id, g); g.total++; if(!m.from_admin && !m.read_at) g.n++; }
+  mhV.list = [...G.values()]; mhV.err = ""; renderMsgHub();
+}
+const mhWhen = t => { const d = new Date(t), n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  if(d.toDateString() === n.toDateString()) return d.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
+  if(d.toDateString() === y.toDateString()) return "χθες"; return `${d.getDate()}/${d.getMonth() + 1}`; };
+function renderMsgHub(){
+  const v = $("#vMsg"); if(!v) return;
+  if(mhV.list == null && !mhV.err){ v.innerHTML = `<div class="mh"><p class="hint">Φορτώνει…</p></div>`; mhLoad(); return; }
+  const q = norm(mhV.f), L = (mhV.list || []).map(g => ({ ...g, c: clients.find(c => c.id === g.cid), n: chUnread.get(g.cid) ?? g.n }))
+    .filter(g => (!mhV.only || g.n) && (!q || norm(g.c?.name || "").includes(q))).sort((a, b) => (b.n > 0) - (a.n > 0) || b.last.created_at.localeCompare(a.last.created_at));
+  const tot = [...chUnread.values()].reduce((a, b) => a + b, 0);
+  const ini = s => String(s || "?").trim().split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  const prev = m => (m.from_admin ? "Εσύ: " : "") + (m.photo && !m.body ? "📷 Φωτογραφία" : String(m.body || "").replace(/\s+/g, " ").slice(0, 120));
+  v.innerHTML = `<div class="mh"><div class="mhbar"><input type="search" data-mhf placeholder="Αναζήτηση πελάτη" value="${esc(mhV.f)}"><button type="button" class="cbch" data-mhonly aria-pressed="${mhV.only}">Μόνο αδιάβαστα${tot ? ` (${tot})` : ""}</button><button type="button" class="cbch" data-mhre>↻ Ανανέωση</button></div>
+    ${mhV.err ? `<div class="msg" style="display:block">${esc(mhV.err)}</div>` : ""}
+    ${L.length ? `<div class="mhl">${L.map(g => `<button type="button" class="mhi${g.n ? " new" : ""}" data-mhopen="${esc(g.cid)}"><span class="av">${esc(ini(g.c?.name))}</span><span class="tx"><b>${esc(g.c?.name || "Πελάτης")}</b><span>${esc(prev(g.last))}</span></span><span class="rt">${esc(mhWhen(g.last.created_at))}${g.n ? `<i>${g.n} νέα</i>` : ""}</span></button>`).join("")}</div>`
+      : `<p class="hint">${mhV.only ? "Δεν έχεις αδιάβαστα μηνύματα. 🎉" : "Δεν υπάρχουν ακόμη μηνύματα."}</p>`}</div>`;
+}
+function mhBadge(){ const tot = [...chUnread.values()].reduce((a, b) => a + b, 0), b = $("#msgBadge"); if(b){ b.hidden = !tot; b.textContent = tot; } }
+document.addEventListener("input", e => { if(e.target.matches?.("[data-mhf]")){ mhV.f = e.target.value; const p = e.target.selectionStart; renderMsgHub(); const i = $("#vMsg [data-mhf]"); i.focus(); i.setSelectionRange(p, p); } });
+document.addEventListener("click", e => { const b = e.target.closest("#vMsg button"); if(!b) return;
+  if(b.dataset.mhonly != null){ mhV.only = !mhV.only; renderMsgHub(); return; }
+  if(b.dataset.mhre != null){ mhV.list = null; renderMsgHub(); return; }
+  if(b.dataset.mhopen){ const id = b.dataset.mhopen; if(!clients.find(c => c.id === id)) return alert("Ο φάκελος αυτού του πελάτη δεν βρέθηκε."); mhV.list = null; showTab("cli"); showClient(id); cSub = "minimata"; applySub(); setRoute("pelates/" + cTok(id) + "/minimata"); try{ chDecorate(); }catch(_){} }
+});
+{ const _mhPoll = chPoll; chPoll = async function(){ await _mhPoll(); mhBadge(); if(!$("#vMsg").hidden && mhV.list){ mhLoad(); } }; }
 function chDecorateList(){ document.querySelectorAll("#folders .folder").forEach(f => { const n = chUnread.get(f.dataset.id); let b = f.querySelector(".chdot"); if(n){ if(!b){ b = document.createElement("span"); b.className = "chdot"; f.appendChild(b); } b.textContent = n; b.title = `${n} νέα μηνύματα`; } else b?.remove(); }); }
 async function chLoad(cid){
   const sb = ptlSb(); if(!sb) return;
