@@ -288,6 +288,22 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .ctalt{margin:0 0 10px;padding-left:20px;line-height:1.7}
 .cthwb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cthwb.done{background:var(--ok-soft);border-color:transparent}.cthwb p{margin:4px 0;font-size:14px}.cthwb small{color:var(--mute)}.cthwb textarea{min-height:50px;margin-top:6px}
 .ctwin{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}.ctwin span{flex:1}.ctwin button{border:0;background:none;color:var(--mute)}
+.wks{display:grid;grid-template-columns:22px repeat(7,1fr) 22px;gap:2px;align-items:center;margin:4px 0 10px}.wkn{border:0;background:none;color:var(--mute);font-size:22px;padding:0;height:44px}
+.wkd{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:2px 0;color:var(--mute)}.wkd small{font-size:11px;font-weight:600}
+.wkd .wr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--red) var(--p),var(--red-soft) 0)}.wkd .wr span{width:29px;height:29px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--ink)}
+.wkd.on .wr span{background:var(--red);color:#fff}.wkd.td small{color:var(--red)}
+.wkc{display:flex;justify-content:space-between;align-items:center;margin:-4px 2px 10px;font-size:14px}
+.nx{background:var(--red);color:#fff;border-radius:22px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:0 6px 18px rgba(237,34,36,.22)}.nx small{font-size:11.5px;font-weight:700;letter-spacing:.07em;opacity:.88}
+.nx h3{margin:3px 0 2px;font-size:19px;line-height:1.25;color:#fff}.nx p{margin:2px 0 0;font-size:14px;opacity:.92}.nx.done{background:var(--ok);box-shadow:none}
+.nxl{border:0;background:none;color:#fff;opacity:.9;font-size:13.5px;padding:2px 0 10px;text-decoration:underline;text-underline-offset:3px}
+.nb{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}.nb button{border:0;border-radius:14px;padding:11px 4px;font-size:14px;font-weight:700;background:rgba(255,255,255,.2);color:#fff}.nb button.p{background:#fff;color:var(--red-ink)}
+.qts{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:12px}
+.qt{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:10px 4px 8px;display:grid;justify-items:center;gap:2px;color:var(--ink)}.qt em{font-style:normal;font-size:22px;line-height:1.1}.qt b{font-size:13px}.qt span{font-size:11px;color:var(--mute)}
+.qt.sos{border-color:var(--red);background:#FFF5F6}.qt.sos b{color:var(--red-ink)}
+.qt .wb{display:flex;gap:2px}.qt .wb i{width:6px;height:12px;border-radius:2px;background:#85B7EB}.qt .wb i.e{background:#E6F1FB}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}.dayh b{font-size:16px}.dayh span{font-size:13px;color:var(--mute)}
+.meal.mini.pend .badge{background:var(--chip);color:var(--mute);font-size:16px}.meal.mini.nxt{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.hero .hmsg{padding:10px 12px}.hero .hmsg p{margin:2px 0 0}
 .qstrip{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px}.qstrip button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}.qstrip button.sos{border-color:#E2272B;color:#B3171B;background:#FFF5F6}
 .tsec{overflow-x:auto;scrollbar-width:none}.tsec button{min-width:62px}.tsec::-webkit-scrollbar{display:none}
 .ibsph{background:#EAF3DE;border-radius:12px;padding:8px 12px;margin-bottom:6px}.ibsph b{display:block;color:#3B6D11;font-size:14px}.ibsph span{font-size:13px;color:var(--sub)}
@@ -940,15 +956,13 @@ function heroHTML(){
   const msg = (F.home?.msg || HOME?.msg || "Καλώς ήρθες! Μικρά βήματα, κάθε μέρα. Είμαι εδώ αν με χρειαστείς 💛").trim();
   const ap = F.home?.appt ? new Date(F.home.appt) : null, apOk = ap && !isNaN(ap) && ap.getTime() > Date.now() - 3600e3;
   return `<div class="hero"><div class="hi"><img class="ph" src="klarita.jpg" alt="Κλαρίτα Καλέμι"><div><h2>${hi}${fn ? `, ${esc(fn)}` : ""}!</h2><p class="dt">${esc(dLong(today()))}</p></div></div>
-    <div class="hmsg"><small>Η Κλαρίτα σού λέει</small><p>${esc(msg)}</p></div>
+    <div class="hmsg"><small>💛 Η Κλαρίτα</small><p>${esc(msg)}</p></div>
     ${apOk ? `<div class="apt">${ico.cal}<div><b>Επόμενο ραντεβού: ${esc(ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }))}</b>${F.home?.where ? `<small>${esc(F.home.where)}</small>` : ""}</div></div>` : ""}</div>`;
 }
 function renderToday(){
   const p = planFor(cur), d = p ? p.days[pIdx(p, cur)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
-  let h = (cur === today() ? heroHTML() + ciCardsHTML() + lsCardsHTML() : "") + `<div class="daynav"><button class="round" type="button" data-day="-1" aria-label="Προηγούμενη μέρα">${ico.l}</button>
-    <div class="d"><b>${isT ? "Σήμερα" : esc(dLong(cur))}</b><small>${isT ? esc(dLong(cur)) : `<button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button>`}</small></div>
-    <button class="round" type="button" data-day="1" aria-label="Επόμενη μέρα">${ico.r}</button></div><div class="saved"></div>`;
+  let h = (cur === today() ? heroHTML() : "") + weekHTML() + (cur === today() ? ciCardsHTML() + lsCardsHTML() : "") + `<div class="saved"></div>`;
   { const nf = myFiles().filter(m => !m.read_at); if(nf.length) h += `<div class="card fnew"><b>📎 Η Klarita σού έστειλε ${nf.length === 1 ? "ένα αρχείο" : nf.length + " αρχεία"}</b><div class="flist" style="margin-top:10px">${nf.map(fileChip).join("")}</div></div>`; }
   if(F.intake && !intake.at) h += `<div class="card" style="border-color:var(--red)"><b>Συμπλήρωσε το ιστορικό σου</b><p class="small muted" style="margin:4px 0 10px">Περίπου 15 λεπτά — βοηθά την Klarita να προσαρμόσει το πλάνο σε σένα. Μπορείς να σταματήσεις και να συνεχίσεις αργότερα.</p><button class="btn sm" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Ξεκίνα"}</button></div>`;
   if(fut){
@@ -959,23 +973,20 @@ function renderToday(){
     $("#vToday").innerHTML = h; fillImgs($("#vToday")); return;
   }
   const dy = getLog(cur, "day") || {}, w = dy.water || 0;
-  /* overview: one glance, what is done and what is left */
-  if(F.meals && meals.length){
-    const done = meals.filter(m => getLog(cur, "meal", m)?.s).length;
-    h += `<div class="card ov"><div class="ovh"><b>${done === meals.length ? "Όλα τα γεύματα καταγράφηκαν!" : `${done} από ${meals.length} γεύματα καταγράφηκαν`}</b>${F.day ? `<span>💧 ${w}</span>` : ""}</div>
-      <div class="ovm">${meals.map(m => { const s = getLog(cur, "meal", m)?.s; return `<button type="button" class="ovp ${s || "no"}" data-jump="${esc(m)}"><i>${s ? ST_I[s][0] : mealEmo(m)}</i><span>${esc(m)}</span></button>`; }).join("")}</div></div>`;
-  }
-  h += goalsHTML(dy) + toolStripHTML();
+  if(F.meals && meals.length) h += nextMealHTML(meals, d, p);
+  h += quickTilesHTML(dy) + goalsHTML(dy);
   const tabs = [["meals", ico.plate, "Γεύματα", F.meals || F.photos], ["day", ico.sun, "Η μέρα μου", F.day], ["ex", ico.walk, "Κίνηση", F.ex], ["cbt", ico.cloud, "Σκέψεις", F.cbt], ["cbted", ico.note, "Ημερολόγιο", ctOn("dia")], ["tools", "🧠", "Εργαλεία", ctAny()], ["ibs", "🌿", "Έντερο", ibsOn()]].filter(t => t[3]);
   if(!tabs.some(t => t[0] === tsec)) tsec = tabs[0]?.[0];
   if(tabs.length > 1) h += `<div class="tsec" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" data-tsec="${k}" aria-selected="${k === tsec}"><span>${i}</span>${l}</button>`).join("")}</div>`;
   if(tsec === "meals"){
+    if(F.meals && meals.length){ const dn = meals.filter(m => getLog(cur, "meal", m)?.s).length; h += `<div class="dayh"><b>Η μέρα μου</b><span>${dn} από ${meals.length} γεύματα</span></div>`; }
     if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
     if(!p) h += `<div class="card empty">Δεν υπάρχει πλάνο για αυτή τη μέρα.<br><span class="small">Μπορείς παρ' όλα αυτά να γράψεις τι έφαγες και πώς ήταν η μέρα σου.</span></div>`;
     for(const m of meals){
-      const ml = d.meals[m], lg = getLog(cur, "meal", m), s = lg?.s, small = s && !(s === "swap" && !lg.sw?.length) && !mOpen.has(cur + "|" + m);
+      const ml = d.meals[m], lg = getLog(cur, "meal", m), s = lg?.s, small = !(s === "swap" && !lg.sw?.length) && !mOpen.has(cur + "|" + m);
       if(small){
-        const nph = lg.photos?.length || 0;
+        const nph = lg?.photos?.length || 0;
+        if(!s){ h += `<article class="card meal mini pend${m === NEXT_M ? " nxt" : ""}" id="m-${esc(m)}"><button type="button" class="mrow" data-mopen="${esc(m)}"><span class="badge pend">○</span><span class="mt"><b>${mTag(m)}</b><small>${esc(mealSub(ml))}</small></span><span class="ed">Δες</span></button></article>`; continue; }
         h += `<article class="card meal mini ${s}" id="m-${esc(m)}"><button type="button" class="mrow" data-mopen="${esc(m)}"><span class="badge ${s}">${ST_I[s][0]}</span><span class="mt"><b>${mTag(m)}</b><small>${ST_I[s][1]}${s === "swap" ? ": " + esc(lg.sw.map(x => x.lbl).join(", ")) : ""}${nph ? ` · 📷 ${nph}` : ""}${lg.note ? " · 📝" : ""}</small></span><span class="ed">Αλλαγή</span></button></article>`;
         continue;
       }
@@ -987,7 +998,7 @@ function renderToday(){
           <button type="button" data-s="skip" data-k="${esc(m)}" aria-pressed="${s === "skip"}"><span>✕</span>Παρέλειψα</button></div>
         ${s === "swap" ? swapList(cur, m, lg) : ""}` : ""}
         ${F.photos ? extrasHTML(m, lg) : ""}
-        ${s && mOpen.has(cur + "|" + m) ? `<button class="btn sm ghost block" type="button" data-mclose="${esc(m)}" style="margin-top:10px">Έτοιμο ✓</button>` : ""}
+        ${mOpen.has(cur + "|" + m) ? `<button class="btn sm ghost block" type="button" data-mclose="${esc(m)}" style="margin-top:10px">${s ? "Έτοιμο ✓" : "Κλείσιμο"}</button>` : ""}
         ${lg && (s || lg.note || lg.photos?.length || lg.sw?.length) ? `<button class="link danger mdel" type="button" data-mdel="${esc(m)}">Διαγραφή καταγραφής</button>` : ""}</article>`;
     }
     const ex = getLog(cur, "meal", EXTRA);
@@ -1502,6 +1513,35 @@ function ctTimes(){ return (CT.reg.who === "client" ? ctG(CT0, "cbter-t").times 
 function ctHwOpen(){ const D = ctG(CT0, "cbteh").d || {}; return (CT.hw || []).filter(h => !D[h.id]); }
 /* η κάρτα στο «Σήμερα» */
 /* μικρή γραμμή συντομεύσεων: τα εργαλεία μένουν στις δικές τους καρτέλες, τα γεύματα μένουν μπροστά */
+/* ---------- νέα «Σήμερα»: εβδομάδα, επόμενο γεύμα, γρήγορα πλακίδια (μόνο ό,τι έχει ανοίξει η Κλαρίτα) ---------- */
+let NEXT_M = null;
+const mealSub = ml => ml?.name || (ml?.items || []).map(it => { const q = String(it.lbl || "").match(QTY_RE); return q ? q[2] : it.lbl; }).filter(Boolean).slice(0, 2).join(", ");
+function dayPct(dd){ const p = planFor(dd); if(!p || !F.meals) return null; const d = p.days?.[pIdx(p, dd)]; const M = (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }); if(!M.length) return null; return M.filter(m => getLog(dd, "meal", m)?.s).length / M.length; }
+function weekHTML(){
+  const mon = monOf(cur), L = ["Δ", "Τ", "Τ", "Π", "Π", "Σ", "Κ"], T = today();
+  return `<div class="wks"><button type="button" class="wkn" data-gday="${addD(mon, -7)}" aria-label="Προηγούμενη εβδομάδα">‹</button>${[0, 1, 2, 3, 4, 5, 6].map(i => { const dd = addD(mon, i), pc = dd > T ? null : dayPct(dd);
+    return `<button type="button" class="wkd${dd === cur ? " on" : ""}${dd === T ? " td" : ""}" data-gday="${dd}" aria-label="${esc(dLong(dd))}"><small>${L[i]}</small><span class="wr" style="--p:${pc == null ? 0 : Math.round(pc * 100)}%"><span>${+dd.slice(8)}</span></span></button>`; }).join("")}<button type="button" class="wkn" data-gday="${addD(mon, 7)}" aria-label="Επόμενη εβδομάδα">›</button></div>
+    ${cur !== T ? `<div class="wkc"><b>${esc(dLong(cur))}</b><button class="link" type="button" data-day="0">Πήγαινε στο σήμερα</button></div>` : ""}`;
+}
+function nextMealHTML(meals, d, p){
+  NEXT_M = meals.find(m => !getLog(cur, "meal", m)?.s) || null;
+  if(!NEXT_M) return `<div class="nx done"><small>ΜΠΡΑΒΟ</small><h3>Όλα τα γεύματα καταγράφηκαν 🎉</h3><p>${cur === today() ? "Τα λέμε αύριο!" : "Η μέρα είναι πλήρης."}</p></div>`;
+  const ml = d.meals[NEXT_M], k = esc(NEXT_M);
+  return `<div class="nx"><small>${cur === today() ? "ΕΠΟΜΕΝΟ" : "ΔΕΝ ΚΑΤΑΓΡΑΦΗΚΕ"} · ${esc(NEXT_M.toUpperCase())}</small><h3>${mealEmo(NEXT_M)} ${esc(mealSub(ml) || NEXT_M)}</h3>
+    <button type="button" class="nxl" data-mopen="${k}">Δες τι έχει το πλάνο ›</button>
+    <div class="nb"><button type="button" class="p" data-s="ok" data-k="${k}">✓ Το έφαγα</button><button type="button" data-s="swap" data-k="${k}">⇄ Άλλαξα</button><button type="button" data-s="skip" data-k="${k}">✕ Όχι</button></div></div>`;
+}
+function quickTilesHTML(dy){
+  const t = [];
+  if(F.day){ const w = dy.water || 0; t.push(`<button type="button" class="qt" data-water="1"><em>💧</em><b>${w}/8</b><span class="wb">${Array.from({ length: 8 }, (_, i) => `<i class="${i < w ? "" : "e"}"></i>`).join("")}</span></button>`);
+    t.push(`<button type="button" class="qt" data-tsec="day"><em>${["😶", "😞", "🙁", "😐", "🙂", "😄"][dy.mood || 0]}</em><b>Διάθεση</b><span>${dy.mood ? "καταγράφηκε" : "πώς είσαι;"}</span></button>`); }
+  if(F.ex) t.push(`<button type="button" class="qt" data-tsec="ex"><em>🚶</em><b>Κίνηση</b><span>${dy.ex?.length || dy.steps ? "✓" : "σήμερα"}</span></button>`);
+  if(ctAny()){ const n = ctOn("hw") ? ctHwOpen().length : 0; t.push(`<button type="button" class="qt" data-tsec="tools"><em>🧠</em><b>Εργαλεία</b><span>${n ? `${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}` : "τα δικά μου"}</span></button>`); }
+  if(ibsOn()){ const L = getLog(cur, "day", "ibs"); t.push(`<button type="button" class="qt" data-tsec="ibs"><em>🌿</em><b>Έντερο</b><span>${L?.s && Object.keys(L.s).length ? "✓" : "σήμερα"}</span></button>`); }
+  if(ctOn("sos")) t.push(`<button type="button" class="qt sos" data-ct="sos"><em>🆘</em><b>Παρόρμηση</b><span>βοήθεια τώρα</span></button>`);
+  return t.length ? `<div class="qts">${t.join("")}</div>` : "";
+}
+document.addEventListener("click", e => { const b = e.target.closest("#vToday [data-gday]"); if(!b) return; e.stopPropagation(); cur = b.dataset.gday; renderToday(); scrollTo({ top: 0 }); }, true);
 function toolStripHTML(){
   const b = [];
   if(ctAny() && ctOn("hw")){ const n = ctHwOpen().length; if(n) b.push(`<button type="button" data-tsec="tools">📝 ${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}</button>`); }
