@@ -400,6 +400,8 @@ body{background:var(--bg)}
 .qp{background:var(--chip)!important;color:var(--ink)!important}
 .rec{border:1px solid var(--line)!important;background:#FCFAF9!important}.rec .rt small{color:var(--mute)!important}.rec .rch{color:var(--mute)!important}
 .pmn{color:var(--ink)!important;font-weight:600}
+.qt.qw{grid-column:span 2;grid-template-columns:34px 1fr 34px;align-items:center;justify-items:stretch;padding:8px 6px}.qwm{display:grid;justify-items:center;gap:2px}
+.qwb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;color:var(--ink);padding:0}.qwb.p{background:#378ADD;border-color:#378ADD;color:#fff}.qwb:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -1101,7 +1103,7 @@ onT("click", e => {
   if(ds.photo != null){ photoFor = { day: cur, key: ds.photo }; $("#photoIn").value = ""; $("#photoIn").click(); return; }
   if(ds.phdel != null) return delPhoto(cur, ds.k, +ds.phdel);
   if(ds.noteopen != null){ t.hidden = true; const ta = t.closest("article").querySelector("textarea[data-note]"); ta.parentElement.hidden = false; ta.focus(); return; }
-  if(ds.water){ const dy = { ...(getLog(cur, "day") || {}) }; dy.water = Math.max(0, Math.min(30, (dy.water || 0) + +ds.water)); putLog(cur, "day", "", clean(dy)); renderToday(); return; }
+  if(ds.water){ const dy = { ...(getLog(cur, "day") || {}) }; dy.water = Math.max(0, Math.min(30, (dy.water || 0) + +ds.water)); putLog(cur, "day", "", clean(dy)); const y = scrollY; renderToday(); scrollTo(0, y); return; }
   if(ds.sc){ const dy = { ...(getLog(cur, "day") || {}) }; dy[ds.sc] = dy[ds.sc] === +ds.v ? undefined : +ds.v; putLog(cur, "day", "", clean(dy)); renderToday(); return; }
   if(ds.rec) return openRecipe(plans.find(p => p.id === ds.pl), ds.rec);
   if(ds.pdf) return openPdf(ds.pdf);
@@ -1653,7 +1655,7 @@ function nextMealHTML(meals, d, p){
 }
 function quickTilesHTML(dy){
   const t = [];
-  if(F.day){ const w = dy.water || 0; t.push(`<button type="button" class="qt" data-water="1"><em>💧</em><b>${w}/8</b><span class="wb">${Array.from({ length: 8 }, (_, i) => `<i class="${i < w ? "" : "e"}"></i>`).join("")}</span></button>`);
+  if(F.day){ const w = dy.water || 0; t.push(`<div class="qt qw"><button type="button" class="qwb" data-water="-1" aria-label="Ένα ποτήρι λιγότερο" ${w ? "" : "disabled"}>−</button><span class="qwm"><em>💧</em><b>${w}/8</b><span class="wb">${Array.from({ length: 8 }, (_, i) => `<i class="${i < w ? "" : "e"}"></i>`).join("")}</span></span><button type="button" class="qwb p" data-water="1" aria-label="Ένα ποτήρι ακόμα">+</button></div>`);
     t.push(`<button type="button" class="qt" data-tsec="day"><em>${["😶", "😞", "🙁", "😐", "🙂", "😄"][dy.mood || 0]}</em><b>Διάθεση</b><span>${dy.mood ? "καταγράφηκε" : "πώς είσαι;"}</span></button>`); }
   if(F.ex) t.push(`<button type="button" class="qt" data-tsec="ex"><em>🚶</em><b>Κίνηση</b><span>${dy.ex?.length || dy.steps ? "✓" : "σήμερα"}</span></button>`);
   { const n = ctAny() && ctOn("hw") ? ctHwOpen().length : 0; if(n) t.push(`<button type="button" class="qt" data-go="Tools"><em>📝</em><b>${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}</b><span>για το σπίτι</span></button>`); }
