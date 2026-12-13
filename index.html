@@ -1576,10 +1576,18 @@ function subPlans(cid){
   plansFor = cid; plans = [];
   plansUnsub = db.collection("plans").where("client", "==", cid).onSnapshot(snap => {
     plans = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    if(openClient === cid) renderClientPage(); saveSummary(cid, plans);
+    if(openClient === cid) renderClientPage(); saveSummary(cid, plans); ptlOrphans(cid);
   }, () => {});
 }
 const sumOf = ps => { const s = [...ps].sort((a, b) => String(pKey(b)).localeCompare(String(pKey(a)))); return { np: s.length, lw: s[0]?.week || "", lg: s[0]?.goal || "" }; };
+/* πλάνα που διαγράφηκαν εδώ αλλά έμειναν στην εφαρμογή του πελάτη → αφαιρούνται */
+let ptlOrT = null;
+function ptlOrphans(cid){ clearTimeout(ptlOrT); ptlOrT = setTimeout(async () => { const sb = ptlSb(); if(!sb || plansFor !== cid) return;
+  try{ const { data } = await sb.from("portal_plans").select("id").eq("client_id", cid); if(plansFor !== cid) return;
+    const have = new Set(plans.map(p => p.id)), odd = (data || []).map(r => r.id).filter(id => !/^(ci|ls|smart)-/.test(id) && !have.has(id));
+    for(const id of odd){ await sb.from("portal_plans").delete().eq("id", id); ptl.pub?.delete(id); }
+    if(odd.length && openClient === cid) renderClientPage();
+  }catch(_){} }, 2000); }
 async function saveSummary(cid, ps){
   const c = clients.find(x => x.id === cid); if(!c || !db) return; const S = sumOf(ps);
   if(c.np === S.np && (c.lw || "") === S.lw && (c.lg || "") === S.lg) return;
@@ -2165,7 +2173,9 @@ async function deletePlan(p, btn){
   clearTimeout(btn._t); btn.disabled = true; btn.textContent = "Διαγραφή…";
   try{
     await db.collection("plans").doc(p.id).delete();
-    setCmsg("Το πλάνο διαγράφηκε.");
+    let gone = "";
+    try{ const sb = ptlSb(); if(sb){ const { error } = await sb.from("portal_plans").delete().eq("id", p.id); if(!error){ ptl.pub?.delete(p.id); gone = " Αφαιρέθηκε και από την εφαρμογή του πελάτη."; } } }catch(_){}
+    setCmsg("Το πλάνο διαγράφηκε." + gone);
     if(assets) for(const id of [p.pdfId, p.coverId]) if(id) { try{ await assets.delete(id); }catch(e){} }
   }catch(err){ setCmsg("Δεν ήταν δυνατή η διαγραφή. Δοκίμασε ξανά."); btn.disabled = false; btn.classList.remove("arm"); btn.innerHTML = ic("del") + "Διαγραφή"; }
 }
