@@ -1230,10 +1230,10 @@ button.tg{cursor:pointer;font-family:inherit}button.tg[aria-pressed=true]{backgr
   <div id="vOd" role="tabpanel" aria-labelledby="tOd" hidden>
     <section class="odw">
       <div class="odh"><div><b>Οδηγός διατροφής για τον πελάτη</b><span>3 σελίδες A4: Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το διατροφικό μου πλάνο</span></div>
-        <div class="odb"><button class="btn" type="button" id="odDl">Λήψη PDF</button><a class="btn ghost" id="odOpen" href="/_blob/778d0b79ea8072194329cc3a7c89e4b6" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
+        <div class="odb"><button class="btn" type="button" id="odDl">Λήψη PDF</button><a class="btn ghost" id="odOpen" href="p/handouts/odigos-diatrofis.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
       <div class="odg">
         <figure><img alt="Σελίδα 1 – Γενικές οδηγίες" src="/_blob/80bce6b4a624f4b153b9ca9d0a318324"><figcaption>1 · Γενικές οδηγίες</figcaption></figure>
-        <figure><img alt="Σελίδα 2 – Ο κανόνας του πιάτου" src="/_blob/d56ad508056ecd1bcee404293d5a710e"><figcaption>2 · Ο κανόνας του πιάτου</figcaption></figure>
+        <figure><img alt="Σελίδα 2 – Ο κανόνας του πιάτου" src="p/handouts/odigos-diatrofis-2.jpg"><figcaption>2 · Ο κανόνας του πιάτου</figcaption></figure>
         <figure><img alt="Σελίδα 3 – Πώς χρησιμοποιώ το πλάνο" src="/_blob/b40f942f3ab86de5b6ede68c24124dfd"><figcaption>3 · Πώς χρησιμοποιώ το πλάνο μου</figcaption></figure>
       </div>
       <p class="hint" id="odMsg">Το στέλνεις στον πελάτη μαζί με το πρώτο του πλάνο. Αν θέλεις να αλλάξει κάποιο κείμενο, πες το στο Claude.</p>
@@ -1715,7 +1715,7 @@ $("#vOd").addEventListener("click", async e => {
 });
 $("#odDl").addEventListener("click", async e => {
   const b = e.currentTarget; b.disabled = true; $("#odMsg").textContent = "Ετοιμάζεται…";
-  try{ const blob = await (await fetch("/_blob/778d0b79ea8072194329cc3a7c89e4b6")).blob();
+  try{ const blob = await (await fetch("p/handouts/odigos-diatrofis.pdf")).blob();
     if(downloads){ await downloads.save({ filename: "Οδηγός διατροφής - Κλαρίτα Καλέμι.pdf", data: blob }); }
     else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Οδηγός διατροφής - Κλαρίτα Καλέμι.pdf"; a.click(); }
     $("#odMsg").textContent = "Έτοιμο.";
