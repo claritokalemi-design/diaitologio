@@ -288,6 +288,12 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .ctalt{margin:0 0 10px;padding-left:20px;line-height:1.7}
 .cthwb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cthwb.done{background:var(--ok-soft);border-color:transparent}.cthwb p{margin:4px 0;font-size:14px}.cthwb small{color:var(--mute)}.cthwb textarea{min-height:50px;margin-top:6px}
 .ctwin{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}.ctwin span{flex:1}.ctwin button{border:0;background:none;color:var(--mute)}
+.gform .sm,.smart .sm{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:12.5px;margin-right:7px;vertical-align:1px}
+.grd{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:6px}.grd button{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700;padding:0;color:var(--ink)}.grd button.lo[aria-pressed=true]{background:#FAEEDA;border-color:#BA7517;color:#633806}.grd button.hi[aria-pressed=true]{background:#EAF3DE;border-color:#639922;color:#27500A}
+.gsmall{margin-top:8px;background:#FAEEDA;border-radius:12px;padding:9px 12px;font-weight:500;font-size:14px;color:#633806;line-height:1.45}.gok{margin-top:8px;background:#EAF3DE;border-radius:12px;padding:8px 12px;font-weight:600;font-size:14px;color:#27500A}
+.gwhy{display:block;color:var(--sub);font-size:13px;margin:3px 0 2px}
+.smart{padding:0}.smart summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer}.smart summary::-webkit-details-marker{display:none}.smart summary b{flex:1;font-size:15px}.smart summary b span{color:var(--red);letter-spacing:1px}.smart summary i{font-style:normal;color:var(--mute);font-size:20px;transition:transform .2s}.smart[open] summary i{transform:rotate(90deg)}
+.smg{display:grid;gap:8px;padding:0 14px 14px}.smg>div{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:start}.smg b{font-size:14.5px}.smg span{grid-column:2;font-size:13.5px;color:var(--sub);line-height:1.4}
 .hacc{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--red)}.hacc .i{width:22px;height:22px}
 .vh{margin:4px 0 2px;font-size:22px}.vsub{margin:0 0 12px;color:var(--mute);font-size:14px}
 .tback{border:0;background:none;color:var(--red-ink);font-weight:700;font-size:15px;padding:6px 0}.tdh{margin:2px 0 12px;font-size:21px;display:grid}.tdh small{font-size:13px;font-weight:500;color:var(--mute)}
@@ -884,15 +890,18 @@ function goalsHTML(dy){
 function goalFormHTML(){
   const g = gEd.g;
   return `<form class="gform" data-gform><div class="sec" style="margin-top:0">${gEd.i < 0 ? "Νέος δικός μου στόχος" : "Αλλαγή στόχου"}</div>
-    <p class="small muted" style="margin:0 0 10px">Ένας μικρός, συγκεκριμένος στόχος που ξέρεις ότι μπορείς να πετύχεις.</p>
-    <label class="f">Τι ακριβώς θα κάνω;<textarea name="s" rows="2" placeholder="π.χ. Θα τρώω ένα φρούτο στο απογευματινό">${esc(g.s || "")}</textarea></label>
-    <div class="f">Πόσες φορές αυτή την εβδομάδα;<div class="gnum">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" data-gn="${n}" aria-pressed="${g.n === n}">${n}</button>`).join("")}</div></div>
-    <label class="f">Πότε / σε ποια στιγμή της μέρας;<input name="when" value="${esc(g.when || "")}" placeholder="π.χ. στο διάλειμμα στις 11:00"></label>
+    <p class="small muted" style="margin:0 0 10px">Ένας μικρός στόχος <b>S.M.A.R.T.</b> που ξέρεις ότι μπορείς να πετύχεις.</p>
+    <label class="f"><i class="sm">S</i>Τι ακριβώς θα κάνω;<textarea name="s" rows="2" placeholder="π.χ. Θα τρώω ένα φρούτο στο απογευματινό">${esc(g.s || "")}</textarea></label>
+    <div class="f"><i class="sm">M</i>Πόσες φορές αυτή την εβδομάδα;<div class="gnum">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" data-gn="${n}" aria-pressed="${g.n === n}">${n}</button>`).join("")}</div></div>
+    <label class="f"><i class="sm">T</i>Πότε / σε ποια στιγμή της μέρας;<input name="when" value="${esc(g.when || "")}" placeholder="π.χ. στο διάλειμμα στις 11:00"></label>
+    <label class="f"><i class="sm">R</i>Το «γιατί» μου: γιατί είναι σημαντικό για μένα;<textarea name="why" rows="2" placeholder="π.χ. για να έχω ενέργεια να παίζω με τα παιδιά μου">${esc(g.why || "")}</textarea></label>
+    <div class="f"><i class="sm">A</i>Πόσο έτοιμος/η νιώθω να το κάνω; <span class="muted small">(0 = καθόλου · 10 = σίγουρα)</span><div class="grd">${[...Array(11).keys()].map(n => `<button type="button" data-grd="${n}" aria-pressed="${g.rd === n}" class="${n < 7 ? "lo" : "hi"}">${n}</button>`).join("")}</div>
+      ${g.rd != null && g.rd < 7 ? `<div class="gsmall">🌱 <b>Κάν' τον πιο μικρό</b>, ώστε να νιώθεις τουλάχιστον 7/10: λιγότερες φορές${g.n > 1 ? ` <button type="button" class="link" data-gn="${g.n - 1}">(−1 φορά)</button>` : ""}, πιο εύκολο βήμα ή πιο σύντομο χρόνο. Μετά ξαναβαθμολόγησε.</div>` : g.rd != null ? `<div class="gok">💪 Τέλεια, είσαι έτοιμος/η!</div>` : ""}</div>
     <div class="f">Αν κάτι με εμποδίσει… <span class="muted small">(προαιρετικό)</span>
       <div class="gift"><span>Αν</span><input name="ifs" value="${esc(g.ifs || "")}" placeholder="π.χ. είμαι πολύ κουρασμένη"><span>τότε θα</span><input name="thn" value="${esc(g.thn || "")}" placeholder="π.χ. κάνω μόνο 10 λεπτά"></div></div>
     <div class="cnav"><button class="btn line" type="button" data-gcancel>Άκυρο</button><button class="btn" type="submit" style="flex:1">Αποθήκευση ✓</button></div></form>`;
 }
-function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn"]) gEd.g[k] = f[k].value; }
+function gRead(){ const f = document.querySelector("[data-gform]"); if(!f || !gEd) return; for(const k of ["s", "when", "ifs", "thn", "why"]) gEd.g[k] = f[k].value; }
 function gSaveList(list){ const w = monOf(cur); putLog(w, "day", "goals", list.length ? { list } : null, true); }
 const ST_I = { ok: ["✓", "Το έφαγα"], swap: ["⇄", "Άλλαξα"], skip: ["✕", "Παρέλειψα"] };
 /* «⭐ Δικά μου γεύματα»: ο πελάτης αποθηκεύει ό,τι τρώει συχνά και το ξαναγράφει με ένα πάτημα */
@@ -1032,7 +1041,8 @@ onT("click", e => {
   if(ds.gdone){ const dy = { ...(getLog(cur, "day") || {}) }, g = { ...(dy.goals || {}) }; if(g[ds.gdone]) delete g[ds.gdone]; else g[ds.gdone] = 1; dy.goals = g; putLog(cur, "day", "", clean(dy)); renderToday(); return; }
   if(ds.gnew != null){ gEd = { i: -1, g: { id: "m" + Date.now().toString(36), s: "", n: 3, when: "", ifs: "", thn: "" } }; renderToday(); document.querySelector("[data-gform] textarea")?.focus(); return; }
   if(ds.gcancel != null){ gEd = null; renderToday(); return; }
-  if(ds.gn){ gRead(); gEd.g.n = +ds.gn; renderToday(); return; }
+  if(ds.gn){ gRead(); gEd.g.n = +ds.gn; if(gEd.g.rd != null && gEd.g.rd < 7) gEd.g.rd = null; renderToday(); return; }
+  if(ds.grd){ gRead(); gEd.g.rd = +ds.grd; renderToday(); document.querySelector("[data-gform] .grd")?.scrollIntoView({ block: "center" }); return; }
   if(ds.gedit || ds.gdel){ const w = monOf(cur), list = [...(getLog(w, "day", "goals")?.list || [])], i = list.findIndex(g => g.id === (ds.gedit || ds.gdel));
     if(i < 0) return;
     if(ds.gedit){ gEd = { i, g: { ...list[i] } }; renderToday(); return; }
@@ -1392,7 +1402,9 @@ $("#vProg").addEventListener("click", async e => {
 });
 onT("submit", e => {
   if(!e.target.matches("[data-gform]")) return; e.preventDefault(); gRead(); const g = gEd.g; g.s = g.s.trim(); if(!g.s){ e.target.s.focus(); return; }
-  for(const k of ["when", "ifs", "thn"]) g[k] = (g[k] || "").trim();
+  for(const k of ["when", "ifs", "thn", "why"]) g[k] = (g[k] || "").trim();
+  if(g.rd == null){ toast("Διάλεξε πόσο έτοιμος/η νιώθεις (0–10)."); e.target.querySelector(".grd")?.scrollIntoView({ block: "center" }); return; }
+  if(g.rd < 7){ toast("Κάν' τον πιο μικρό, ώστε να νιώθεις τουλάχιστον 7/10. 🌱"); e.target.querySelector(".grd")?.scrollIntoView({ block: "center" }); return; }
   const w = monOf(cur), list = [...(getLog(w, "day", "goals")?.list || [])]; if(gEd.i < 0) list.push(g); else list[gEd.i] = g; gEd = null; gSaveList(list); renderToday(); toast("Ο στόχος αποθηκεύτηκε.");
 });
 $("#vProg").addEventListener("submit", async e => {
@@ -1531,7 +1543,13 @@ function goalsMiniHTML(){
 }
 function renderGoals(){
   const dy = getLog(cur, "day") || {}, w = monOf(cur);
-  let h = `<h2 class="vh">🎯 Οι στόχοι μου</h2><p class="vsub">Μικροί, συγκεκριμένοι στόχοι για την εβδομάδα. Τσέκαρε κάθε μέρα που τους κάνεις.</p>` + weekHTML() + goalsHTML(dy);
+  let h = `<h2 class="vh">🎯 Οι στόχοι μου</h2><p class="vsub">Μικροί, συγκεκριμένοι στόχοι για την εβδομάδα. Τσέκαρε κάθε μέρα που τους κάνεις.</p>
+    <details class="card smart"><summary><b>Πώς βάζω στόχο: <span>S·M·A·R·T</span></b><i>›</i></summary><div class="smg">
+      <div><i class="sm">S</i><b>Συγκεκριμένος</b><span>Τι ακριβώς θα κάνω; «Φρούτο στο απογευματινό», όχι «θα τρώω καλύτερα».</span></div>
+      <div><i class="sm">M</i><b>Μετρήσιμος</b><span>Πόσες φορές; Για να ξέρω πότε τα κατάφερα.</span></div>
+      <div><i class="sm">A</i><b>Εφικτός</b><span>Νιώθω τουλάχιστον 7/10 έτοιμος/η. Αν όχι, τον κάνω πιο μικρό.</span></div>
+      <div><i class="sm">R</i><b>Σημαντικός για μένα</b><span>Το «γιατί» μου: τι θα κερδίσω στη ζωή μου.</span></div>
+      <div><i class="sm">T</i><b>Με χρόνο</b><span>Πότε και πού; Για αυτή την εβδομάδα.</span></div></div></details>` + weekHTML() + goalsHTML(dy);
   const past = [1, 2, 3, 4].map(k => addD(w, -7 * k)).map(pw => { const mine = getLog(pw, "day", "goals")?.list || [], G = [...(SMART?.[pw] || []), ...mine]; if(!G.length) return null; const days = [0, 1, 2, 3, 4, 5, 6].map(k => addD(pw, k)); return { pw, G, won: G.filter(g => days.filter(d => getLog(d, "day")?.goals?.[g.id]).length >= g.n).length }; }).filter(Boolean);
   if(past.length) h += `<article class="card"><h3 class="hic">📅 Οι προηγούμενες εβδομάδες</h3>${past.map(x => `<div class="gpast"><span>από ${esc(dShort(x.pw))}</span><b>${x.won} από ${x.G.length}</b><i>${"⭐".repeat(x.won)}${"·".repeat(Math.max(0, x.G.length - x.won))}</i></div>`).join("")}</article>`;
   $("#vGoals").innerHTML = h;
