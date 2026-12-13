@@ -288,6 +288,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .ctalt{margin:0 0 10px;padding-left:20px;line-height:1.7}
 .cthwb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cthwb.done{background:var(--ok-soft);border-color:transparent}.cthwb p{margin:4px 0;font-size:14px}.cthwb small{color:var(--mute)}.cthwb textarea{min-height:50px;margin-top:6px}
 .ctwin{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}.ctwin span{flex:1}.ctwin button{border:0;background:none;color:var(--mute)}
+.qstrip{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px}.qstrip button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--ink)}.qstrip button.sos{border-color:#E2272B;color:#B3171B;background:#FFF5F6}
+.tsec{overflow-x:auto;scrollbar-width:none}.tsec button{min-width:62px}.tsec::-webkit-scrollbar{display:none}
 .ibsph{background:#EAF3DE;border-radius:12px;padding:8px 12px;margin-bottom:6px}.ibsph b{display:block;color:#3B6D11;font-size:14px}.ibsph span{font-size:13px;color:var(--sub)}
 .ibsr{display:grid;grid-template-columns:92px 1fr;gap:6px;align-items:center;margin-bottom:6px}.ibsr>span{font-size:13.5px;font-weight:600;line-height:1.2}
 .ibsl{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.ibsl button{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:36px;font-size:12.5px;font-weight:600;color:var(--ink);padding:0 2px}
@@ -963,8 +965,8 @@ function renderToday(){
     h += `<div class="card ov"><div class="ovh"><b>${done === meals.length ? "Όλα τα γεύματα καταγράφηκαν!" : `${done} από ${meals.length} γεύματα καταγράφηκαν`}</b>${F.day ? `<span>💧 ${w}</span>` : ""}</div>
       <div class="ovm">${meals.map(m => { const s = getLog(cur, "meal", m)?.s; return `<button type="button" class="ovp ${s || "no"}" data-jump="${esc(m)}"><i>${s ? ST_I[s][0] : mealEmo(m)}</i><span>${esc(m)}</span></button>`; }).join("")}</div></div>`;
   }
-  h += goalsHTML(dy) + cbteTodayHTML() + ibsTodayHTML(dy);
-  const tabs = [["meals", ico.plate, "Γεύματα", F.meals || F.photos], ["day", ico.sun, "Η μέρα μου", F.day], ["ex", ico.walk, "Κίνηση", F.ex], ["cbt", ico.cloud, "Σκέψεις", F.cbt], ["cbted", ico.note, "Ημερολόγιο", ctOn("dia")]].filter(t => t[3]);
+  h += goalsHTML(dy) + toolStripHTML();
+  const tabs = [["meals", ico.plate, "Γεύματα", F.meals || F.photos], ["day", ico.sun, "Η μέρα μου", F.day], ["ex", ico.walk, "Κίνηση", F.ex], ["cbt", ico.cloud, "Σκέψεις", F.cbt], ["cbted", ico.note, "Ημερολόγιο", ctOn("dia")], ["tools", "🧠", "Εργαλεία", ctAny()], ["ibs", "🌿", "Έντερο", ibsOn()]].filter(t => t[3]);
   if(!tabs.some(t => t[0] === tsec)) tsec = tabs[0]?.[0];
   if(tabs.length > 1) h += `<div class="tsec" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" data-tsec="${k}" aria-selected="${k === tsec}"><span>${i}</span>${l}</button>`).join("")}</div>`;
   if(tsec === "meals"){
@@ -1000,6 +1002,8 @@ function renderToday(){
   if(tsec === "ex" && F.ex) h += exCardHTML(dy);
   if(tsec === "cbt" && F.cbt) h += cbtCardHTML();
   if(tsec === "cbted" && ctOn("dia")) h += cbteDiaHTML();
+  if(tsec === "tools" && ctAny()) h += cbteTodayHTML();
+  if(tsec === "ibs" && ibsOn()) h += ibsTodayHTML(dy);
   $("#vToday").innerHTML = h; fillImgs($("#vToday"));
 }
 $("#vToday").addEventListener("click", e => {
@@ -1497,6 +1501,15 @@ const hm2 = s => { const [h, m] = String(s).split(":").map(Number); return h * 6
 function ctTimes(){ return (CT.reg.who === "client" ? ctG(CT0, "cbter-t").times : null) || CT.reg.times || []; }
 function ctHwOpen(){ const D = ctG(CT0, "cbteh").d || {}; return (CT.hw || []).filter(h => !D[h.id]); }
 /* η κάρτα στο «Σήμερα» */
+/* μικρή γραμμή συντομεύσεων: τα εργαλεία μένουν στις δικές τους καρτέλες, τα γεύματα μένουν μπροστά */
+function toolStripHTML(){
+  const b = [];
+  if(ctAny() && ctOn("hw")){ const n = ctHwOpen().length; if(n) b.push(`<button type="button" data-tsec="tools">📝 ${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}</button>`); }
+  if(ctAny()) b.push(`<button type="button" data-tsec="tools">🧠 Τα εργαλεία μου</button>`);
+  if(ctOn("sos")) b.push(`<button type="button" class="sos" data-ct="sos">🆘 Παρόρμηση</button>`);
+  if(ibsOn()){ const L = getLog(cur, "day", "ibs"); b.push(`<button type="button" data-tsec="ibs">🌿 Το έντερό μου${L?.s && Object.keys(L.s).length ? " ✓" : ""}</button>`); }
+  return b.length ? `<div class="qstrip">${b.join("")}</div>` : "";
+}
 function cbteTodayHTML(){
   if(!ctAny()) return "";
   let h = `<article class="card ctc"><h3 class="hic">🧠 Τα εργαλεία μου</h3>`;
