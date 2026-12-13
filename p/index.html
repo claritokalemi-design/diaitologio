@@ -288,6 +288,12 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .ctalt{margin:0 0 10px;padding-left:20px;line-height:1.7}
 .cthwb{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.cthwb.done{background:var(--ok-soft);border-color:transparent}.cthwb p{margin:4px 0;font-size:14px}.cthwb small{color:var(--mute)}.cthwb textarea{min-height:50px;margin-top:6px}
 .ctwin{display:flex;gap:8px;align-items:center;padding:6px 0;font-size:14.5px}.ctwin span{flex:1}.ctwin button{border:0;background:none;color:var(--mute)}
+.hacc{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--red)}.hacc .i{width:22px;height:22px}
+.vh{margin:4px 0 2px;font-size:22px}.vsub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.tback{border:0;background:none;color:var(--red-ink);font-weight:700;font-size:15px;padding:6px 0}.tdh{margin:2px 0 12px;font-size:21px;display:grid}.tdh small{font-size:13px;font-weight:500;color:var(--mute)}
+.gmini{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:12px 14px;margin-bottom:12px;color:var(--ink)}.gmini>span{font-size:24px}.gmini b{flex:1;font-size:14.5px;display:grid}.gmini small{font-weight:500;color:var(--mute);font-size:12.5px}.gmini i{font-style:normal;color:var(--mute);font-size:22px}
+.gpast{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}.gpast span{flex:1;color:var(--mute)}.gpast i{font-style:normal;letter-spacing:2px}
+nav.bn button{min-width:0}
 .wks{display:grid;grid-template-columns:22px repeat(7,1fr) 22px;gap:2px;align-items:center;margin:4px 0 10px}.wkn{border:0;background:none;color:var(--mute);font-size:22px;padding:0;height:44px}
 .wkd{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:2px 0;color:var(--mute)}.wkd small{font-size:11px;font-weight:600}
 .wkd .wr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--red) var(--p),var(--red-soft) 0)}.wkd .wr span{width:29px;height:29px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13.5px;font-weight:700;color:var(--ink)}
@@ -424,10 +430,12 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 
 <!-- APP -->
 <div id="app" hidden>
-  <header class="top"><img src="logo.png" alt=""><b id="hName">Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small></b></header>
+  <header class="top"><img src="logo.png" alt=""><b id="hName">Klarita's Coaching<small>με την Κλαρίτα Καλέμι</small></b><button type="button" class="hacc" id="hAcc" aria-label="Ο λογαριασμός μου"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></header>
   <main>
     <section id="vToday"></section>
     <section id="vPlan" hidden></section>
+    <section id="vGoals" hidden></section>
+    <section id="vTools" hidden></section>
     <section id="vProg" hidden></section>
     <section id="vChat" hidden></section>
     <section id="vAcc" hidden></section>
@@ -436,9 +444,10 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
   <nav class="bn" id="bn">
     <button type="button" data-v="Today" aria-current="page"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>Σήμερα</button>
     <button type="button" data-v="Plan"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Πλάνο</button>
+    <button type="button" data-v="Goals" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/></svg>Στόχοι</button>
+    <button type="button" data-v="Tools" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/></svg>Εργαλεία</button>
     <button type="button" data-v="Prog"><svg class="i" viewBox="0 0 24 24"><path d="M4 19h16"/><path d="m5 15 4-4 3 3 6-7"/></svg>Πρόοδος</button>
     <button type="button" data-v="Chat" hidden><span class="bnw"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><b class="bnb" id="chatBadge" hidden></b></span>Μηνύματα</button>
-    <button type="button" data-v="Acc"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Λογαριασμός</button>
   </nav>
 </div>
 <div id="sheet" class="sheet" hidden><div class="in" id="sheetIn"></div></div>
@@ -526,6 +535,7 @@ let F = { ...DEF_F };
 const EMOS = ["χαρά", "ηρεμία", "ενέργεια", "κούραση", "άγχος", "θυμός", "λύπη", "μοναξιά", "βαρεμάρα", "ενοχή", "ντροπή", "πίεση"];
 let intake = { a: {}, at: null }, inSec = 0;
 const PREVIEW = /[?&]preview=intake/.test(location.search);
+const onT = (t, f) => ["#vToday", "#vGoals", "#vTools"].forEach(q => $(q).addEventListener(t, f));
 let user = null, me = null, plans = [], lib = null, logs = new Map(), cur = today(), view = "Today", planSel = null, progK = "w";
 const LK = (day, kind, key = "") => `${day}|${kind}|${key}`;
 const getLog = (day, kind, key = "") => logs.get(LK(day, kind, key));
@@ -681,6 +691,7 @@ async function loadAll(){
   F = { ...DEF_F, ...(st.data?.features || {}) }; cbteInit();
   setTimeout(lookApply, 0);
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
+  $("#bn").querySelector('[data-v="Goals"]').hidden = F.goals === false; $("#bn").querySelector('[data-v="Tools"]').hidden = !toolsOn();
   plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
   SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); LSENT = plans.filter(x => x.kind === "lesson"); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin" && x.kind !== "lesson");
   lib = l.data?.data || { recipes: [], foods: [] };
@@ -820,11 +831,14 @@ const nutTxt = n => F.kcal && n && n.kcal != null ? `${Math.round(n.kcal)} kcal`
 function render(){
   if(view === "Intake" && intake.at && !PREVIEW) view = "Today";
   if(view === "Chat" && !chatOn) view = "Today";
-  for(const v of ["Today", "Plan", "Prog", "Chat", "Acc", "Intake"]) $("#v" + v).hidden = v !== view;
+  if(view === "Goals" && F.goals === false) view = "Today";
+  if(view === "Tools" && !toolsOn()) view = "Today";
+  for(const v of ["Today", "Plan", "Goals", "Tools", "Prog", "Chat", "Acc", "Intake"]) $("#v" + v).hidden = v !== view;
   $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  ({ Today: renderToday, Plan: renderPlan, Prog: renderProg, Chat: renderChat, Acc: renderAcc, Intake: renderIntake })[view]();
+  ({ Today: renderToday, Plan: renderPlan, Goals: renderToday, Tools: renderToday, Prog: renderProg, Chat: renderChat, Acc: renderAcc, Intake: renderIntake })[view]();
 }
-$("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; render(); scrollTo(0, 0); });
+$("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; if(view === "Today") tsec = "meals"; render(); scrollTo(0, 0); });
+$("#hAcc").addEventListener("click", () => { view = "Acc"; render(); scrollTo(0, 0); });
 
 const QTY_RE = /^(\d[\d.,/½¼¾]*\s*(?:g|γρ\.?|ml|kg|l|τεμ\.?|κ\.σ\.?|κ\.γ\.?|φλ\.?|φλιτζάνι(?:α)?|φέτ(?:α|ες)|χούφτ(?:α|ες)|μερίδ(?:α|ες)|ποτήρι(?:α)?|κομμάτι(?:α)?|κουταλ(?:ιά|ιές)(?: της σούπας| του γλυκού)?)?)\s+(.+)$/i;
 function itemsHTML(items, p){
@@ -959,7 +973,7 @@ function heroHTML(){
     <div class="hmsg"><small>💛 Η Κλαρίτα</small><p>${esc(msg)}</p></div>
     ${apOk ? `<div class="apt">${ico.cal}<div><b>Επόμενο ραντεβού: ${esc(ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }))} · ${esc(ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }))}</b>${F.home?.where ? `<small>${esc(F.home.where)}</small>` : ""}</div></div>` : ""}</div>`;
 }
-function renderToday(){
+function renderTodayMain(){
   const p = planFor(cur), d = p ? p.days[pIdx(p, cur)] : null, isT = cur === today(), fut = cur > today();
   const meals = p ? (p.meals || DEF_MEALS).filter(m => { const ml = d?.meals?.[m]; return ml && (ml.items?.length || ml.name); }) : [];
   let h = (cur === today() ? heroHTML() : "") + weekHTML() + (cur === today() ? ciCardsHTML() + lsCardsHTML() : "") + `<div class="saved"></div>`;
@@ -974,10 +988,9 @@ function renderToday(){
   }
   const dy = getLog(cur, "day") || {}, w = dy.water || 0;
   if(F.meals && meals.length) h += nextMealHTML(meals, d, p);
-  h += quickTilesHTML(dy) + goalsHTML(dy);
-  const tabs = [["meals", ico.plate, "Γεύματα", F.meals || F.photos], ["day", ico.sun, "Η μέρα μου", F.day], ["ex", ico.walk, "Κίνηση", F.ex], ["cbt", ico.cloud, "Σκέψεις", F.cbt], ["cbted", ico.note, "Ημερολόγιο", ctOn("dia")], ["tools", "🧠", "Εργαλεία", ctAny()], ["ibs", "🌿", "Έντερο", ibsOn()]].filter(t => t[3]);
-  if(!tabs.some(t => t[0] === tsec)) tsec = tabs[0]?.[0];
-  if(tabs.length > 1) h += `<div class="tsec" role="tablist">${tabs.map(([k, i, l]) => `<button type="button" role="tab" data-tsec="${k}" aria-selected="${k === tsec}"><span>${i}</span>${l}</button>`).join("")}</div>`;
+  h += quickTilesHTML(dy) + goalsMiniHTML();
+  if(!["meals", "day", "ex"].includes(tsec) || (tsec === "day" && !F.day) || (tsec === "ex" && !F.ex)) tsec = "meals";
+  if(tsec !== "meals") h = `<button type="button" class="tback" data-tsec="meals">‹ Πίσω στο Σήμερα</button><h2 class="tdh">${tsec === "day" ? "☀️ Η μέρα μου" : "🚶 Κίνηση"}<small>${esc(dLong(cur))}</small></h2>`;
   if(tsec === "meals"){
     if(F.meals && meals.length){ const dn = meals.filter(m => getLog(cur, "meal", m)?.s).length; h += `<div class="dayh"><b>Η μέρα μου</b><span>${dn} από ${meals.length} γεύματα</span></div>`; }
     if(p?.pdf) h += `<div class="card"><b>Το πλάνο αυτής της εβδομάδας είναι σε PDF.</b><button class="btn block line" style="margin-top:10px" type="button" data-pdf="${esc(p.pdf)}">Άνοιγμα πλάνου</button></div>`;
@@ -1011,13 +1024,9 @@ function renderToday(){
     <article class="card"><div class="sec">Διάθεση</div>${sc("mood", ["😞", "🙁", "😐", "🙂", "😄"], "χάλια", "τέλεια")}</article>
     <article class="card"><div class="sec hic">${ico.note}Σημείωση της ημέρας</div><textarea data-daynote placeholder="Ύπνος, στρες, συμπτώματα, ό,τι θες να ξέρει η Klarita">${esc(dy.note || "")}</textarea></article>`;
   if(tsec === "ex" && F.ex) h += exCardHTML(dy);
-  if(tsec === "cbt" && F.cbt) h += cbtCardHTML();
-  if(tsec === "cbted" && ctOn("dia")) h += cbteDiaHTML();
-  if(tsec === "tools" && ctAny()) h += cbteTodayHTML();
-  if(tsec === "ibs" && ibsOn()) h += ibsTodayHTML(dy);
   $("#vToday").innerHTML = h; fillImgs($("#vToday"));
 }
-$("#vToday").addEventListener("click", e => {
+onT("click", e => {
   const t = e.target.closest("button"); if(!t) return; const ds = t.dataset;
   if(ds.day != null){ cur = ds.day === "0" ? today() : addD(cur, +ds.day); renderToday(); return; }
   if(ds.gdone){ const dy = { ...(getLog(cur, "day") || {}) }, g = { ...(dy.goals || {}) }; if(g[ds.gdone]) delete g[ds.gdone]; else g[ds.gdone] = 1; dy.goals = g; putLog(cur, "day", "", clean(dy)); renderToday(); return; }
@@ -1048,7 +1057,7 @@ $("#vToday").addEventListener("click", e => {
   if(ds.ex != null) return openEx(ds.ex);
   if(ds.intake != null){ view = "Intake"; inSec = 0; render(); scrollTo(0, 0); }
 });
-$("#vToday").addEventListener("input", e => {
+onT("input", e => {
   const t = e.target;
   if(t.dataset.gnt != null){ const dy = { ...(getLog(cur, "day") || {}) }, n = { ...(dy.gnote || {}) }; if(t.value.trim()) n[t.dataset.gnt] = t.value; else delete n[t.dataset.gnt]; dy.gnote = n; putLog(cur, "day", "", clean(dy)); }
   if(t.dataset.note != null){ const lg = { ...(getLog(cur, "meal", t.dataset.note) || {}) }; lg.note = t.value; putLog(cur, "meal", t.dataset.note, clean(lg)); }
@@ -1381,7 +1390,7 @@ $("#vProg").addEventListener("click", async e => {
   if(b.dataset.bclose != null){ bOpen = false; renderProg(); return; }
   if(b.dataset.bdel){ if(!confirm("Να διαγραφεί η μέτρηση της " + dShort(b.dataset.bdel) + ";")) return; await putLog(b.dataset.bdel, "body", "", null, true); renderProg(); }
 });
-$("#vToday").addEventListener("submit", e => {
+onT("submit", e => {
   if(!e.target.matches("[data-gform]")) return; e.preventDefault(); gRead(); const g = gEd.g; g.s = g.s.trim(); if(!g.s){ e.target.s.focus(); return; }
   for(const k of ["when", "ifs", "thn"]) g[k] = (g[k] || "").trim();
   const w = monOf(cur), list = [...(getLog(w, "day", "goals")?.list || [])]; if(gEd.i < 0) list.push(g); else list[gEd.i] = g; gEd = null; gSaveList(list); renderToday(); toast("Ο στόχος αποθηκεύτηκε.");
@@ -1447,8 +1456,6 @@ function renderAcc(){
     <div class="agrp">
     ${F.intake && !intake.at ? row(ico.note, "Το ιστορικό μου", "Δεν έχει σταλεί ακόμη", `<p class="small muted">Περίπου 15 λεπτά. Αποθηκεύεται αυτόματα, μπορείς να το συνεχίσεις αργότερα.</p><button class="btn block" type="button" data-intake>${Object.keys(intake.a).length ? "Συνέχεια" : "Συμπλήρωση"}</button>`, true, "attn") : ""}
     ${myFiles().length ? row(ico.book, "Τα αρχεία μου", `${myFiles().length} ${myFiles().length === 1 ? "αρχείο" : "αρχεία"} από την Klarita`, `<div class="flist">${myFiles().map(fileChip).join("")}</div>`, myFiles().some(m => !m.read_at)) : ""}
-    ${ctAny() ? row(ico.bulb, "Τα εργαλεία μου (CBT-E)", "Ό,τι έχουμε ανοίξει μαζί", `<div class="ctgrid" style="margin-top:0">${CX().TOOLS.filter(t => ctOn(t[0])).map(t => `<button type="button" data-cta="${t[0]}"><em>${t[1]}</em><span>${esc(t[2])}</span></button>`).join("")}</div>`) : ""}
-    ${F.lessons ? row(ico.book, "Μικρά μαθήματα", `${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν`, lsListHTML()) : ""}
     ${row(ico.star, "Εμφάνιση", lookNow() === "neutral" ? "Ουδέτερη" : "Ροζ", `<div class="lookpick"><button type="button" data-lookset="pink" aria-pressed="${lookNow() === "pink"}"><i style="background:#FBDCEA"></i>🌸 Ροζ</button><button type="button" data-lookset="neutral" aria-pressed="${lookNow() === "neutral"}"><i style="background:#FAF8F6;border:1px solid #ECE6E2"></i>🤍 Ουδέτερη</button></div>`)}
     ${row(ico.note, "Πώς χρησιμοποιώ την εφαρμογή", "Οδηγός βήμα-βήμα με εικόνες", `<p class="small muted" style="margin-top:0">Όλα όσα χρειάζεσαι: πώς τσεκάρεις τα γεύματα, πώς ανεβάζεις φωτογραφία, πού είναι η λίστα για ψώνια και πώς μου γράφεις.</p><a class="btn block" href="odigos.html" target="_blank" rel="noopener">Άνοιγμα οδηγού</a>`)}
     ${standalone ? "" : row(ico.star, "Βάλε την εφαρμογή στο κινητό", "Για να την ανοίγεις με ένα πάτημα", installEv ? `<button class="btn block" type="button" data-inst>Εγκατάσταση</button>` :
@@ -1513,6 +1520,32 @@ function ctTimes(){ return (CT.reg.who === "client" ? ctG(CT0, "cbter-t").times 
 function ctHwOpen(){ const D = ctG(CT0, "cbteh").d || {}; return (CT.hw || []).filter(h => !D[h.id]); }
 /* η κάρτα στο «Σήμερα» */
 /* μικρή γραμμή συντομεύσεων: τα εργαλεία μένουν στις δικές τους καρτέλες, τα γεύματα μένουν μπροστά */
+/* ---------- νέα οργάνωση: Σήμερα · Πλάνο · Στόχοι · Εργαλεία · Πρόοδος · Μηνύματα (λογαριασμός πάνω δεξιά) ---------- */
+const toolsOn = () => ctAny() || ibsOn() || !!F.cbt || !!F.lessons;
+function renderToday(){ if(view === "Goals") return renderGoals(); if(view === "Tools") return renderTools(); renderTodayMain(); }
+function goalsMiniHTML(){
+  if(F.goals === false) return ""; const w = monOf(cur), mine = getLog(w, "day", "goals")?.list || [], G = [...(SMART?.[w] || []), ...mine];
+  if(!G.length) return `<button type="button" class="gmini" data-go="Goals"><span>🎯</span><b>Βάλε έναν στόχο για αυτή την εβδομάδα</b><i>›</i></button>`;
+  const days = [0, 1, 2, 3, 4, 5, 6].map(k => addD(w, k)), won = G.filter(g => days.filter(d => getLog(d, "day")?.goals?.[g.id]).length >= g.n).length, todo = G.filter(g => !getLog(cur, "day")?.goals?.[g.id]).length;
+  return `<button type="button" class="gmini" data-go="Goals"><span>🎯</span><b>Στόχοι εβδομάδας · ${won} από ${G.length} πέτυχαν<small>${todo ? `${todo} για σήμερα` : "όλα τσεκαρισμένα σήμερα ✓"}</small></b><i>›</i></button>`;
+}
+function renderGoals(){
+  const dy = getLog(cur, "day") || {}, w = monOf(cur);
+  let h = `<h2 class="vh">🎯 Οι στόχοι μου</h2><p class="vsub">Μικροί, συγκεκριμένοι στόχοι για την εβδομάδα. Τσέκαρε κάθε μέρα που τους κάνεις.</p>` + weekHTML() + goalsHTML(dy);
+  const past = [1, 2, 3, 4].map(k => addD(w, -7 * k)).map(pw => { const mine = getLog(pw, "day", "goals")?.list || [], G = [...(SMART?.[pw] || []), ...mine]; if(!G.length) return null; const days = [0, 1, 2, 3, 4, 5, 6].map(k => addD(pw, k)); return { pw, G, won: G.filter(g => days.filter(d => getLog(d, "day")?.goals?.[g.id]).length >= g.n).length }; }).filter(Boolean);
+  if(past.length) h += `<article class="card"><h3 class="hic">📅 Οι προηγούμενες εβδομάδες</h3>${past.map(x => `<div class="gpast"><span>από ${esc(dShort(x.pw))}</span><b>${x.won} από ${x.G.length}</b><i>${"⭐".repeat(x.won)}${"·".repeat(Math.max(0, x.G.length - x.won))}</i></div>`).join("")}</article>`;
+  $("#vGoals").innerHTML = h;
+}
+function renderTools(){
+  const dy = getLog(cur, "day") || {}; let h = `<h2 class="vh">🧰 Τα εργαλεία μου</h2><p class="vsub">Ό,τι έχουμε ανοίξει μαζί με την Κλαρίτα.</p>`;
+  if(ctAny()) h += cbteTodayHTML();
+  if(ctOn("dia")) h += cbteDiaHTML();
+  if(ibsOn()) h += ibsTodayHTML(dy);
+  if(F.cbt) h += cbtCardHTML();
+  if(F.lessons) h += `<article class="card"><h3 class="hic">📚 Μικρά μαθήματα</h3><p class="small muted" style="margin:2px 0 10px">${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν</p>${lsListHTML()}</article>`;
+  $("#vTools").innerHTML = h; fillImgs($("#vTools"));
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(!b || !b.closest("main")) return; e.stopPropagation(); view = b.dataset.go; render(); scrollTo(0, 0); }, true);
 /* ---------- νέα «Σήμερα»: εβδομάδα, επόμενο γεύμα, γρήγορα πλακίδια (μόνο ό,τι έχει ανοίξει η Κλαρίτα) ---------- */
 let NEXT_M = null;
 const mealSub = ml => ml?.name || (ml?.items || []).map(it => { const q = String(it.lbl || "").match(QTY_RE); return q ? q[2] : it.lbl; }).filter(Boolean).slice(0, 2).join(", ");
@@ -1536,12 +1569,10 @@ function quickTilesHTML(dy){
   if(F.day){ const w = dy.water || 0; t.push(`<button type="button" class="qt" data-water="1"><em>💧</em><b>${w}/8</b><span class="wb">${Array.from({ length: 8 }, (_, i) => `<i class="${i < w ? "" : "e"}"></i>`).join("")}</span></button>`);
     t.push(`<button type="button" class="qt" data-tsec="day"><em>${["😶", "😞", "🙁", "😐", "🙂", "😄"][dy.mood || 0]}</em><b>Διάθεση</b><span>${dy.mood ? "καταγράφηκε" : "πώς είσαι;"}</span></button>`); }
   if(F.ex) t.push(`<button type="button" class="qt" data-tsec="ex"><em>🚶</em><b>Κίνηση</b><span>${dy.ex?.length || dy.steps ? "✓" : "σήμερα"}</span></button>`);
-  if(ctAny()){ const n = ctOn("hw") ? ctHwOpen().length : 0; t.push(`<button type="button" class="qt" data-tsec="tools"><em>🧠</em><b>Εργαλεία</b><span>${n ? `${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}` : "τα δικά μου"}</span></button>`); }
-  if(ibsOn()){ const L = getLog(cur, "day", "ibs"); t.push(`<button type="button" class="qt" data-tsec="ibs"><em>🌿</em><b>Έντερο</b><span>${L?.s && Object.keys(L.s).length ? "✓" : "σήμερα"}</span></button>`); }
-  if(ctOn("sos")) t.push(`<button type="button" class="qt sos" data-ct="sos"><em>🆘</em><b>Παρόρμηση</b><span>βοήθεια τώρα</span></button>`);
+  { const n = ctAny() && ctOn("hw") ? ctHwOpen().length : 0; if(n) t.push(`<button type="button" class="qt" data-go="Tools"><em>📝</em><b>${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}</b><span>για το σπίτι</span></button>`); }
   return t.length ? `<div class="qts">${t.join("")}</div>` : "";
 }
-document.addEventListener("click", e => { const b = e.target.closest("#vToday [data-gday]"); if(!b) return; e.stopPropagation(); cur = b.dataset.gday; renderToday(); scrollTo({ top: 0 }); }, true);
+document.addEventListener("click", e => { const b = e.target.closest("#vToday [data-gday],#vGoals [data-gday]"); if(!b) return; e.stopPropagation(); cur = b.dataset.gday; renderToday(); scrollTo({ top: 0 }); }, true);
 function toolStripHTML(){
   const b = [];
   if(ctAny() && ctOn("hw")){ const n = ctHwOpen().length; if(n) b.push(`<button type="button" data-tsec="tools">📝 ${n} ${n === 1 ? "άσκηση" : "ασκήσεις"}</button>`); }
@@ -1559,7 +1590,7 @@ function cbteTodayHTML(){
     if(T.length) h += `<div class="ctsub">⏰ Κανονικό φαγητό${nx ? ` · επόμενο <b>${esc(nx)}</b>${hm2(nx) > nm ? ` (σε ${hm2(nx) - nm >= 60 ? Math.floor((hm2(nx) - nm) / 60) + "ω " : ""}${(hm2(nx) - nm) % 60}΄)` : ""}` : ""}</div>
       <div class="ctreg">${T.map(t => `<button type="button" data-ctreg="${esc(t)}" aria-pressed="${!!dn[t]}">${dn[t] ? "✓" : "○"} ${esc(t)}</button>`).join("")}</div><p class="small muted" style="margin:4px 0 0">Πάτα την ώρα όταν φας. Όχι πάνω από 4 ώρες χωρίς φαγητό.</p>`;
   }
-  const G = CX().TOOLS.filter(t => ctOn(t[0]) && !["hw", "reg"].includes(t[0]) || (t[0] === "reg" && ctOn("reg") && CT.reg.who === "client") || (t[0] === "hw" && ctOn("hw") && (CT.hw || []).length));
+  const G = CX().TOOLS.filter(t => ctOn(t[0]) && !["hw", "reg", "dia"].includes(t[0]) || (t[0] === "reg" && ctOn("reg") && CT.reg.who === "client") || (t[0] === "hw" && ctOn("hw") && (CT.hw || []).length));
   if(ctOn("sos")) h += `<button type="button" class="btn block ctsos" data-ct="sos">🆘 Έρχεται παρόρμηση</button>`;
   h += `<div class="ctgrid">${G.filter(t => t[0] !== "sos").map(t => `<button type="button" data-ct="${t[0]}"><em>${t[1]}</em><span>${esc(t[2])}</span></button>`).join("")}</div></article>`;
   return h;
@@ -1737,7 +1768,7 @@ $("#sheetIn").addEventListener("click", async e => {
   }
 });
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-ct],[data-ctreg]"); if(!b || !b.closest("#vToday")) return;
+  const b = e.target.closest("[data-ct],[data-ctreg]"); if(!b || !b.closest("#vToday,#vTools")) return;
   if(b.dataset.ctreg){ const D = { ...ctG(cur, "cbter") }, T = { ...(D.t || {}) }; T[b.dataset.ctreg] ? delete T[b.dataset.ctreg] : T[b.dataset.ctreg] = 1; putLog(cur, "day", "cbter", Object.keys(T).length ? { t: T } : null); renderToday(); return; }
   const t = b.dataset.ct; if(t === "dia") ctOpen("dia", { di: +(b.dataset.di ?? -1) }); else ctOpen(t);
 }, true);
@@ -1782,7 +1813,7 @@ function ibsTodayHTML(dy){
 }
 function ibsPut(fn){ const L = { ...(getLog(cur, "day", "ibs") || {}) }; fn(L); if(L.s && !Object.keys(L.s).length) delete L.s; if(L.st && !L.st.length) delete L.st; if(!L.note) delete L.note; if(L.stress == null) delete L.stress; putLog(cur, "day", "ibs", Object.keys(L).length ? L : null); }
 document.addEventListener("click", e => {
-  const b = e.target.closest("#vToday .ibsc button"); if(!b) return; const d = b.dataset;
+  const b = e.target.closest("#vToday .ibsc button,#vTools .ibsc button"); if(!b) return; const d = b.dataset;
   if(d.ibs && !d.ibs.startsWith("ch")){ const n = +d.n; ibsPut(L => { if(d.ibs === "stress") L.stress = L.stress === n ? null : n; else { L.s = { ...(L.s || {}) }; L.s[d.ibs] === n ? delete L.s[d.ibs] : L.s[d.ibs] = n; } }); renderToday(); return; }
   if(d.ibsst){ ibsPut(L => { L.st = [...(L.st || []), +d.ibsst]; }); renderToday(); return; }
   if(d.ibsstx != null){ ibsPut(L => { L.st = [...(L.st || [])]; L.st.splice(+d.ibsstx, 1); }); renderToday(); return; }
@@ -1791,7 +1822,7 @@ document.addEventListener("click", e => {
   if(d.ibseat){ upd(c => { const k = d.ibseat, v = { ...(c[k] || {}) }; v.eat = !v.eat; if(!v.eat) delete v.sx; v.at = today(); c[k] = v; }); renderToday(); return; }
   if(d.ibs && d.ibs.startsWith("ch")){ const k = d.ibs.slice(2), n = +d.n; upd(c => { const v = { ...(c[k] || {}) }; v.sx = v.sx === n ? undefined : n; c[k] = v; }); if(n >= 2) toast("Σταμάτα τη δοκιμή και στείλε μου μήνυμα. 💛"); renderToday(); return; }
 }, true);
-document.addEventListener("change", e => { const x = e.target; if(x.matches?.("#vToday [data-ibsnote]")) ibsPut(L => { L.note = x.value.trim(); }); });
+document.addEventListener("change", e => { const x = e.target; if(x.matches?.("[data-ibsnote]")) ibsPut(L => { L.note = x.value.trim(); }); });
 
 /* ---------------- boot ---------------- */
 const RECOVERY = /type=recovery/.test(location.hash);
