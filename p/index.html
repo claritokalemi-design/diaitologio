@@ -279,7 +279,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .cttr{width:100%;height:auto;margin:6px 0}.ctwl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-top:8px}.ctwl b{color:var(--ink)}
 .ctcyc{display:grid;justify-items:center;gap:4px}.ctcyc .b{width:100%;text-align:center;background:var(--pink-2);border:1.5px solid var(--red-soft);border-radius:14px;padding:12px;font-weight:600}.ctcyc .a{color:var(--red);font-weight:800;font-size:18px}.ctcyc .a:last-child{font-size:13px}
 .ctpie{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.ctleg{display:grid;gap:3px;font-size:13px}.ctleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-.ctsl{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:6px}.ctsl input[type=text]{padding:8px 10px;font-size:14px}.ctsl b{text-align:right;font-size:14px}
+.ctsl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 8px;align-items:center;margin-bottom:10px}.ctsl input[type=text]{grid-column:1/-1;padding:7px 10px;font-size:14px}.ctsl b{text-align:right;font-size:14px}
 .ctcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctcmp>div{display:grid;justify-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:8px}.ctcmp small{color:var(--mute)}
 .ctlad{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}.ctlad .n{width:28px;height:28px;border-radius:50%;background:var(--red-soft);color:var(--red-ink);display:grid;place-items:center;font-weight:800;flex:none}.ctlad .t{flex:1}.ctlad b{display:block;font-size:14.5px}.ctlad small{color:var(--mute);font-size:12.5px}
 .ctbc{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}.ctbc span{flex:1;font-size:14.5px}.ctbc b{min-width:24px;text-align:center;font-size:17px}
@@ -1631,7 +1631,7 @@ function donut(S, size){
     out += v >= .999 ? `<circle cx="50" cy="50" r="${r}" fill="${C[i % 8]}"/>` : `<path d="M50 50L${50 + r * Math.cos(a0)} ${50 + r * Math.sin(a0)}A${r} ${r} 0 ${L} 1 ${50 + r * Math.cos(a1)} ${50 + r * Math.sin(a1)}Z" fill="${C[i % 8]}"/>`; a0 = a1; });
   return `<svg viewBox="0 0 100 100" width="${size || 120}" height="${size || 120}" aria-hidden="true">${out}<circle cx="50" cy="50" r="20" fill="#fff"/></svg><div class="ctleg">${S.filter(s => +s.v).map((s, i) => `<span><i style="background:${C[S.indexOf(s) % 8]}"></i>${esc(s.n)} <b>${Math.round((+s.v || 0) / tot * 100)}%</b></span>`).join("")}</div>`;
 }
-function ctPies(){ const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === "cbtep" && v?.s) out.push({ d, s: v.s }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
+function ctPies(K){ K = K || "cbtep"; const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === K && v?.s) out.push({ d, s: v.s }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctWts(){ if(CT.wt.mode === "session") return (CT.wt.wts || []).slice().sort((a, b) => a.d.localeCompare(b.d)); const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === "cbtew" && v?.w) out.push({ d, w: v.w }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctTrend(W){
   if(W.length < 2) return "";
@@ -1674,10 +1674,10 @@ function ctRender(){
     const C = CT.cyc || [];
     h += C.length ? `<p class="small muted" style="margin-top:0">Αυτός είναι ο κύκλος που κρατάει το πρόβλημα. Κάθε κουτί οδηγεί στο επόμενο — και το τελευταίο ξανά στο πρώτο. Η θεραπεία «σπάει» τον κύκλο σε κάποιο σημείο.</p><div class="ctcyc">${C.map((x, i) => `<div class="b">${esc(x)}</div>${i < C.length - 1 ? `<div class="a">↓</div>` : `<div class="a">↺ και ξανά από την αρχή</div>`}`).join("")}</div>` : `<p>Τον κύκλο σου θα τον φτιάξουμε μαζί στη συνεδρία. Θα εμφανιστεί εδώ.</p>`;
   }
-  if(t === "pie"){
-    const P = ctPies(), S = ct.S || (ct.S = (P[P.length - 1]?.s || CX().PIE0.map(n => ({ n, v: 0 }))).map(x => ({ ...x })));
+  if(t === "pie" || t === "mf"){
+    const mf = t === "mf", P = ctPies(mf ? "cbtemf" : "cbtep"), S = ct.S || (ct.S = (P[P.length - 1]?.s || (mf ? (CT.mf?.length ? CT.mf : CX().MF0) : CX().PIE0).map(n => ({ n, v: 0 }))).map(x => ({ ...x })));
     const sum = S.reduce((a, s) => a + (+s.v || 0), 0);
-    h += `<p class="small muted" style="margin-top:0">Όταν νιώθεις καλά ή άσχημα με τον εαυτό σου, από τι εξαρτάται; Μοίρασε 100% στα κομμάτια.</p>
+    h += `<p class="small muted" style="margin-top:0">${mf ? "Πόσο πιστεύεις ότι το καθένα κρατάει το πρόβλημα; Μοίρασε 100%. Το μεγαλύτερο κομμάτι είναι αυτό με το οποίο αξίζει να δουλέψουμε πρώτα." : "Όταν νιώθεις καλά ή άσχημα με τον εαυτό σου, από τι εξαρτάται; Μοίρασε 100% στα κομμάτια."}</p>
       <div class="ctpie">${donut(S)}</div>
       ${S.map((s, i) => `<div class="ctsl"><input type="text" data-ctpn="${i}" value="${esc(s.n)}"><input type="range" min="0" max="100" step="5" data-ctpv="${i}" value="${+s.v || 0}"><b>${+s.v || 0}%</b></div>`).join("")}
       <button class="btn sm line" type="button" data-ctpadd>+ Άλλο κομμάτι</button>
@@ -1716,6 +1716,35 @@ function ctRender(){
     h += `<p class="small muted" style="margin-top:0">Το πλάνο σου για όταν τελειώσουμε. Ανάποδες γίνονται — το θέμα είναι να τις πιάσεις νωρίς.</p>
       ${F2("Τι με βοήθησε περισσότερο στη θεραπεία", ctTA("kept", "", e.kept))}${F2("Τα πρώτα σημάδια ότι γυρνάω σε παλιά μοτίβα", ctTA("signs", "π.χ. παραλείπω πρωινό, ζυγίζομαι συχνά", e.signs))}${F2("Τι κάνω τότε", ctTA("do", "π.χ. ξαναρχίζω το ημερολόγιο και το κανονικό φαγητό για 2 εβδομάδες", e.do))}${F2("Ποιοι μπορούν να με βοηθήσουν", ctTA("who", "", e.who, 2))}
       <button class="btn block" type="button" data-ctsave>Αποθήκευση ✓</button>`;
+  }
+  if(t === "pc"){
+    const e = ctG(CT0, "cbtepc");
+    h += `<p class="small muted" style="margin-top:0">Είναι φυσιολογικό να θέλεις να αλλάξεις και ταυτόχρονα να φοβάσαι. Γράψε και τα δύο — δεν υπάρχουν λάθος απαντήσεις.</p>
+      ${F2("👍 Τι θα κερδίσω αν αλλάξω", ctTA("pro", "π.χ. περισσότερη ενέργεια, λιγότερο άγχος με το φαγητό, να βγαίνω με φίλους", e.pro, 4))}${F2("😟 Τι φοβάμαι / τι θα «χάσω»", ctTA("con", "π.χ. φοβάμαι ότι θα πάρω βάρος, ότι θα χάσω τον έλεγχο", e.con, 4))}
+      <button class="btn block" type="button" data-ctsave>Αποθήκευση ✓</button>${e.at ? `<p class="small muted">Τελευταία αλλαγή ${esc(dShort(e.at))}</p>` : ""}`;
+  }
+  if(t === "rev"){
+    const w = monOf(cur), e = ct.e || (ct.e = { ...ctG(w, "cbterev") }), dl = [0, 1, 2, 3, 4, 5, 6].map(k => addD(w, k)), L = dl.flatMap(d => ctG(d, "cbted").list || []);
+    h += `<div class="ctok" style="background:var(--pink-2);color:var(--ink)">Εβδομάδα από ${esc(dShort(w))}: <b>${dl.filter(d => (ctG(d, "cbted").list || []).length).length}/7</b> μέρες με ημερολόγιο · <b>${L.filter(x => x.star).length}</b> ✱ · <b>${L.filter(x => x.comp?.length).length}</b> αντισταθμιστικά</div>
+      <p class="small muted">Κοίτα πρώτα το ημερολόγιο της εβδομάδας και μετά γράψε:</p>
+      ${F2("✅ Τι πήγε καλά", ctTA("good", "", e.good, 2))}${F2("😓 Τι δυσκόλεψε", ctTA("hard", "", e.hard, 2))}${F2("🔎 Τι μοτίβο βλέπω", ctTA("pat", "π.χ. τα ✱ γίνονται τα βράδια που έχω φάει λίγο το μεσημέρι", e.pat, 2))}${F2("🎯 Τι θέλω να αλλάξω την επόμενη εβδομάδα", ctTA("next", "", e.next, 2))}
+      <button class="btn block" type="button" data-ctsave>Αποθήκευση ✓</button>`;
+  }
+  if(t === "rul"){
+    const L = ctG(CT0, "cbterul").list || [], ST = [["keep", "Τον ακολουθώ ακόμα"], ["try", "Τον δοκιμάζω"], ["done", "Τον έσπασα ✓"]];
+    h += `<p class="small muted" style="margin-top:0">Οι αυστηροί κανόνες (τι, πότε, πόσο τρως) κρατάνε τη στέρηση — και συχνά τα επεισόδια. Γράψε τους κανόνες σου και σπάσε τους έναν-έναν, ξεκινώντας από τον πιο εύκολο.</p>
+      ${L.map((x, i) => `<div class="cthwb${x.st === "done" ? " done" : ""}"><b>📏 ${esc(x.r)}</b>${x.plan ? `<p>Πώς θα τον σπάσω: ${esc(x.plan)}</p>` : `<div class="ctrow" style="margin-top:6px"><input type="text" data-ctf="rp-${i}" placeholder="Πώς θα τον σπάσω; π.χ. κανονικό βραδινό με ρύζι την Τρίτη"><button class="btn sm line" type="button" data-ctrp="${i}">✓</button></div>`}
+        <div class="chips" style="margin:8px 0 0">${ST.map(([k, l]) => `<button type="button" data-ctrst="${i}" data-v="${k}" aria-pressed="${(x.st || "keep") === k}">${l}</button>`).join("")}</div><button class="link" type="button" data-ctrdel="${i}" style="margin-top:4px">Διαγραφή</button></div>`).join("")}
+      <div class="ctrow" style="margin-top:8px"><input type="text" data-ctf="rulnew" placeholder="π.χ. Δεν τρώω υδατάνθρακες το βράδυ"><button class="btn sm" type="button" data-ctradd>+</button></div>`;
+  }
+  if(t === "bin"){
+    const L = ctG(cur, "cbtebin").list || [];
+    if(ct.bi == null && L.length) h += `<div class="sec" style="margin-top:0">${esc(dLong(cur))}</div>${L.map((x, i) => `<button type="button" class="cthw" data-ctbi="${i}"><span><b>${esc((x.trig || []).join(", ") || "Επεισόδιο")}</b><small>${esc(x.before || "")}</small></span><i>›</i></button>`).join("")}<button class="btn block" type="button" data-ctbi="-1" style="margin-top:10px">+ Νέα ανάλυση</button>`;
+    else { const e = ct.e || (ct.e = ct.bi >= 0 && L[ct.bi] ? { ...L[ct.bi], trig: [...(L[ct.bi].trig || [])] } : { trig: [] });
+      h += `<p class="small muted" style="margin-top:0">Γράψ' το όταν ηρεμήσεις. Ψάχνουμε τον πυροδότη, όχι φταίχτη. 💛</p>
+        <div class="sec">Τι το πυροδότησε;</div><div class="chips">${CX().TRIG.map(c => `<button type="button" data-cttrig="${esc(c)}" aria-pressed="${e.trig.includes(c)}">${esc(c)}</button>`).join("")}</div>
+        ${F2("Τι έγινε πριν (ώρες πριν, πού ήμουν, τι ένιωθα)", ctTA("before", "", e.before, 3))}${F2("Κατά τη διάρκεια", ctTA("during", "τι σκεφτόμουν, πόση ώρα κράτησε", e.during, 2))}${F2("Μετά", ctTA("after", "πώς ένιωσα, τι έκανα μετά", e.after, 2))}${F2("Τι θα με βοηθήσει την επόμενη φορά", ctTA("next", "π.χ. να μην αφήνω πάνω από 4 ώρες, να ανοίξω το 🆘", e.next, 2))}
+        <div class="cnav">${ct.bi >= 0 ? `<button class="btn line danger" type="button" data-ctdel>Διαγραφή</button>` : ""}<button class="btn" style="flex:1" type="button" data-ctsave>Αποθήκευση ✓</button></div>`; }
   }
   if(t === "hw"){
     const D = ctG(CT0, "cbteh").d || {}, L = (CT.hw || []).slice().reverse();
@@ -1757,9 +1786,16 @@ $("#sheetIn").addEventListener("click", async e => {
     if(!confirm("Να διαγραφεί;")) return;
     if(t === "dia"){ const L = [...(ctG(cur, "cbted").list || [])]; L.splice(ct.di, 1); await putLog(cur, "day", "cbted", L.length ? { list: L } : null, true); }
     if(t === "ps"){ const L = [...(ctG(cur, "cbteps").list || [])]; L.splice(ct.pi, 1); await putLog(cur, "day", "cbteps", L.length ? { list: L } : null, true); }
+    if(t === "bin"){ const L = [...(ctG(cur, "cbtebin").list || [])]; L.splice(ct.bi, 1); await putLog(cur, "day", "cbtebin", L.length ? { list: L } : null, true); }
     ctClose(); return;
   }
   if(d.ctladt){ ct.lt = d.ctladt; re(); return; }
+  if(d.cttrig){ ctRead(); const S = new Set(ct.e.trig); S.has(d.cttrig) ? S.delete(d.cttrig) : S.add(d.cttrig); ct.e.trig = [...S]; re(); return; }
+  if(d.ctbi != null){ ct.bi = +d.ctbi; ct.e = null; re(); return; }
+  if(d.ctradd != null){ const v = ctVal("rulnew").trim(); if(!v) return; const L = ctG(CT0, "cbterul").list || []; await putLog(CT0, "day", "cbterul", { list: [...L, { r: v, st: "keep" }] }, true); re(); return; }
+  if(d.ctrp != null){ const v = ctVal("rp-" + d.ctrp).trim(); if(!v) return; const L = [...(ctG(CT0, "cbterul").list || [])]; L[+d.ctrp] = { ...L[+d.ctrp], plan: v }; await putLog(CT0, "day", "cbterul", { list: L }, true); re(); return; }
+  if(d.ctrst != null){ const L = [...(ctG(CT0, "cbterul").list || [])]; L[+d.ctrst] = { ...L[+d.ctrst], st: d.v, at: d.v === "done" ? today() : L[+d.ctrst].at }; await putLog(CT0, "day", "cbterul", { list: L }, true); if(d.v === "done") toast("Μπράβο! Ένας κανόνας λιγότερος 💪"); re(); return; }
+  if(d.ctrdel != null){ if(!confirm("Να διαγραφεί ο κανόνας;")) return; const L = [...(ctG(CT0, "cbterul").list || [])]; L.splice(+d.ctrdel, 1); await putLog(CT0, "day", "cbterul", L.length ? { list: L } : null, true); re(); return; }
   if(d.ctladv != null){ const D = { ...ctG(CT0, "cbtel") }, tr = { ...(D.tr || {}) }; tr[ct.lt] = [...(tr[ct.lt] || []), { d: today(), a: +d.ctladv }]; D.tr = tr; await putLog(CT0, "day", "cbtel", D, true); ct.lt = null; toast("Μπράβο! 🪜"); re(); return; }
   if(d.ctladadd != null){ const v = ctVal("ladnew").trim(); if(!v) return; const D = { ...ctG(CT0, "cbtel") }; D.own = [...(D.own || []), v]; await putLog(CT0, "day", "cbtel", D, true); re(); return; }
   if(d.ctbc){ const D = { ...ctG(cur, "cbteb") }, c = { ...(D.c || {}) }; c[d.ctbc] = Math.max(0, (c[d.ctbc] || 0) + +d.d); if(!c[d.ctbc]) delete c[d.ctbc]; putLog(cur, "day", "cbteb", Object.keys(c).length ? { c } : null); re(); return; }
@@ -1778,7 +1814,10 @@ $("#sheetIn").addEventListener("click", async e => {
       const L = [...(ctG(cur, "cbted").list || [])]; if(ct.di >= 0) L[ct.di] = x; else L.push(x); L.sort((a, b) => String(a.time || "").localeCompare(String(b.time || ""))); await putLog(cur, "day", "cbted", { list: L }, true); }
     if(t === "reg"){ const T = [...new Set(ct.T.filter(Boolean))].sort(); await putLog(CT0, "day", "cbter-t", T.length ? { times: T } : null, true); }
     if(t === "wt"){ const w = num(ctVal("w")); if(w == null || w < 25 || w > 350){ toast("Έλεγξε το βάρος."); return; } await putLog(today(), "day", "cbtew", { w }, true); toast("Αποθηκεύτηκε."); ctRender(); return; }
-    if(t === "pie"){ const S = ct.S.filter(s => s.n.trim()); if(S.reduce((a, s) => a + (+s.v || 0), 0) !== 100){ toast("Το σύνολο πρέπει να είναι 100%."); return; } await putLog(today(), "day", "cbtep", { s: S }, true); toast("Η πίτα αποθηκεύτηκε 🥧"); ct.S = null; ctRender(); return; }
+    if(t === "pie" || t === "mf"){ const S = ct.S.filter(s => s.n.trim()); if(S.reduce((a, s) => a + (+s.v || 0), 0) !== 100){ toast("Το σύνολο πρέπει να είναι 100%."); return; } await putLog(today(), "day", t === "mf" ? "cbtemf" : "cbtep", { s: S }, true); toast("Η πίτα αποθηκεύτηκε 🥧"); ct.S = null; ctRender(); return; }
+    if(t === "pc"){ const x = { pro: ctVal("pro").trim(), con: ctVal("con").trim(), at: today() }; await putLog(CT0, "day", "cbtepc", x.pro || x.con ? x : null, true); }
+    if(t === "rev"){ const w = monOf(cur), x = { ...ct.e }; for(const k of Object.keys(x)) if(!String(x[k] || "").trim()) delete x[k]; await putLog(w, "day", "cbterev", Object.keys(x).length ? x : null, true); }
+    if(t === "bin"){ const x = { ...ct.e }; for(const k of Object.keys(x)) if(x[k] === "" || x[k] == null || (Array.isArray(x[k]) && !x[k].length)) delete x[k]; if(!x.before && !x.trig){ toast("Γράψε τι έγινε πριν ή διάλεξε πυροδότη."); return; } const L = [...(ctG(cur, "cbtebin").list || [])]; if(ct.bi >= 0) L[ct.bi] = x; else L.push(x); await putLog(cur, "day", "cbtebin", { list: L }, true); }
     if(t === "ps"){ const x = { ...ct.e }; for(const k of Object.keys(x)) if(!String(x[k] || "").trim()) delete x[k]; if(!x.p){ toast("Γράψε πρώτα το πρόβλημα."); return; } const L = [...(ctG(cur, "cbteps").list || [])]; if(ct.pi >= 0) L[ct.pi] = x; else L.push(x); await putLog(cur, "day", "cbteps", { list: L }, true); }
     if(t === "mnt"){ const x = { ...ct.e }; for(const k of Object.keys(x)) if(!String(x[k] || "").trim()) delete x[k]; await putLog(CT0, "day", "cbtem", Object.keys(x).length ? x : null, true); }
     if(t === "pre"){ const v = ctVal("txt").trim(); await putLog(CT0, "day", "cbtepre", v ? { txt: v, at: today() } : null, true); }
