@@ -279,6 +279,8 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .cttr{width:100%;height:auto;margin:6px 0}.ctwl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute);margin-top:8px}.ctwl b{color:var(--ink)}
 .ctcyc{display:grid;justify-items:center;gap:4px}.ctcyc .b{width:100%;text-align:center;background:var(--pink-2);border:1.5px solid var(--red-soft);border-radius:14px;padding:12px;font-weight:600}.ctcyc .a{color:var(--red);font-weight:800;font-size:18px}.ctcyc .a:last-child{font-size:13px}
 .ctpie{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}.ctleg{display:grid;gap:3px;font-size:13px}.ctleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.wbars{display:grid;gap:8px;width:100%}.wb{display:grid;grid-template-columns:30px minmax(0,1fr) 62px;grid-template-rows:auto 12px;column-gap:8px;align-items:center}.we{grid-row:1/3;font-size:24px;line-height:1}.wn{font-size:13.5px;font-weight:600}.wt{grid-column:2;position:relative;height:12px;border-radius:999px;background:var(--chip)}.wt i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:#7F77DD}.wb.body .wt i{background:var(--red)}.wt u{position:absolute;top:-3px;width:2px;height:18px;background:var(--ink);opacity:.55}
+.wb>b{grid-row:1/3;grid-column:3;text-align:right;font-size:15px}.wb>b small{display:block;font-size:10.5px;color:var(--mute);font-weight:600}
 .ctsl{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 8px;align-items:center;margin-bottom:10px}.ctsl input[type=text]{grid-column:1/-1;padding:7px 10px;font-size:14px}.ctsl b{text-align:right;font-size:14px}
 .ctcmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ctcmp>div{display:grid;justify-items:center;gap:4px;border:1px solid var(--line);border-radius:12px;padding:8px}.ctcmp small{color:var(--mute)}
 .ctlad{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}.ctlad .n{width:28px;height:28px;border-radius:50%;background:var(--red-soft);color:var(--red-ink);display:grid;place-items:center;font-weight:800;flex:none}.ctlad .t{flex:1}.ctlad b{display:block;font-size:14.5px}.ctlad small{color:var(--mute);font-size:12.5px}
@@ -1631,6 +1633,13 @@ function donut(S, size){
     out += v >= .999 ? `<circle cx="50" cy="50" r="${r}" fill="${C[i % 8]}"/>` : `<path d="M50 50L${50 + r * Math.cos(a0)} ${50 + r * Math.sin(a0)}A${r} ${r} 0 ${L} 1 ${50 + r * Math.cos(a1)} ${50 + r * Math.sin(a1)}Z" fill="${C[i % 8]}"/>`; a0 = a1; });
   return `<svg viewBox="0 0 100 100" width="${size || 120}" height="${size || 120}" aria-hidden="true">${out}<circle cx="50" cy="50" r="20" fill="#fff"/></svg><div class="ctleg">${S.filter(s => +s.v).map((s, i) => `<span><i style="background:${C[S.indexOf(s) % 8]}"></i>${esc(s.n)} <b>${Math.round((+s.v || 0) / tot * 100)}%</b></span>`).join("")}</div>`;
 }
+/* πίτα της αξίας: γράφημα με emoji αντί για πίτα */
+const worthEm = n => { n = norm(n || ""); return /σωμ|βαρ|φαγ|εμφαν/.test(n) ? "🪞" : /δουλ|σπουδ|καριερ/.test(n) ? "💼" : /οικογ|παιδ|γονε/.test(n) ? "🏡" : /φιλ|σχεσ|συντρ/.test(n) ? "🫶" : /χομπ|ενδιαφ|τεχν|μουσ/.test(n) ? "🎨" : /αθλ|κινησ|γυμν/.test(n) ? "🏃" : /αξι|πιστ|θρησκ/.test(n) ? "🌱" : "⭐"; };
+function worthBars(S, prev){
+  const tot = S.reduce((a, s) => a + (+s.v || 0), 0) || 1, P = prev ? Object.fromEntries(prev.map(x => [x.n, x.v])) : null, tp = prev ? prev.reduce((a, s) => a + (+s.v || 0), 0) || 1 : 1;
+  return `<div class="wbars">${S.filter(s => s.n).map(s => { const v = Math.round((+s.v || 0) / tot * 100), pv = P && P[s.n] != null ? Math.round(P[s.n] / tp * 100) : null, body = /σωμ|βαρ|φαγ/.test(norm(s.n));
+    return `<div class="wb${body ? " body" : ""}"><span class="we">${worthEm(s.n)}</span><span class="wn">${esc(s.n)}</span><span class="wt"><i style="width:${v}%"></i>${pv != null ? `<u style="left:${pv}%" title="Αρχή: ${pv}%"></u>` : ""}</span><b>${v}%${pv != null && pv !== v ? `<small>${v > pv ? "▲" : "▼"} από ${pv}%</small>` : ""}</b></div>`; }).join("")}</div>`;
+}
 function ctPies(K){ K = K || "cbtep"; const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === K && v?.s) out.push({ d, s: v.s }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctWts(){ if(CT.wt.mode === "session") return (CT.wt.wts || []).slice().sort((a, b) => a.d.localeCompare(b.d)); const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === "cbtew" && v?.w) out.push({ d, w: v.w }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
 function ctTrend(W){
@@ -1678,12 +1687,12 @@ function ctRender(){
     const mf = t === "mf", P = ctPies(mf ? "cbtemf" : "cbtep"), S = ct.S || (ct.S = (P[P.length - 1]?.s || (mf ? (CT.mf?.length ? CT.mf : CX().MF0) : CX().PIE0).map(n => ({ n, v: 0 }))).map(x => ({ ...x })));
     const sum = S.reduce((a, s) => a + (+s.v || 0), 0);
     h += `<p class="small muted" style="margin-top:0">${mf ? "Πόσο πιστεύεις ότι το καθένα κρατάει το πρόβλημα; Μοίρασε 100%. Το μεγαλύτερο κομμάτι είναι αυτό με το οποίο αξίζει να δουλέψουμε πρώτα." : "Όταν νιώθεις καλά ή άσχημα με τον εαυτό σου, από τι εξαρτάται; Μοίρασε 100% στα κομμάτια."}</p>
-      <div class="ctpie">${donut(S)}</div>
+      <div class="ctpie">${mf ? donut(S) : worthBars(S)}</div>
       ${S.map((s, i) => `<div class="ctsl"><input type="text" data-ctpn="${i}" value="${esc(s.n)}"><input type="range" min="0" max="100" step="5" data-ctpv="${i}" value="${+s.v || 0}"><b>${+s.v || 0}%</b></div>`).join("")}
       <button class="btn sm line" type="button" data-ctpadd>+ Άλλο κομμάτι</button>
       <p class="${sum === 100 ? "small" : "small danger"}" style="margin:10px 0">Σύνολο: <b>${sum}%</b>${sum === 100 ? " ✓" : " — χρειάζεται να είναι 100%"}</p>
       <button class="btn block" type="button" data-ctsave>Αποθήκευση πίτας</button>
-      ${P.length > 1 || (P.length === 1 && P[0].d !== today()) ? `<div class="sec">Πώς άλλαξε</div><div class="ctcmp"><div><small>Αρχή · ${esc(dShort(P[0].d))}</small>${donut(P[0].s, 90)}</div><div><small>Τελευταία · ${esc(dShort(P[P.length - 1].d))}</small>${donut(P[P.length - 1].s, 90)}</div></div>` : ""}`;
+      ${P.length > 1 || (P.length === 1 && P[0].d !== today()) ? (mf ? `<div class="sec">Πώς άλλαξε</div><div class="ctcmp"><div><small>Αρχή · ${esc(dShort(P[0].d))}</small>${donut(P[0].s, 90)}</div><div><small>Τελευταία · ${esc(dShort(P[P.length - 1].d))}</small>${donut(P[P.length - 1].s, 90)}</div></div>` : `<div class="sec">Πώς άλλαξε από την αρχή (${esc(dShort(P[0].d))})</div>${worthBars(P[P.length - 1].s, P[0].s)}<p class="small muted" style="margin:4px 0 0">Η γραμμούλα δείχνει πού ήταν στην αρχή. Στόχος: να μικραίνει το 🪞 και να μεγαλώνουν τα υπόλοιπα.</p>`) : ""}`;
   }
   if(t === "lad"){
     const D = ctG(CT0, "cbtel"), own = D.own || [], tr = D.tr || {}, items = [...(CT.lad || []), ...own];

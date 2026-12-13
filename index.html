@@ -898,7 +898,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .csub .sfgo{margin-left:auto;align-self:center}
 .chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
 .odsend{margin-left:0}
-.myodf{display:grid;gap:10px;background:var(--chip);border-radius:14px;padding:14px;margin:6px 0 10px}.myodf label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.myodf input{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.odtop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.odtop input{flex:1;min-width:200px;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
+.odfolders{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.odf{position:relative;text-align:left;display:grid;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;cursor:pointer;font:inherit;color:var(--ink)}.odf:hover{border-color:#E2272B;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.odf em{font-style:normal;font-size:30px}.odf b{font-size:16px}.odf small{color:var(--mute);font-size:13px;line-height:1.35}.odf i{position:absolute;top:14px;right:14px;font-style:normal;background:var(--chip,#F7EEF2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.odback{border:0;background:none;color:#B3171B;font:inherit;font-weight:700;font-size:15px;padding:4px 0;cursor:pointer}.odfh{margin:4px 0 12px;font-size:20px}.odfh small{font-size:13px;color:var(--mute);font-weight:600;margin-left:6px}
+.odgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}.odc{display:flex;gap:12px;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px}
+.odth{position:relative;flex:none;width:92px;height:128px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fafafa;display:grid;place-items:center;text-decoration:none}.odth img{width:100%;height:100%;object-fit:cover;object-position:top}.odth span{font-size:34px}.odth i{position:absolute;bottom:4px;right:4px;font-style:normal;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 5px}
+.odx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.odx b{font-size:14.5px;line-height:1.3}.odx small{color:var(--mute);font-size:12.5px;line-height:1.35}.odme{align-self:flex-start;background:#EEF2FB;color:#3f62b0;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px}
+.odbt{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.odbt .btn{padding:5px 10px;font-size:12.5px}
+.myodf{display:grid;gap:10px;background:var(--chip);border-radius:14px;padding:14px;margin:6px 0 10px}.myodf label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.myodf input,.myodf select{font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 #ciDlg{border:0;border-radius:18px;padding:0;width:min(560px,95vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}#ciDlg::backdrop{background:rgba(30,10,15,.45)}
 .ciw{padding:18px 20px;display:grid;gap:12px}.ciw h3{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}.ciw h3 .ptx{margin-left:auto}
 .citpl{display:flex;gap:8px;flex-wrap:wrap}.citpl button{font:inherit;font-size:13.5px;font-weight:700;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.citpl button[aria-pressed=true]{border-color:var(--red);background:var(--red-soft);color:var(--red-ink)}
@@ -935,6 +943,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cbwl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13.5px;color:var(--mute)}.cbwl b{color:var(--ink)}.cbwl .ptx{margin-left:4px}
 .cbpies{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}.cbpies>div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex-wrap:wrap}.cbpies small{width:100%;color:var(--mute);font-weight:700}.cbleg{display:grid;gap:2px;font-size:12.5px}.cbleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .cbps{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}.cbps summary{cursor:pointer;font-weight:700;font-size:14px}
+.cbw{display:grid;gap:7px;margin-top:8px}.cbw>div{display:grid;grid-template-columns:minmax(140px,1fr) 2fr 110px;gap:10px;align-items:center;font-size:13.5px}.cbw i{position:relative;height:12px;border-radius:999px;background:var(--chip,#F7EEF2)}.cbw em{position:absolute;inset:0 auto 0 0;border-radius:999px}.cbw u{position:absolute;top:-3px;width:2px;height:18px;background:#333;opacity:.5}.cbw b small{color:var(--mute);font-weight:600}
 .cbpc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.cbpc>div{background:var(--chip);border-radius:12px;padding:10px 12px}.cbpc p{margin:4px 0 0;white-space:pre-line;font-size:14px}
 .cbpre2{white-space:pre-line;margin:8px 0 0;font-size:14.5px}.cbwin{margin:6px 0;font-size:14px}
 .crmst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
@@ -1242,96 +1251,7 @@ section.ptl:empty{display:none!important}
   <div id="vFin" role="tabpanel" aria-labelledby="tFin" hidden></div>
   <div id="vMsg" role="tabpanel" aria-labelledby="tMsg" hidden></div>
   <div id="vOd" role="tabpanel" aria-labelledby="tOd" hidden>
-    <section class="odw" id="odMine"></section>
-    <section class="odw">
-      <div class="odh"><div><b>Οδηγός διατροφής για τον πελάτη</b><span>3 σελίδες A4: Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το διατροφικό μου πλάνο</span></div>
-        <div class="odb"><button class="btn" type="button" id="odDl">Λήψη PDF</button><a class="btn ghost" id="odOpen" href="p/handouts/odigos-diatrofis.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
-      <div class="odg">
-        <figure><img alt="Σελίδα 1 – Γενικές οδηγίες" src="/_blob/80bce6b4a624f4b153b9ca9d0a318324"><figcaption>1 · Γενικές οδηγίες</figcaption></figure>
-        <figure><img alt="Σελίδα 2 – Ο κανόνας του πιάτου" src="p/handouts/odigos-diatrofis-2.jpg"><figcaption>2 · Ο κανόνας του πιάτου</figcaption></figure>
-        <figure><img alt="Σελίδα 3 – Πώς χρησιμοποιώ το πλάνο" src="/_blob/b40f942f3ab86de5b6ede68c24124dfd"><figcaption>3 · Πώς χρησιμοποιώ το πλάνο μου</figcaption></figure>
-      </div>
-      <p class="hint" id="odMsg">Το στέλνεις στον πελάτη μαζί με το πρώτο του πλάνο. Αν θέλεις να αλλάξει κάποιο κείμενο, πες το στο Claude.</p>
-    </section>
-    <section class="odw">
-      <div class="odh"><div><b>Ημερολόγιο καταγραφής 7 ημερών</b><span>8 σελίδες A4 οριζόντιες: εισαγωγή με παράδειγμα + μία σελίδα για κάθε μέρα (πείνα, κορεσμός, συναισθήματα, σκέψεις, ύπνος, στρες)</span></div>
-        <div class="odb"><button class="btn" type="button" data-oddl="d3acbeb407e8c040c83854e120a7bee7" data-odfn="Ημερολόγιο καταγραφής 7 ημερών - Κλαρίτα Καλέμι.pdf">Λήψη PDF</button><a class="btn ghost" href="/_blob/d3acbeb407e8c040c83854e120a7bee7" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
-      <div class="odg wide">
-        <figure><img alt="Εισαγωγή" src="/_blob/25996d193faee441d55014f76989f7d6"><figcaption>Εισαγωγή · πώς το συμπληρώνω</figcaption></figure>
-        <figure><img alt="Σελίδα ημέρας" src="/_blob/44726ebb1ab3737fea821b39ee8ca4ef"><figcaption>Σελίδα ημέρας (× 7)</figcaption></figure>
-      </div>
-      <p class="hint" id="odMsg2"></p>
-    </section>
-    <section class="odw" id="odMetr">
-      <div class="odh" style="border:0"><div><b>📏 Μετρήσεις σώματος</b><span>Φυλλάδια για σωστές μετρήσεις</span></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>📏 Πώς μετράω τις περιμέτρους μου</b><span>1 σελίδα: 6 σημεία μέτρησης (γυναίκα & άνδρας), όρια περιφέρειας μέσης, 5 κανόνες για σωστή μέτρηση</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/metriseis-perimetron.pdf" download="Πώς μετράω τις περιμέτρους μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/metriseis-perimetron.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/metriseis-perimetron.pdf" data-odname="Πώς μετράω τις περιμέτρους μου">📤 Στείλε σε πελάτη</button></div></div>
-    </section>
-    <section class="odw" id="odIbs">
-      <div class="odh" style="border:0"><div><b>🌿 IBS · low FODMAP (Monash)</b><span>Ο οδηγός σου και 2 φυλλάδια για πελάτες με ΣΕΕ</span></div></div>
-      <div class="odh" style="border-top:1px solid var(--line);background:#EEF2FB;border-radius:12px;padding:10px 12px"><div><b>📖 Ο οδηγός μου: IBS στην εφαρμογή (μόνο για μένα)</b><span>1 σελίδα: ρύθμιση, δοκιμές, τι κοιτάω, προσοχές, πότε στον γιατρό</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/ibs-odigos.pdf" download="Ο οδηγός μου: IBS στην εφαρμογή (μόνο για μένα) - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-odigos.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🌿 Το ημερολόγιο του εντέρου μου</b><span>1 σελίδα: τα 3 βήματα, τι γράφω κάθε μέρα, κλίμακα Bristol, πότε στον γιατρό</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/ibs-imerologio.pdf" download="Το ημερολόγιο του εντέρου μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-imerologio.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/ibs-imerologio.pdf" data-odname="Το ημερολόγιο του εντέρου μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🧪 Οι δοκιμές επανεισαγωγής</b><span>1 σελίδα: κανόνες, πίνακας δοκιμών με κενά για ποσότητες, τι σημαίνει το αποτέλεσμα</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/ibs-epaneisagogi.pdf" download="Οι δοκιμές επανεισαγωγής - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/ibs-epaneisagogi.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/ibs-epaneisagogi.pdf" data-odname="Οι δοκιμές επανεισαγωγής">📤 Στείλε σε πελάτη</button></div></div>
-    </section>
-    <section class="odw" id="odCbte">
-      <div class="odh" style="border:0"><div><b>🧠 CBT-E</b><span>Ο οδηγός σου για τα εργαλεία και 19 φυλλάδια για τους πελάτες (ένα για κάθε εργαλείο)</span></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line);background:#EEF2FB;border-radius:12px;padding:10px 12px"><div><b>📖 Ο οδηγός μου: τα εργαλεία CBT-E (μόνο για μένα)</b><span>15 σελίδες: στάδια, πώς φτιάχνω τον «κύκλο», η πίτα των διαιωνιστικών παραγόντων στη συνεδρία, τα 18 εργαλεία, πώς βάζω μια άσκηση, οι 25 ασκήσεις μία-μία, συνεδρία σε 5 βήματα, όρια & παραπομπή</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-odigos.pdf" download="Οδηγός εργαλείων CBT-E - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-odigos.pdf" target="_blank" rel="noopener">Άνοιγμα</a></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🧠 Τι είναι το CBT-E</b><span>1 σελίδα · Εισαγωγή: πώς προχωράμε, τα εργαλεία στην εφαρμογή</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-intro.pdf" download="Τι είναι το CBT-E - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-intro.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-intro.pdf" data-odname="Τι είναι το CBT-E">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>📓 Το ημερολόγιό μου</b><span>1 σελίδα · Καταγραφή τη στιγμή που τρως, ✱, αντισταθμιστικά, σκέψεις</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-dia.pdf" download="Το ημερολόγιό μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-dia.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-dia.pdf" data-odname="Το ημερολόγιό μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>⏰ Κανονικό φαγητό</b><span>1 σελίδα · 3 γεύματα + 2–3 σνακ σε σταθερές ώρες</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-reg.pdf" download="Κανονικό φαγητό - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-reg.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-reg.pdf" data-odname="Κανονικό φαγητό">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>⚖️ Το ζύγισμά μου</b><span>1 σελίδα · 1×/εβδομάδα, γραμμή τάσης</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-wt.pdf" download="Το ζύγισμά μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-wt.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-wt.pdf" data-odname="Το ζύγισμά μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🔄 Ο κύκλος μου</b><span>1 σελίδα · Τι κρατάει το πρόβλημα</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-cyc.pdf" download="Ο κύκλος μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-cyc.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-cyc.pdf" data-odname="Ο κύκλος μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🔀 Υπέρ και κατά της αλλαγής</b><span>1 σελίδα · Θέλω να αλλάξω — και ταυτόχρονα φοβάμαι</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-pc.pdf" download="Υπέρ και κατά της αλλαγής - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-pc.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-pc.pdf" data-odname="Υπέρ και κατά της αλλαγής">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🎯 Τι κρατάει το πρόβλημα</b><span>1 σελίδα · Η πίτα των διαιωνιστικών παραγόντων</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-mf.pdf" download="Τι κρατάει το πρόβλημα - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-mf.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-mf.pdf" data-odname="Τι κρατάει το πρόβλημα">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🗓️ Η ανασκόπηση της εβδομάδας</b><span>1 σελίδα · Τι πήγε καλά, τι δυσκόλεψε, τι αλλάζω</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-rev.pdf" download="Η ανασκόπηση της εβδομάδας - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-rev.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-rev.pdf" data-odname="Η ανασκόπηση της εβδομάδας">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>📏 Οι διατροφικοί μου κανόνες</b><span>1 σελίδα · Τους βρίσκω και τους σπάω έναν-έναν</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-rul.pdf" download="Οι διατροφικοί μου κανόνες - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-rul.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-rul.pdf" data-odname="Οι διατροφικοί μου κανόνες">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🔍 Ανάλυση επεισοδίου</b><span>1 σελίδα · Πριν, κατά, μετά, πυροδότες</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-bin.pdf" download="Ανάλυση επεισοδίου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-bin.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-bin.pdf" data-odname="Ανάλυση επεισοδίου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🥧 Η πίτα της αξίας μου</b><span>1 σελίδα · Από τι κρίνω τον εαυτό μου</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-pie.pdf" download="Η πίτα της αξίας μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-pie.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-pie.pdf" data-odname="Η πίτα της αξίας μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🪜 Η σκάλα των τροφών μου</b><span>1 σελίδα · Σταδιακή επανεισαγωγή, άγχος 0–10</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-lad.pdf" download="Η σκάλα των τροφών μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-lad.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-lad.pdf" data-odname="Η σκάλα των τροφών μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🪞 Ο έλεγχος του σώματος</b><span>1 σελίδα · Μετράω για να μειωθεί</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-bc.pdf" download="Ο έλεγχος του σώματος - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-bc.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-bc.pdf" data-odname="Ο έλεγχος του σώματος">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🆘 Όταν έρχεται η παρόρμηση</b><span>1 σελίδα · Το κύμα ανεβαίνει και πέφτει, εναλλακτικές</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-sos.pdf" download="Όταν έρχεται η παρόρμηση - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-sos.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-sos.pdf" data-odname="Όταν έρχεται η παρόρμηση">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🧩 Επίλυση προβλημάτων</b><span>1 σελίδα · 6 βήματα</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-ps.pdf" download="Επίλυση προβλημάτων - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-ps.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-ps.pdf" data-odname="Επίλυση προβλημάτων">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🛡️ Το πλάνο συντήρησής μου</b><span>1 σελίδα · Πρώτα σημάδια, τι κάνω τότε</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-mnt.pdf" download="Το πλάνο συντήρησής μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-mnt.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-mnt.pdf" data-odname="Το πλάνο συντήρησής μου">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>📝 Οι ασκήσεις μου για το σπίτι</b><span>1 σελίδα · Πώς τις βλέπω και τις τικάρω</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-hw.pdf" download="Οι ασκήσεις μου για το σπίτι - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-hw.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-hw.pdf" data-odname="Οι ασκήσεις μου για το σπίτι">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>💬 Πριν το ραντεβού</b><span>1 σελίδα · Τι θέλω να συζητήσουμε</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-pre.pdf" download="Πριν το ραντεβού - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-pre.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-pre.pdf" data-odname="Πριν το ραντεβού">📤 Στείλε σε πελάτη</button></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>🌟 Οι μικρές μου νίκες</b><span>1 σελίδα · Ό,τι πήγε καλά σήμερα</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/cbte-win.pdf" download="Οι μικρές μου νίκες - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/cbte-win.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/cbte-win.pdf" data-odname="Οι μικρές μου νίκες">📤 Στείλε σε πελάτη</button></div></div>
-    </section>
-    <section class="odw">
-      <div class="odh" style="border:0"><div><b>⚖️ Ισοδύναμα τροφίμων</b><span>4 φυλλάδια για να ξέρει ο πελάτης τι αλλάζει με τι</span></div></div>
-      <div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>Ισοδύναμα τροφίμων: ο οδηγός μου</b><span>3 σελίδες: ομάδες τροφίμων, πίνακας «Το πλάνο μου», λίστες για αμυλούχα, φρούτα, γάλα, λαχανικά, πρωτεΐνη, λίπος, φαγητό έξω</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/isodynama-trofimon.pdf" download="Ισοδύναμα τροφίμων: ο οδηγός μου - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/isodynama-trofimon.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/isodynama-trofimon.pdf" data-odname="Ισοδύναμα τροφίμων: ο οδηγός μου">📤 Στείλε σε πελάτη</button></div></div><div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>Ισοδύναμα υδατανθράκων για διαβήτη</b><span>2 σελίδες: 1 ισοδύναμο = 15 g, ψωμί/ζυμαρικά/όσπρια/φρούτα/γάλα, ετικέτα → ισοδύναμα, υπογλυκαιμία 15–15</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/isodynama-diavitis.pdf" download="Ισοδύναμα υδατανθράκων για διαβήτη - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/isodynama-diavitis.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/isodynama-diavitis.pdf" data-odname="Ισοδύναμα υδατανθράκων για διαβήτη">📤 Στείλε σε πελάτη</button></div></div><div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>Ισοδύναμα για τα νεφρά</b><span>2 σελίδες: πρωτεΐνη, κάλιο (φρούτα/λαχανικά), διπλό βράσιμο, φώσφορος & πρόσθετα, αλάτι, υποκατάστατα αλατιού</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/isodynama-nefra.pdf" download="Ισοδύναμα για τα νεφρά - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/isodynama-nefra.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/isodynama-nefra.pdf" data-odname="Ισοδύναμα για τα νεφρά">📤 Στείλε σε πελάτη</button></div></div><div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>Ισοδύναμα φρούτων</b><span>2 σελίδες: 23 φρέσκα φρούτα σε γραμμάρια, αποξηραμένα, χυμοί, φρούτα εποχής</span></div>
-          <div class="odb"><a class="btn" href="p/handouts/isodynama-frouton.pdf" download="Ισοδύναμα φρούτων - Κλαρίτα Καλέμι.pdf">Λήψη PDF</a><a class="btn ghost" href="p/handouts/isodynama-frouton.pdf" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/handouts/isodynama-frouton.pdf" data-odname="Ισοδύναμα φρούτων">📤 Στείλε σε πελάτη</button></div></div>
-    </section>
-    <section class="odw">
-      <div class="odh"><div><b>Οδηγός χρήσης της εφαρμογής</b><span>8 σελίδες A4 με εικόνες: πώς τσεκάρει γεύματα, στόχους, νερό, κίνηση, σκέψεις, λίστα για ψώνια, πρόοδο και μηνύματα</span></div>
-        <div class="odb"><a class="btn" href="p/odigos.pdf" download="Οδηγός εφαρμογής - Klarita Kalemi.pdf">Λήψη PDF</a><a class="btn ghost" href="p/odigos.html" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="p/odigos.pdf" data-odname="Οδηγός χρήσης της εφαρμογής">📤 Στείλε σε πελάτη</button></div></div>
-      <p class="hint">Ο πελάτης τον βρίσκει και μόνος του μέσα στην εφαρμογή: «Λογαριασμός → Πώς χρησιμοποιώ την εφαρμογή». Ο σύνδεσμος για τον πελάτη: <b>app.klaritakalemi.com/p/odigos.html</b></p>
-    </section>
+    <div id="odApp"></div>
   </div>
   <div id="vFood" role="tabpanel" aria-labelledby="tFood" hidden>
     <section class="tools" aria-label="Αναζήτηση τροφίμου">
@@ -1762,7 +1682,7 @@ $("#vOd").addEventListener("click", async e => {
     msg.textContent = "Έτοιμο."; }catch(err){ msg.textContent = "Δεν κατέβηκε. Δοκίμασε το «Άνοιγμα»."; }
   b.disabled = false;
 });
-$("#odDl").addEventListener("click", async e => {
+$("#odDl")?.addEventListener("click", async e => {
   const b = e.currentTarget; b.disabled = true; $("#odMsg").textContent = "Ετοιμάζεται…";
   try{ const blob = await (await fetch("p/handouts/odigos-diatrofis.pdf")).blob();
     if(downloads){ await downloads.save({ filename: "Οδηγός διατροφής - Κλαρίτα Καλέμι.pdf", data: blob }); }
@@ -5059,28 +4979,70 @@ let myOd = null, myOdForm = false, myOdMsg = "";
 const OD_TY = { "application/pdf": "PDF", "image/jpeg": "Εικόνα", "image/png": "Εικόνα", "image/webp": "Εικόνα" };
 async function myOdLoad(){ try{ const g = await db.collection("meta").doc("handouts").get(); myOd = g.exists && Array.isArray(g.data().list) ? g.data().list : []; }catch(_){ myOd = []; } renderMyOd(); }
 async function myOdSave(){ await db.collection("meta").doc("handouts").set({ list: myOd }); }
+const OD_F = [["diatrofi", "🍽️", "Διατροφή & πλάνο", "Ο οδηγός διατροφής, το ημερολόγιο καταγραφής"], ["isodynama", "⚖️", "Ισοδύναμα τροφίμων", "Τι αλλάζει με τι"], ["metriseis", "📏", "Μετρήσεις σώματος", "Περίμετροι, σωστή μέτρηση"],
+  ["cbte", "🧠", "CBT-E", "Ο οδηγός σου και ένα φυλλάδιο για κάθε εργαλείο"], ["ibs", "🌿", "IBS · low FODMAP", "Ημερολόγιο εντέρου, δοκιμές επανεισαγωγής"], ["app", "📱", "Η εφαρμογή", "Πώς χρησιμοποιεί ο πελάτης την εφαρμογή"], ["mine", "📂", "Τα δικά μου", "Ό,τι ανεβάζεις εσύ"]];
+const H = "p/handouts/";
+const OD_I = [
+  ["diatrofi", "odigos-diatrofis", "Οδηγός διατροφής για τον πελάτη", "Γενικές οδηγίες · Ο κανόνας του πιάτου · Πώς χρησιμοποιώ το πλάνο μου. Το στέλνεις με το πρώτο πλάνο.", 3],
+  ["diatrofi", "imerologio-7-imeron", "Ημερολόγιο καταγραφής 7 ημερών", "Εισαγωγή με παράδειγμα + μία σελίδα για κάθε μέρα (πείνα, κορεσμός, συναισθήματα, σκέψεις, ύπνος, στρες). Οριζόντιο.", 8],
+  ["isodynama", "isodynama-trofimon", "Ισοδύναμα τροφίμων: ο οδηγός μου", "Ομάδες τροφίμων, πίνακας «Το πλάνο μου», λίστες ανά ομάδα, φαγητό έξω.", 3],
+  ["isodynama", "isodynama-diavitis", "Ισοδύναμα υδατανθράκων για διαβήτη", "1 ισοδύναμο = 15 g, ετικέτα → ισοδύναμα, υπογλυκαιμία 15–15.", 2],
+  ["isodynama", "isodynama-nefra", "Ισοδύναμα για τα νεφρά", "Πρωτεΐνη, κάλιο, διπλό βράσιμο, φώσφορος, αλάτι.", 2],
+  ["isodynama", "isodynama-frouton", "Ισοδύναμα φρούτων", "23 φρούτα σε γραμμάρια, αποξηραμένα, χυμοί, εποχής.", 2],
+  ["metriseis", "metriseis-perimetron", "Πώς μετράω τις περιμέτρους μου", "6 σημεία μέτρησης (γυναίκα & άνδρας), όρια μέσης, 5 κανόνες.", 1],
+  ["cbte", "cbte-odigos", "Ο οδηγός μου: τα εργαλεία CBT-E", "Στάδια, ο «κύκλος», η πίτα των παραγόντων, τα 18 εργαλεία, οι 25 ασκήσεις, όρια & παραπομπή.", 15, 1],
+  ["cbte", "cbte-intro", "Τι είναι το CBT-E", "Εισαγωγή: πώς προχωράμε, τα εργαλεία στην εφαρμογή."], ["cbte", "cbte-dia", "Το ημερολόγιό μου", "Καταγραφή τη στιγμή που τρως, ✱, αντισταθμιστικά."],
+  ["cbte", "cbte-reg", "Κανονικό φαγητό", "3 γεύματα + 2–3 σνακ σε σταθερές ώρες."], ["cbte", "cbte-wt", "Το ζύγισμά μου", "1×/εβδομάδα, γραμμή τάσης."], ["cbte", "cbte-cyc", "Ο κύκλος μου", "Τι κρατάει το πρόβλημα."],
+  ["cbte", "cbte-pc", "Υπέρ και κατά της αλλαγής", "Θέλω να αλλάξω — και φοβάμαι."], ["cbte", "cbte-mf", "Τι κρατάει το πρόβλημα", "Η πίτα των διαιωνιστικών παραγόντων."], ["cbte", "cbte-rev", "Η ανασκόπηση της εβδομάδας", "Τι πήγε καλά, τι δυσκόλεψε."],
+  ["cbte", "cbte-rul", "Οι διατροφικοί μου κανόνες", "Τους βρίσκω και τους σπάω."], ["cbte", "cbte-bin", "Ανάλυση επεισοδίου", "Πριν, κατά, μετά, πυροδότες."], ["cbte", "cbte-pie", "Η πίτα της αξίας μου", "Από τι κρίνω τον εαυτό μου."],
+  ["cbte", "cbte-lad", "Η σκάλα των τροφών μου", "Σταδιακή επανεισαγωγή, άγχος 0–10."], ["cbte", "cbte-bc", "Ο έλεγχος του σώματος", "Μετράω για να μειωθεί."], ["cbte", "cbte-sos", "Όταν έρχεται η παρόρμηση", "Το κύμα ανεβαίνει και πέφτει."],
+  ["cbte", "cbte-ps", "Επίλυση προβλημάτων", "6 βήματα."], ["cbte", "cbte-mnt", "Το πλάνο συντήρησής μου", "Πρώτα σημάδια, τι κάνω τότε."], ["cbte", "cbte-hw", "Οι ασκήσεις μου για το σπίτι", "Πώς τις βλέπω και τις τικάρω."],
+  ["cbte", "cbte-pre", "Πριν το ραντεβού", "Τι θέλω να συζητήσουμε."], ["cbte", "cbte-win", "Οι μικρές μου νίκες", "Ό,τι πήγε καλά σήμερα."],
+  ["ibs", "ibs-odigos", "Ο οδηγός μου: IBS στην εφαρμογή", "Ρύθμιση, δοκιμές, τι κοιτάω, πότε στον γιατρό.", 1, 1], ["ibs", "ibs-imerologio", "Το ημερολόγιο του εντέρου μου", "Τα 3 βήματα, τι γράφω, κλίμακα Bristol."], ["ibs", "ibs-epaneisagogi", "Οι δοκιμές επανεισαγωγής", "Κανόνες, πίνακας δοκιμών, τι σημαίνει το αποτέλεσμα."],
+  ["app", "../odigos", "Οδηγός χρήσης της εφαρμογής", "Πώς τσεκάρει γεύματα, στόχους, νερό, κίνηση, λίστα για ψώνια, πρόοδο, μηνύματα. Υπάρχει και ως σελίδα: app.klaritakalemi.com/p/odigos.html", 8]
+].map(([fold, k, t, d, pg, me]) => ({ fold, f: H + k + ".pdf", th: H + "th/" + k.replace("../", "") + ".jpg", t, d, pg: pg || 1, me: !!me, type: "application/pdf" }));
+let odFold = "", odQ = "";
+const odMineItems = () => (myOd || []).map(x => ({ fold: x.fold || "mine", f: "/_blob/" + x.id, th: x.th ? "/_blob/" + x.th : (x.type || "").startsWith("image/") ? "/_blob/" + x.id : "", t: x.t, d: x.d || "", pg: x.pg || 0, type: x.type, mine: x.id }));
+function odCard(x){
+  const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[x.type] || ".pdf";
+  return `<article class="odc"><a class="odth" href="${esc(x.f)}" target="_blank" rel="noopener" aria-label="Άνοιγμα: ${esc(x.t)}">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : `<span>${x.type === "application/pdf" ? "📄" : "🖼️"}</span>`}${x.pg > 1 ? `<i>${x.pg} σελ.</i>` : ""}</a>
+    <div class="odx"><b>${esc(x.t)}</b>${x.me ? `<span class="odme">μόνο για μένα</span>` : ""}<small>${esc(x.d)}</small>
+    <div class="odbt"><a class="btn sm ghost" href="${esc(x.f)}" target="_blank" rel="noopener">Άνοιγμα</a><a class="btn sm ghost" href="${esc(x.f)}" download="${esc(x.t)} - Κλαρίτα Καλέμι${ext}">Λήψη</a>${x.me ? "" : `<button class="btn sm odsend" type="button" data-odsend="${esc(x.f)}" data-odtype="${esc(x.type)}" data-odname="${esc(x.t)}">📤 Στείλε</button>`}${x.mine ? `<button class="btn sm ghost" type="button" data-myoddel="${esc(x.mine)}" aria-label="Διαγραφή">🗑</button>` : ""}</div></div></article>`;
+}
 function renderMyOd(){
-  const el = $("#odMine"); if(!el) return; if(myOd == null){ el.innerHTML = `<div class="odh" style="border:0"><div><b>📂 Τα δικά μου handouts</b><span>Φορτώνει…</span></div></div>`; myOdLoad(); return; }
-  const ext = t => ({ "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[t] || ".pdf");
-  el.innerHTML = `<div class="odh" style="border:0"><div><b>📂 Τα δικά μου handouts</b><span>Ανέβασε δικά σου PDF ή εικόνες (έως 20 MB) — τα βλέπεις εδώ και τα στέλνεις σε πελάτη με ένα κουμπί</span></div><div class="odb"><button class="btn" type="button" data-myodnew>+ Ανέβασμα handout</button></div></div>
-    ${myOdForm ? `<form class="myodf" data-myodf><label>Αρχείο (PDF, JPG, PNG, WEBP)<input type="file" name="f" accept="application/pdf,image/jpeg,image/png,image/webp" required></label><label>Τίτλος<input name="t" required placeholder="π.χ. Πώς μετράω τις περιμέτρους"></label><label>Σύντομη περιγραφή (προαιρετικό)<input name="d" placeholder="π.χ. 6 σημεία μέτρησης, γυναίκα και άνδρας"></label>
-      <div class="sfbtns"><button class="btn ghost" type="button" data-myodx>Άκυρο</button><button class="btn" type="submit">Ανέβασμα</button></div><p class="hint" data-myodm>${esc(myOdMsg)}</p></form>` : ""}
-    ${myOd.length ? myOd.map(x => `<div class="odh" style="padding:10px 0;border-top:1px solid var(--line)"><div><b>${x.type === "application/pdf" ? "📄" : "🖼️"} ${esc(x.t)}</b><span>${esc([OD_TY[x.type] || "Αρχείο", x.d, new Date(x.at).toLocaleDateString("el-GR")].filter(Boolean).join(" · "))}</span></div>
-      <div class="odb"><a class="btn" href="/_blob/${esc(x.id)}" download="${esc(x.t)} - Κλαρίτα Καλέμι${ext(x.type)}">Λήψη</a><a class="btn ghost" href="/_blob/${esc(x.id)}" target="_blank" rel="noopener">Άνοιγμα</a><button class="btn ghost odsend" type="button" data-odsend="/_blob/${esc(x.id)}" data-odtype="${esc(x.type)}" data-odname="${esc(x.t)}">📤 Στείλε σε πελάτη</button><button class="btn ghost" type="button" data-myoddel="${esc(x.id)}" aria-label="Διαγραφή">🗑</button></div></div>`).join("") : `<p class="hint" style="margin:6px 0 0">Δεν έχεις ανεβάσει ακόμη δικά σου handouts.</p>`}`;
+  const el = $("#odApp"); if(!el) return; if(myOd == null){ el.innerHTML = `<p class="hint">Φορτώνει…</p>`; myOdLoad(); return; }
+  const ALL = [...OD_I, ...odMineItems()], q = norm(odQ.trim()), cnt = f => ALL.filter(x => x.fold === f).length;
+  let h = `<div class="odtop"><input type="search" data-odq placeholder="🔎 Αναζήτηση σε όλα τα handouts" value="${esc(odQ)}"><button class="btn" type="button" data-myodnew>+ Ανέβασμα handout</button></div>`;
+  if(myOdForm) h += `<form class="myodf" data-myodf><label>Αρχείο (PDF, JPG, PNG, WEBP · έως 20 MB)<input type="file" name="f" accept="application/pdf,image/jpeg,image/png,image/webp" required></label><label>Τίτλος<input name="t" required placeholder="π.χ. Πώς μετράω τις περιμέτρους"></label><label>Σύντομη περιγραφή (προαιρετικό)<input name="d" placeholder="π.χ. 6 σημεία μέτρησης"></label>
+    <label>Φάκελος<select name="fold">${OD_F.map(([id, em, t]) => `<option value="${id}"${(odFold || "mine") === id ? " selected" : ""}>${em} ${esc(t)}</option>`).join("")}</select></label>
+    <div class="sfbtns"><button class="btn ghost" type="button" data-myodx>Άκυρο</button><button class="btn" type="submit">Ανέβασμα</button></div><p class="hint" data-myodm>${esc(myOdMsg)}</p></form>`;
+  if(q){ const L = ALL.filter(x => norm(x.t + " " + x.d).includes(q)); h += `<p class="hint">${L.length} αποτελέσματα</p><div class="odgrid">${L.map(odCard).join("")}</div>`; }
+  else if(!odFold) h += `<div class="odfolders">${OD_F.map(([id, em, t, d]) => `<button type="button" class="odf" data-odfold="${id}"><em>${em}</em><b>${esc(t)}</b><small>${esc(d)}</small><i>${cnt(id)}</i></button>`).join("")}</div>`;
+  else { const F = OD_F.find(x => x[0] === odFold) || OD_F[0], L = ALL.filter(x => x.fold === F[0]);
+    h += `<button type="button" class="odback" data-odfold="">‹ Όλοι οι φάκελοι</button><h3 class="odfh">${F[1]} ${esc(F[2])} <small>${L.length}</small></h3>${L.length ? `<div class="odgrid">${L.map(odCard).join("")}</div>` : `<p class="hint">Ο φάκελος είναι άδειος. Πάτα «+ Ανέβασμα handout» για να βάλεις κάτι εδώ.</p>`}`; }
+  el.innerHTML = h; try{ blobFix(el); }catch(_){}
+}
+document.addEventListener("click", e => { const b = e.target.closest("#odApp [data-odfold]"); if(!b) return; odFold = b.dataset.odfold; renderMyOd(); scrollTo(0, 0); });
+document.addEventListener("input", e => { if(!e.target.matches?.("[data-odq]")) return; odQ = e.target.value; const p = e.target.selectionStart; renderMyOd(); const i = $("#odApp [data-odq]"); i.focus(); i.setSelectionRange(p, p); });
+async function pdfThumb(file){
+  try{ if(!window.pdfjsLib){ await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"; }
+    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, pg = await pdf.getPage(1), v = pg.getViewport({ scale: 1 }), sc = 260 / v.width, vp = pg.getViewport({ scale: sc }), c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise; const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .8)); return { blob, pages: pdf.numPages }; }catch(_){ return null; }
 }
 document.addEventListener("click", async e => {
-  const b = e.target.closest("#odMine button"); if(!b) return;
+  const b = e.target.closest("#odApp button"); if(!b) return;
   if(b.dataset.myodnew != null){ myOdForm = true; myOdMsg = ""; renderMyOd(); return; }
   if(b.dataset.myodx != null){ myOdForm = false; renderMyOd(); return; }
   if(b.dataset.myoddel){ const x = myOd.find(z => z.id === b.dataset.myoddel); if(!x || !confirm(`Να διαγραφεί το «${x.t}»; Οι πελάτες που το έχουν ήδη λάβει το κρατάνε.`)) return;
-    myOd = myOd.filter(z => z.id !== x.id); await myOdSave(); try{ await assets.delete(x.id); }catch(_){} renderMyOd(); }
+    myOd = myOd.filter(z => z.id !== x.id); await myOdSave(); try{ await assets.delete(x.id); if(x.th) await assets.delete(x.th); }catch(_){} renderMyOd(); }
 });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-myodf]"); if(!f) return; e.preventDefault();
   const file = f.f.files[0], t = f.t.value.trim(), d = f.d.value.trim(), m = f.querySelector("[data-myodm]");
   if(!file || !t) return; if(!OD_TY[file.type]){ m.textContent = "Μόνο PDF, JPG, PNG ή WEBP."; return; } if(file.size > 20 * 1024 * 1024){ m.textContent = "Το αρχείο είναι πάνω από 20 MB."; return; }
   const btn = f.querySelector("[type=submit]"); btn.disabled = true; m.textContent = "Ανεβαίνει…";
-  try{ const up = await assets.upload(file); myOd = [{ id: up.id, t, d: d || undefined, type: file.type, at: new Date().toISOString() }, ...myOd]; await myOdSave(); myOdForm = false; myOdMsg = ""; renderMyOd(); }
+  try{ const up = await assets.upload(file); let th, pg; if(file.type === "application/pdf"){ m.textContent = "Φτιάχνω προεπισκόπηση…"; const T = await pdfThumb(file); if(T){ pg = T.pages; try{ th = (await assets.upload(new File([T.blob], "thumb.jpg", { type: "image/jpeg" }))).id; }catch(_){} } }
+    myOd = [{ id: up.id, th, pg, t, d: d || undefined, fold: f.fold.value || "mine", type: file.type, at: new Date().toISOString() }, ...myOd]; odFold = f.fold.value || "mine"; await myOdSave(); myOdForm = false; myOdMsg = ""; renderMyOd(); }
   catch(err){ m.textContent = "Δεν ανέβηκε. Δοκίμασε ξανά."; btn.disabled = false; }
 });
 document.addEventListener("click", async e => { const b = e.target.closest("[data-odsend]"); if(!b) return; b.disabled = true;
@@ -5310,7 +5272,10 @@ function cbDataHTML(C){
   const bins = cbL("cbtebin").reverse().slice(0, 8); if(bins.length){ const all = bins.flatMap(x => x.data.list || []), cnt = {}; all.forEach(e => (e.trig || []).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
     out.push(`<div class="cibox"><h4>🔍 Αναλύσεις επεισοδίων</h4>${Object.keys(cnt).length ? `<p class="gsmtip" style="margin-top:0">Συχνότεροι πυροδότες: ${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<b>${esc(t)}</b> (${n})`).join(" · ")}</p>` : ""}${bins.flatMap(x => (x.data.list || []).map(e => `<details class="cbps"><summary>${esc(cbDS(x.day))} · ${esc((e.trig || []).join(", ") || "επεισόδιο")}</summary><div class="cia">${[["before", "Πριν"], ["during", "Κατά"], ["after", "Μετά"], ["next", "Επόμενη φορά"]].filter(([k]) => e[k]).map(([k, l]) => `<span>${l}</span><b>${esc(e[k])}</b>`).join("")}</div></details>`)).join("")}</div>`); }
   /* πίτα */
-  const pies = cbL("cbtep"); if(pies.length) out.push(`<div class="cibox"><h4>🥧 Η πίτα της αξίας</h4><div class="cbpies"><div><small>Αρχή · ${esc(cbDS(pies[0].day))}</small>${cbDonut(pies[0].data.s || [])}</div>${pies.length > 1 ? `<div><small>Τελευταία · ${esc(cbDS(pies[pies.length - 1].day))}</small>${cbDonut(pies[pies.length - 1].data.s || [])}</div>` : ""}</div></div>`);
+  const wEm = n => { n = norm(n || ""); return /σωμ|βαρ|φαγ|εμφαν/.test(n) ? "🪞" : /δουλ|σπουδ|καριερ/.test(n) ? "💼" : /οικογ|παιδ|γονε/.test(n) ? "🏡" : /φιλ|σχεσ|συντρ/.test(n) ? "🫶" : /χομπ|ενδιαφ|τεχν|μουσ/.test(n) ? "🎨" : /αθλ|κινησ|γυμν/.test(n) ? "🏃" : "⭐"; };
+  const wBars = (S, prev) => { const tot = S.reduce((a, s) => a + (+s.v || 0), 0) || 1, P = prev ? Object.fromEntries(prev.map(x => [x.n, x.v])) : null, tp = prev ? prev.reduce((a, s) => a + (+s.v || 0), 0) || 1 : 1;
+    return `<div class="cbw">${S.filter(s => s.n).map(s => { const v = Math.round((+s.v || 0) / tot * 100), pv = P && P[s.n] != null ? Math.round(P[s.n] / tp * 100) : null; return `<div><span>${wEm(s.n)} ${esc(s.n)}</span><i><em style="width:${v}%;background:${/σωμ|βαρ|φαγ/.test(norm(s.n)) ? "#E2272B" : "#7F77DD"}"></em>${pv != null ? `<u style="left:${pv}%"></u>` : ""}</i><b>${v}%${pv != null && pv !== v ? ` <small>(από ${pv}%)</small>` : ""}</b></div>`; }).join("")}</div>`; };
+  const pies = cbL("cbtep"); if(pies.length) out.push(`<div class="cibox"><h4>🥧 Η πίτα της αξίας <span class="phint" style="margin:0">${pies.length > 1 ? `τελευταία ${esc(cbDS(pies[pies.length - 1].day))} · γραμμούλα = αρχή ${esc(cbDS(pies[0].day))}` : esc(cbDS(pies[0].day))}</span></h4>${wBars(pies[pies.length - 1].data.s || [], pies.length > 1 ? pies[0].data.s : null)}</div>`);
   /* σκάλα */
   const lad = cbL0("cbtel"), items = [...(C.lad || []), ...(lad.own || [])]; if(items.length && (C.t.lad || lad.tr)) out.push(`<div class="cibox"><h4>🪜 Σκάλα φοβισμένων τροφών</h4><div class="cia">${items.map(x => { const t = lad.tr?.[x] || []; return `<span>${esc(x)}${(lad.own || []).includes(x) ? " <i>(δική του)</i>" : ""}</span><b>${t.length ? `${t.length}× · άγχος ${t.map(y => y.a).join(" → ")}` : "—"}</b>`; }).join("")}</div></div>`);
   /* έλεγχος σώματος */
@@ -5353,7 +5318,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("#cbteSec button"); if(!b) return; const d = b.dataset;
   if(d.cbset){ const v = JSON.parse(d.v); cbSave(c => cbSetPath(c, d.cbset, v)); cbDecorate(); return; }
   if(d.cbre != null){ cbV.t = 0; cbDecorate(); return; }
-  if(d.cbodg != null){ showTab("od"); setTimeout(() => $("#odCbte")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return; }
+  if(d.cbodg != null){ odFold = "cbte"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
   if(d.cbhwnew != null){ cbV.hwOpen = true; cbDecorate(); return; }
   if(d.cbhwx != null){ cbV.hwOpen = false; cbDecorate(); return; }
   if(d.cbhwadd != null){ const t = $("#cbteSec [data-cbhwt]").value.trim(), ds = $("#cbteSec [data-cbhwd]").value.trim(), due = $("#cbteSec [data-cbhwdue]").value; if(!t){ alert("Γράψε τίτλο ή διάλεξε από τη βιβλιοθήκη."); return; }
@@ -5442,7 +5407,7 @@ document.addEventListener("click", e => {
   if(d.ibadd != null){ const used = new Set((ibCfg().ch || []).map(x => x.g)); const g = (IBS_G.find(x => !used.has(x[0])) || IBS_G[0])[0]; return ibSave(c => { const id = "c" + Date.now().toString(36); c.ch = [...(c.ch || []), { id, g }]; if(!c.cur) c.cur = id; }); }
   if(d.ibdel){ if(!confirm("Να διαγραφεί η δοκιμή;")) return; return ibSave(c => { c.ch = c.ch.filter(z => z.id !== d.ibdel); if(c.cur === d.ibdel) c.cur = ""; }); }
   if(d.ibre != null){ ibV.t = 0; ibDecorate(); return; }
-  if(d.ibodg != null){ showTab("od"); setTimeout(() => $("#odIbs")?.scrollIntoView({ behavior: "smooth", block: "start" }), 120); return; }
+  if(d.ibodg != null){ odFold = "ibs"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
 });
 { const _ibRCP = renderClientPage; renderClientPage = function(){ _ibRCP(); ibDecorate(); }; }
 { const _ibPD = ptlDecorate; ptlDecorate = function(){ _ibPD(); ibDecorate(); }; }
