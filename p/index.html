@@ -296,6 +296,7 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .gwhy{display:block;color:var(--sub);font-size:13px;margin:3px 0 2px}
 .smart{padding:0}.smart summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer}.smart summary::-webkit-details-marker{display:none}.smart summary b{flex:1;font-size:15px}.smart summary b span{color:var(--red);letter-spacing:1px}.smart summary i{font-style:normal;color:var(--mute);font-size:20px;transition:transform .2s}.smart[open] summary i{transform:rotate(90deg)}
 .smg{display:grid;gap:8px;padding:0 14px 14px}.smg>div{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:start}.smg b{font-size:14.5px}.smg span{grid-column:2;font-size:13.5px;color:var(--sub);line-height:1.4}
+.wpie{display:grid;justify-items:center;gap:12px;width:100%;flex:1 1 100%}.wpie svg{max-width:100%;height:auto}.wleg{display:grid;gap:6px;width:100%;max-width:340px}.wleg span{display:flex;align-items:center;gap:8px;font-size:14.5px}.wleg i{flex:none;width:12px;height:12px;border-radius:4px}.wleg b{margin-left:auto}.wleg small{color:var(--mute);font-size:12px;margin-left:6px}
 .tsos{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid var(--red);background:#FFF5F6;border-radius:16px;padding:11px 14px;margin:2px 0 14px;color:var(--red-ink);text-align:left}.tsos span{font-size:20px}.tsos b{flex:1;font-size:15px}.tsos small{font-weight:700;font-size:13px}
 .tgh{margin:16px 4px 6px;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.02em;display:flex;justify-content:space-between}.tgh small{font-weight:600}
 .tgrp{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -1660,10 +1661,18 @@ function donut(S, size){
 }
 /* πίτα της αξίας: γράφημα με emoji αντί για πίτα */
 const worthEm = n => { n = norm(n || ""); return /σωμ|βαρ|φαγ|εμφαν/.test(n) ? "🪞" : /δουλ|σπουδ|καριερ/.test(n) ? "💼" : /οικογ|παιδ|γονε/.test(n) ? "🏡" : /φιλ|σχεσ|συντρ/.test(n) ? "🫶" : /χομπ|ενδιαφ|τεχν|μουσ/.test(n) ? "🎨" : /αθλ|κινησ|γυμν/.test(n) ? "🏃" : /αξι|πιστ|θρησκ/.test(n) ? "🌱" : "⭐"; };
-function worthBars(S, prev){
-  const tot = S.reduce((a, s) => a + (+s.v || 0), 0) || 1, P = prev ? Object.fromEntries(prev.map(x => [x.n, x.v])) : null, tp = prev ? prev.reduce((a, s) => a + (+s.v || 0), 0) || 1 : 1;
-  return `<div class="wbars">${S.filter(s => s.n).map(s => { const v = Math.round((+s.v || 0) / tot * 100), pv = P && P[s.n] != null ? Math.round(P[s.n] / tp * 100) : null, body = /σωμ|βαρ|φαγ/.test(norm(s.n));
-    return `<div class="wb${body ? " body" : ""}"><span class="we">${worthEm(s.n)}</span><span class="wn">${esc(s.n)}</span><span class="wt"><i style="width:${v}%"></i>${pv != null ? `<u style="left:${pv}%" title="Αρχή: ${pv}%"></u>` : ""}</span><b>${v}%${pv != null && pv !== v ? `<small>${v > pv ? "▲" : "▼"} από ${pv}%</small>` : ""}</b></div>`; }).join("")}</div>`;
+function worthBars(S, prev, size){
+  const L = S.filter(s => s.n && +s.v > 0), tot = L.reduce((a, s) => a + (+s.v || 0), 0) || 1, P = prev ? Object.fromEntries(prev.map(x => [x.n, x.v])) : null, tp = prev ? prev.reduce((a, s) => a + (+s.v || 0), 0) || 1 : 1;
+  const C = ["#ED2224", "#F4A3B8", "#9F98E8", "#5FC4A0", "#F5B95C", "#7FB3E8", "#E8896A", "#B9B0B0"];
+  const col = s => /σωμ|βαρ|φαγ|εμφαν|σιλουετ/.test(norm(s.n)) ? "#ED2224" : C[1 + (S.indexOf(s) % 7)];
+  let a0 = -Math.PI / 2, out = "", em = ""; const r = 46;
+  L.forEach(s => { const v = (+s.v) / tot, a1 = a0 + v * Math.PI * 2, m = (a0 + a1) / 2;
+    out += v >= .999 ? `<circle cx="50" cy="50" r="${r}" fill="${col(s)}"/>` : `<path d="M50 50L${50 + r * Math.cos(a0)} ${50 + r * Math.sin(a0)}A${r} ${r} 0 ${v > .5 ? 1 : 0} 1 ${50 + r * Math.cos(a1)} ${50 + r * Math.sin(a1)}Z" fill="${col(s)}" stroke="#fff" stroke-width="1.2"/>`;
+    if(v >= .06){ const rr = v >= .999 ? 0 : 29; em += `<text x="${50 + rr * Math.cos(m)}" y="${50 + rr * Math.sin(m)}" text-anchor="middle" dominant-baseline="central" font-size="${v >= .15 ? 13 : 9}">${worthEm(s.n)}</text>`; }
+    a0 = a1; });
+  if(!L.length) out = `<circle cx="50" cy="50" r="${r}" fill="#F4EEEE"/>`;
+  return `<div class="wpie"><svg viewBox="0 0 100 100" width="${size || 220}" height="${size || 220}" aria-hidden="true">${out}${em}</svg><div class="wleg">${L.map(s => { const v = Math.round(+s.v / tot * 100), pv = P && P[s.n] != null ? Math.round(P[s.n] / tp * 100) : null;
+    return `<span><i style="background:${col(s)}"></i>${worthEm(s.n)} ${esc(s.n)} <b>${v}%</b>${pv != null && pv !== v ? `<small>${v > pv ? "▲" : "▼"} από ${pv}%</small>` : ""}</span>`; }).join("")}</div></div>`;
 }
 function ctPie0(){ const L = (CT.pie || []).map(l => { const m = String(l).match(/^(.*?)\s*(\d+)\s*%?\s*$/); return m ? { n: m[1].replace(/[-–:]\s*$/, "").trim(), v: +m[2] } : { n: String(l).trim(), v: 0 }; }).filter(x => x.n); return L.length ? L : null; }
 function ctPies(K){ K = K || "cbtep"; const out = []; for(const [k, v] of logs){ const [d, kind, key] = k.split("|"); if(kind === "day" && key === K && v?.s) out.push({ d, s: v.s }); } return out.sort((a, b) => a.d.localeCompare(b.d)); }
