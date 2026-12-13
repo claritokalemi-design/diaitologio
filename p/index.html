@@ -296,6 +296,13 @@ ol.steps{padding-left:20px}ol.steps li{margin:7px 0}
 .gwhy{display:block;color:var(--sub);font-size:13px;margin:3px 0 2px}
 .smart{padding:0}.smart summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 14px;cursor:pointer}.smart summary::-webkit-details-marker{display:none}.smart summary b{flex:1;font-size:15px}.smart summary b span{color:var(--red);letter-spacing:1px}.smart summary i{font-style:normal;color:var(--mute);font-size:20px;transition:transform .2s}.smart[open] summary i{transform:rotate(90deg)}
 .smg{display:grid;gap:8px;padding:0 14px 14px}.smg>div{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:start}.smg b{font-size:14.5px}.smg span{grid-column:2;font-size:13.5px;color:var(--sub);line-height:1.4}
+.tsos{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid var(--red);background:#FFF5F6;border-radius:16px;padding:11px 14px;margin:2px 0 14px;color:var(--red-ink);text-align:left}.tsos span{font-size:20px}.tsos b{flex:1;font-size:15px}.tsos small{font-weight:700;font-size:13px}
+.tgh{margin:16px 4px 6px;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.02em;display:flex;justify-content:space-between}.tgh small{font-weight:600}
+.tgrp{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tl{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 14px;text-align:left;color:var(--ink);border-top:1px solid var(--line)}.tgrp .tl:first-child{border-top:0}
+.tic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px}.tt{flex:1;min-width:0;display:grid}.tt b{font-size:15px;font-weight:600}.tt small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl em{font-style:normal;font-size:12px;font-weight:700;background:var(--red-soft);color:var(--red-ink);border-radius:999px;padding:2px 8px}.tl>i{font-style:normal;color:var(--mute);font-size:20px}
+.tregw{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px}.tedit{border-style:dashed!important}
 .hacc{margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--red)}.hacc .i{width:22px;height:22px}
 .vh{margin:4px 0 2px;font-size:22px}.vsub{margin:0 0 12px;color:var(--mute);font-size:14px}
 .tback{border:0;background:none;color:var(--red-ink);font-weight:700;font-size:15px;padding:6px 0}.tdh{margin:2px 0 12px;font-size:21px;display:grid}.tdh small{font-size:13px;font-weight:500;color:var(--mute)}
@@ -845,7 +852,7 @@ function render(){
   $("#bn").querySelectorAll("button").forEach(b => b.dataset.v === view ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   ({ Today: renderToday, Plan: renderPlan, Goals: renderToday, Tools: renderToday, Prog: renderProg, Chat: renderChat, Acc: renderAcc, Intake: renderIntake })[view]();
 }
-$("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; if(view === "Today") tsec = "meals"; render(); scrollTo(0, 0); });
+$("#bn").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; if(view === "Today") tsec = "meals"; toolSel = null; render(); scrollTo(0, 0); });
 $("#hAcc").addEventListener("click", () => { view = "Acc"; render(); scrollTo(0, 0); });
 
 const QTY_RE = /^(\d[\d.,/½¼¾]*\s*(?:g|γρ\.?|ml|kg|l|τεμ\.?|κ\.σ\.?|κ\.γ\.?|φλ\.?|φλιτζάνι(?:α)?|φέτ(?:α|ες)|χούφτ(?:α|ες)|μερίδ(?:α|ες)|ποτήρι(?:α)?|κομμάτι(?:α)?|κουταλ(?:ιά|ιές)(?: της σούπας| του γλυκού)?)?)\s+(.+)$/i;
@@ -1556,15 +1563,33 @@ function renderGoals(){
   if(past.length) h += `<article class="card"><h3 class="hic">📅 Οι προηγούμενες εβδομάδες</h3>${past.map(x => `<div class="gpast"><span>από ${esc(dShort(x.pw))}</span><b>${x.won} από ${x.G.length}</b><i>${"⭐".repeat(x.won)}${"·".repeat(Math.max(0, x.G.length - x.won))}</i></div>`).join("")}</article>`;
   $("#vGoals").innerHTML = h;
 }
+let toolSel = null;
 function renderTools(){
-  const dy = getLog(cur, "day") || {}; let h = `<h2 class="vh">🧰 Τα εργαλεία μου</h2><p class="vsub">Ό,τι έχουμε ανοίξει μαζί με την Κλαρίτα.</p>`;
-  if(ctAny()) h += cbteTodayHTML();
-  if(ctOn("dia")) h += cbteDiaHTML();
-  if(ibsOn()) h += ibsTodayHTML(dy);
-  if(F.cbt) h += cbtCardHTML();
-  if(F.lessons) h += `<article class="card"><h3 class="hic">📚 Μικρά μαθήματα</h3><p class="small muted" style="margin:2px 0 10px">${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν</p>${lsListHTML()}</article>`;
-  $("#vTools").innerHTML = h; fillImgs($("#vTools"));
+  const dy = getLog(cur, "day") || {}, el = $("#vTools");
+  if(toolSel){ const back = `<button type="button" class="tback" data-tsel="">‹ Εργαλεία</button>`; let body = "";
+    if(toolSel === "dia" && ctOn("dia")) body = cbteDiaHTML(); else if(toolSel === "ibs" && ibsOn()) body = ibsTodayHTML(dy); else if(toolSel === "cbt" && F.cbt) body = cbtCardHTML();
+    else if(toolSel === "ls" && F.lessons) body = `<article class="card"><h3 class="hic">📚 Μικρά μαθήματα</h3><p class="small muted" style="margin:2px 0 10px">${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν</p>${lsListHTML()}</article>`;
+    if(body){ el.innerHTML = back + body; fillImgs(el); return; } toolSel = null; }
+  const T = Object.fromEntries(CX().TOOLS.map(t => [t[0], t]));
+  const row = (attr, em, tint, title, sub, badge) => `<button type="button" class="tl" ${attr}><span class="tic" style="background:${tint}">${em}</span><span class="tt"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>${badge ? `<em>${esc(badge)}</em>` : ""}<i>›</i></button>`;
+  const ct = (id, tint, sub, badge) => ctOn(id) ? row(`data-ct="${id}"`, T[id][1], tint, T[id][2], sub ?? T[id][3], badge) : "";
+  const grp = (title, rows) => rows.filter(Boolean).length ? `<h3 class="tgh">${title}</h3><div class="tgrp">${rows.join("")}</div>` : "";
+  const nDia = (ctG(cur, "cbted").list || []).length, ibsL = getLog(cur, "day", "ibs"), wins = (ctG(cur, "cbtewin").list || []).length;
+  const rul = ctG(CT0, "cbterul").list || [], hwO = ctOn("hw") ? ctHwOpen() : [];
+  let h = `<h2 class="vh">Εργαλεία</h2><p class="vsub">Ό,τι έχουμε ανοίξει μαζί με την Κλαρίτα.</p>`;
+  if(ctOn("sos")) h += `<button type="button" class="tsos" data-ct="sos"><span>🆘</span><b>Έρχεται παρόρμηση;</b><small>Πάτα εδώ</small></button>`;
+  if(hwO.length) h += grp("📝 Για αυτή την εβδομάδα", hwO.map(x => row(`data-ct="hw" data-hw="${esc(x.id)}"`, "○", "#FBEAF0", x.t, x.due ? "έως " + dShort(x.due) : "άσκηση από την Κλαρίτα")));
+  if(ctOn("reg") && cur === today()){ const Tm = ctTimes(), dn = ctG(cur, "cbter").t || {}; if(Tm.length) h += `<h3 class="tgh">⏰ Οι ώρες φαγητού μου <small>${Object.keys(dn).length}/${Tm.length}</small></h3><div class="ctreg tregw">${Tm.map(t => `<button type="button" data-ctreg="${esc(t)}" aria-pressed="${!!dn[t]}">${dn[t] ? "✓" : "○"} ${esc(t)}</button>`).join("")}${CT.reg.who === "client" ? `<button type="button" data-ct="reg" class="tedit">Αλλαγή</button>` : ""}</div>`; }
+  h += grp("Κάθε μέρα", [ctOn("dia") ? row(`data-tsel="dia"`, "📓", "#FBEAF0", T.dia[2], nDia ? `${nDia} ${nDia === 1 ? "καταγραφή" : "καταγραφές"} σήμερα` : "Γράψε αμέσως μόλις φας") : "", ibsOn() ? row(`data-tsel="ibs"`, "🌿", "#EAF3DE", "Το έντερό μου", ibsL?.s && Object.keys(ibsL.s).length ? "✓ καταγράφηκε σήμερα" : "Συμπτώματα και κενώσεις") : "",
+    ct("win", "#FAEEDA", wins ? `${wins} σήμερα` : null), ct("bc", "#EEEDFE"), ct("wt", "#E6F1FB"), F.cbt ? row(`data-tsel="cbt"`, "💭", "#EEEDFE", "Σκέψεις & συναισθήματα", "Όταν κάτι σε δυσκολεύει") : ""]);
+  h += grp("Η δουλειά μας", [ct("cyc", "#FBEAF0"), ct("pc", "#E1F5EE"), ct("mf", "#FAECE7"), ct("pie", "#EEEDFE"), ct("rul", "#FAEEDA", rul.length ? `${rul.filter(r => r.st === "done").length} από ${rul.length} έσπασαν` : null), ct("lad", "#EAF3DE")]);
+  h += grp("Όταν δυσκολεύομαι", [ct("bin", "#FCEBEB"), ct("ps", "#E6F1FB")]);
+  h += grp("Για το ραντεβού", [ct("pre", "#E1F5EE", ctG(CT0, "cbtepre").txt ? "✓ έχεις γράψει κάτι" : null), ct("rev", "#FBEAF0"), ctOn("hw") && (CT.hw || []).length ? row(`data-ct="hw"`, "📝", "#FAEEDA", "Όλες οι ασκήσεις μου", `${(CT.hw || []).length - hwO.length} από ${(CT.hw || []).length} έγιναν`) : ""]);
+  h += grp("Για μετά", [ct("mnt", "#E1F5EE")]);
+  if(F.lessons) h += grp("Μαθαίνω", [row(`data-tsel="ls"`, "📚", "#E6F1FB", "Μικρά μαθήματα", `${LS().filter(l => lsDone(l.id)).length} από ${LS().length} ολοκληρώθηκαν`)]);
+  el.innerHTML = h;
 }
+document.addEventListener("click", e => { const b = e.target.closest("#vTools [data-tsel]"); if(!b) return; e.stopPropagation(); toolSel = b.dataset.tsel || null; renderTools(); scrollTo(0, 0); }, true);
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if(!b || !b.closest("main")) return; e.stopPropagation(); view = b.dataset.go; render(); scrollTo(0, 0); }, true);
 /* ---------- νέα «Σήμερα»: εβδομάδα, επόμενο γεύμα, γρήγορα πλακίδια (μόνο ό,τι έχει ανοίξει η Κλαρίτα) ---------- */
 let NEXT_M = null;
