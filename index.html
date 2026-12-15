@@ -791,6 +791,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #eGrid .dcopy{position:relative;width:30px;height:30px;border:1px solid var(--line);border-radius:9px;display:grid;place-items:center;color:var(--mute);background:#fff;cursor:pointer;font-size:15px}
 #eGrid .dcopy select{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;width:100%}
 #eGrid .dclr{width:auto;min-width:30px;height:30px;border-radius:9px;margin:0;padding:0 7px;font-size:14px}
+#eGrid .ddel svg{width:15px;height:15px;stroke:currentColor;display:block}
 #eGrid .dtbl{background:#fff;border-radius:14px;padding:6px 12px 8px}
 #eGrid .dtbl table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 #eGrid .dtbl th{font-weight:500;color:var(--mute);font-size:11px;text-align:right;padding:3px 0}
@@ -1556,7 +1557,7 @@ function mapItems(d, fn){
   const it1 = it => { if(!it || typeof it !== "object") return it; const o = { ...it }; if(o.f) o.f = fn(o.f); if(Array.isArray(o.alts)) o.alts = o.alts.map(a => a && a.f ? { ...a, f: fn(a.f) } : a); return o; };
   const o = { ...d };
   if(Array.isArray(o.items)) o.items = o.items.map(it1);
-  if(Array.isArray(o.days)) o.days = o.days.map(day => { if(!day || !day.items) return day; const nd = { ...day, items: {} }; for(const k in day.items) nd.items[k] = (day.items[k] || []).map(it1); return nd; });
+  if(Array.isArray(o.days)) o.days = o.days.map(day => { if(!day || !day.items) return day; const nd = { ...day, items: {} }; for(const k in day.items) nd.items[k] = (day.items[k] || []).map(it1); if(day.gone?.items){ nd.gone = { ...day.gone, items: {} }; for(const k in day.gone.items) nd.gone.items[k] = (day.gone.items[k] || []).map(it1); } return nd; });
   return o;
 }
 const slimDoc = d => mapItems(JSON.parse(JSON.stringify(d)), slimF), fatDoc = d => mapItems(d, fatF);
@@ -2248,6 +2249,9 @@ function sumNut(items){
   return any ? t : null;
 }
 const dayItems = (p, d) => (p.meals || MEALS).flatMap(m => p.days[d]?.items?.[m] || []);
+/* αφαιρεμένη μέρα: day.gone κρατά το περιεχόμενό της για επαναφορά, το day.items μένει άδειο */
+const isGone = (p, d) => !!p.days?.[d]?.gone;
+const liveN = p => (p.days || []).filter(x => !x?.gone).length;
 const isBuilt = p => p.kind === "builder";
 function builtRecipes(p){ const ids = []; p.days.forEach((_,d) => dayItems(p, d).forEach(it => { if(it.r && !ids.includes(it.r)) ids.push(it.r); })); return ids; }
 function blankPlan(cid){
@@ -2355,6 +2359,7 @@ function renderMealsBar(){
     <button class="btn sm ghost" type="button" data-madd="1">+ Γεύμα</button>
     <button class="btn sm ghost" type="button" data-msnack="1">+ Σνακ</button>
     <button class="btn sm ghost${mOrd ? " on" : ""}" type="button" data-mord="1" aria-expanded="${mOrd}">↕ Σειρά γευμάτων</button>
+    ${ed.days.map((x, d) => x?.gone ? `<button class="btn sm ghost" type="button" data-dback="${d}" title="Επαναφορά της ημέρας με ό,τι είχε μέσα">↺ ${DAYN[d]}</button>` : "").join("")}
     <span class="msp"></span>
     <button class="lk" type="button" data-mall="open">όλα ανοιχτά</button><button class="lk" type="button" data-mall="close">όλα κλειστά</button>
     ${mOrd ? `<div class="mord"><div class="mordh">Η σειρά ισχύει για όλες τις μέρες και για το PDF. Μετακίνησε με τα βελάκια ή σύρε.</div>${meals.map((m, i) => `<div class="mor" draggable="true" data-mor="${i}"><span class="grip">⠿</span><b>${i + 1}.</b><span class="mon">${esc(m)}</span>
@@ -2364,7 +2369,7 @@ function renameMeal(old, nu){
   nu = nu.trim(); if(!nu || nu === old) return true;
   const meals = ed.meals || [...MEALS]; if(meals.includes(nu)){ return false; }
   ed.meals = meals.map(x => x === old ? nu : x);
-  for(const d of ed.days){ d.items ||= {}; d.items[nu] = d.items[old] || []; delete d.items[old]; if(d.off) d.off = d.off.map(x => x === old ? nu : x); }
+  for(const d of ed.days){ d.items ||= {}; d.items[nu] = d.items[old] || []; delete d.items[old]; if(d.off) d.off = d.off.map(x => x === old ? nu : x); if(d.gone){ const g = d.gone; if(g.items?.[old]){ g.items[nu] = g.items[old]; delete g.items[old]; } if(g.off) g.off = g.off.map(x => x === old ? nu : x); } }
   if(mHide.has(old)){ mHide.delete(old); mHide.add(nu); }
   return true;
 }
@@ -2378,7 +2383,7 @@ $("#eMeals").addEventListener("click", e => {
   const del = e.target.closest("[data-mdel]"); if(del && mEdit){
     const has = ed.days.some(d => (d.items?.[mEdit] || []).length);
     if(has && !del.classList.contains("arm")){ del.classList.add("arm"); del.textContent = "Έχει περιεχόμενο — πάτα ξανά"; return; }
-    ed.meals = meals.filter(x => x !== mEdit); for(const d of ed.days) delete d.items?.[mEdit]; mHide.delete(mEdit); mEdit = null; return touch();
+    ed.meals = meals.filter(x => x !== mEdit); for(const d of ed.days){ delete d.items?.[mEdit]; delete d.gone?.items?.[mEdit]; } mHide.delete(mEdit); mEdit = null; return touch();
   }
   if(e.target.closest("[data-mord]")){ mOrd = !mOrd; return renderMealsBar(); }
   const up = e.target.closest("[data-mup]"), dn = e.target.closest("[data-mdn]");
@@ -2401,6 +2406,7 @@ $("#eMeals").addEventListener("click", e => {
     ed.meals = [...meals, n]; for(const d of ed.days){ d.items ||= {}; d.items[n] = []; }
     mEdit = n; touch(); const inp = $("#eMeals .mef input"); if(inp){ inp.focus(); inp.select(); } return;
   }
+  const bk = e.target.closest("[data-dback]"); if(bk){ restoreDay(+bk.dataset.dback); return touch(); }
   const all = e.target.closest("[data-mall]"); if(all){ mHide = all.dataset.mall === "close" ? new Set(meals) : new Set(); cState = new Map(); return renderEditor(); }
 });
 $("#eMeals").addEventListener("dragstart", e => { const r = e.target.closest("[data-mor]"); if(!r) return; mDrag = +r.dataset.mor; e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", "m"); }catch(_){} });
@@ -2419,9 +2425,10 @@ function renderEditor(){
   renderSum();
   const meals = ed.meals || MEALS, mac = ed.showMacros !== false && ed.layout !== "simple";
   $("#eGrid").innerHTML = ed.days.map((day, d) => {
+    if(day.gone) return "";
     const t = sumNut(dayItems(ed, d));
     return `<section class="dcol${day.done ? " ddone" : ""}" aria-label="${DAYN[d]}"><header><b>${DAYN[d]}</b><span>${dm(addDays(ed.start, d))}</span>
-      <span class="dhic"><button class="ddn${day.done ? " on" : ""}" type="button" data-ddone="${d}" title="${day.done ? "Έτοιμη — πάτα για αναίρεση" : "Σημείωσε τη μέρα ως έτοιμη"}" aria-pressed="${!!day.done}">✓</button><label class="dcopy" title="Αντιγραφή ημέρας σε άλλη μέρα">⧉<select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></label><button class="mclr dclr" type="button" data-dclr="${d}" title="Καθαρισμός ημέρας: σβήνει όλες τις καταχωρήσεις (τα γεύματα μένουν)">⌫</button></span></header>
+      <span class="dhic"><button class="ddn${day.done ? " on" : ""}" type="button" data-ddone="${d}" title="${day.done ? "Έτοιμη — πάτα για αναίρεση" : "Σημείωσε τη μέρα ως έτοιμη"}" aria-pressed="${!!day.done}">✓</button><label class="dcopy" title="Αντιγραφή ημέρας σε άλλη μέρα">⧉<select data-copy="${d}" aria-label="Αντιγραφή ${DAYN[d]} σε άλλη μέρα"><option value="">Αντιγραφή ημέρας σε…</option>${DAYN.map((n,k) => k===d || isGone(ed, k) ? "" : `<option value="${k}">${n}</option>`).join("")}<option value="all">Όλες τις μέρες</option></select></label><button class="mclr dclr" type="button" data-dclr="${d}" title="Καθαρισμός ημέρας: σβήνει όλες τις καταχωρήσεις (τα γεύματα μένουν)">⌫</button>${liveN(ed) > 1 ? `<button class="mclr dclr ddel" type="button" data-ddel="${d}" title="Διαγραφή ολόκληρης της ημέρας από το πλάνο" aria-label="Διαγραφή ${DAYN[d]} από το πλάνο">${ic("del")}</button>` : ""}</span></header>
       ${dayTable(t)}
       ${meals.map(m => { const its = day.items?.[m] || []; if((day.off || []).includes(m) && !its.length) return "";
         const pf = prepFrom(ed, d, m); if(pf) return `<div class="mslot mpl"><div class="ml"><span class="mfold">${esc(m)}</span><button class="moff" type="button" data-mpun="${d}|${esc(m)}" title="Αποσύνδεση: γίνεται κανονικό γεύμα που αλλάζεις ελεύθερα">αποσύνδεση</button></div>
@@ -2450,7 +2457,7 @@ function slotTail(its, d, m){
   return `${slotCheck(its, m)}
         ${its.length ? (pl?.kind === "src" ? `<button class="mpsrcb" type="button" data-mp="${d}|${esc(m)}">${ic("pot")}<span><b>Meal prep · ${pl.n} μερίδες</b><small>και για: ${esc(pl.txt)} — πάτα για αλλαγή</small></span></button>` : `<button class="svb mpb0" type="button" data-mp="${d}|${esc(m)}">${ic("pot")} Meal prep σε άλλες μέρες…</button>`) : ""}
         ${its.length ? (cpOpen === `${d}|${m}` ? `<div class="cpm" data-cpf="${d}|${esc(m)}"><div class="cpt">Επικόλληση «${esc(m)}» σε:</div>
-          <div class="cpd">${DAYN.map((n, k) => k === d ? "" : `<label><input type="checkbox" value="${k}"> Ημ. ${k + 1}</label>`).join("")}<button class="lk" type="button" data-cpall="1">όλες</button></div>
+          <div class="cpd">${DAYN.map((n, k) => k === d || isGone(ed, k) ? "" : `<label><input type="checkbox" value="${k}"> Ημ. ${k + 1}</label>`).join("")}<button class="lk" type="button" data-cpall="1">όλες</button></div>
           <div class="cpd"><label><input type="radio" name="cpmode" value="add" checked> Προσθήκη</label><label><input type="radio" name="cpmode" value="rep"> Αντικατάσταση</label></div>
           <div class="cpd"><button class="btn sm" type="button" data-cpgo="1">Επικόλληση</button><button class="tdel" type="button" data-cpx="1" aria-label="Άκυρο">✕</button></div></div>`
           : `<button class="svb" type="button" data-cp="${d}|${esc(m)}">⧉ Επικόλληση και σε άλλες μέρες</button>`) : ""}
@@ -2614,6 +2621,9 @@ $("#eGrid").addEventListener("click", e => {
   const pxd = e.target.closest("[data-pxdel]"); if(pxd){ const [d, m, k] = pxd.dataset.pxdel.split("|"); const a = ed.days[+d].items?.[m]; if(a?.[+k]?.px) a.splice(+k, 1); return touch(); }
   const mpu = e.target.closest("[data-mpun]"); if(mpu){ const [d, m] = mpu.dataset.mpun.split("|"), f = prepFrom(ed, +d, m); if(f){ const s = ed.days[f[0]].prep[f[1]]; s.to = s.to.filter(([a, b]) => !(a === +d && b === m)); if(!s.to.length) delete ed.days[f[0]].prep[f[1]]; delete ed.days[+d].prepFrom[m]; } return touch(); }
   const dn = e.target.closest("[data-ddone]"); if(dn){ const day = ed.days[+dn.dataset.ddone]; if(day.done) delete day.done; else day.done = true; return touch(); }
+  const dx = e.target.closest("[data-ddel]"); if(dx){ const d = +dx.dataset.ddel;
+    if(!dx.classList.contains("arm")){ dx.classList.add("arm"); dx.textContent = "Διαγραφή;"; clearTimeout(dx._t); dx._t = setTimeout(() => { dx.classList.remove("arm"); dx.innerHTML = ic("del"); }, 5000); return; }
+    if(liveN(ed) > 1) removeDay(d); return touch(); }
   const dc = e.target.closest("[data-dclr]"); if(dc){ const day = ed.days[+dc.dataset.dclr];
     if(!dc.classList.contains("arm")){ dc.classList.add("arm"); dc.textContent = "Σίγουρα; ⌫"; clearTimeout(dc._t); dc._t = setTimeout(() => { dc.classList.remove("arm"); dc.textContent = "⌫"; }, 5000); return; }
     for(const m of Object.keys(day.items || {})) day.items[m] = []; delete day.mph; return touch(); }
@@ -2666,7 +2676,7 @@ $("#eGrid").addEventListener("change", e => {
   if(s.dataset.dadd !== undefined && s.value){ const day = ed.days[+s.dataset.dadd]; day.off = (day.off || []).filter(x => x !== s.value); cState.set(`${s.dataset.dadd}|${s.value}`, true); return touch(); }
   if(s.dataset.copy !== undefined && s.value !== ""){
     const from = +s.dataset.copy, src = JSON.stringify(ed.days[from].items), offS = JSON.stringify(ed.days[from].off || []);
-    const targets = s.value === "all" ? ed.days.map((_,k) => k).filter(k => k !== from) : [+s.value];
+    const targets = s.value === "all" ? ed.days.map((_,k) => k).filter(k => k !== from && !isGone(ed, k)) : [+s.value];
     const mphS = JSON.stringify(ed.days[from].mph || {}); targets.forEach(k => { ed.days[k].items = JSON.parse(src); ed.days[k].off = JSON.parse(offS); ed.days[k].mph = JSON.parse(mphS); }); touch();
   }
 });
@@ -3980,9 +3990,9 @@ function builtPages(p, c){
   // overview
   pages.push(`${pageHead("Η εβδομάδα μου", "Εβδομαδιαίο πλάνο διατροφής")}
     <div class="chips2"><span><b>Πελάτης:</b> ${esc(c?.name || "")}</span>${p.goal ? `<span><b>Στόχος:</b> ${esc(p.goal)}</span>` : ""}<span><b>Ισχύει από:</b> ${esc(dm(p.start))}.${esc(String(p.start).slice(0,4))}</span></div>
-    <div class="ovg" style="grid-template-columns:96px repeat(7,1fr);grid-template-rows:auto repeat(${meals.length},1fr)">
-      <div></div>${DAYN.map((n, d) => `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
-      ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => {
+    <div class="ovg" style="grid-template-columns:96px repeat(${liveN(p)},1fr);grid-template-rows:auto repeat(${meals.length},1fr)">
+      <div></div>${DAYN.map((n, d) => isGone(p, d) ? "" : `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
+      ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => { if(day.gone) return "";
         const its = day.items?.[m] || []; if(!its.length) return (day.off || []).includes(m) ? `<div></div>` : `<div class="oc" style="border-style:dashed"></div>`;
         const pl = prepLabel(p, dd, m), mpt = !pl ? "" : `<em class="mpo">${ic("pot")}${pl.kind === "src" ? `meal prep ×${pl.n}` : "από meal prep"}</em>`;
         const r = its.map(it => it.r && recOf(it.r)).find(Boolean);
@@ -4047,10 +4057,10 @@ function onePageHTML(p, c, withIngs){
   }).join("");
   const who = `${esc(c?.name || "")}${p.goal ? ` · <em>Στόχος:</em> ${esc(p.goal)}` : ""}`;
   return `${pageHead("Το πλάνο της εβδομάδας μου", `${esc(effLabel(p.start))} · ${esc(weekLabel(p.start))}<br>${who}`)}
-    <div class="one" style="grid-template-columns:78px repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(${meals.length},auto)${mac ? " auto" : ""}">
-      <div></div>${DAYN.map((n, d) => `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
-      ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => { const its = day.items?.[m] || [], pl = prepLabel(p, dd, m); const smn = mphOf(day, m)?.name; return its.length ? `<div class="oc">${smn ? `<b class="smn">${esc(smn)}</b>` : ""}${pl ? `<em class="mpo">${ic("pot")}${pl.kind === "src" ? `meal prep ×${pl.n}` : "από meal prep"}</em>` : ""}${cell(its)}</div>` : `<div class="oc e"></div>`; }).join("")}`).join("")}
-      ${mac ? `<div class="th">Σύνολο ημέρας (g)</div>${p.days.map((_, d) => { const t = sumNut(dayItems(p, d)); return `<div class="tl">${t ? `<b>${fmtK(t.kcal)} kcal</b>Π ${fmtK(t.p)} · Λ ${fmtK(t.f)} · Υ ${fmtK(t.c)}${t.fib != null ? ` · Ίνες ${fmtK(t.fib)}` : ""}` : "–"}</div>`; }).join("")}` : ""}
+    <div class="one" style="grid-template-columns:78px repeat(${liveN(p)},minmax(0,1fr));grid-template-rows:auto repeat(${meals.length},auto)${mac ? " auto" : ""}">
+      <div></div>${DAYN.map((n, d) => isGone(p, d) ? "" : `<div class="dh">${n}<small>${dm(addDays(p.start, d))}</small></div>`).join("")}
+      ${meals.map(m => `<div class="mh">${esc(m)}</div>${p.days.map((day, dd) => { if(day.gone) return ""; const its = day.items?.[m] || [], pl = prepLabel(p, dd, m); const smn = mphOf(day, m)?.name; return its.length ? `<div class="oc">${smn ? `<b class="smn">${esc(smn)}</b>` : ""}${pl ? `<em class="mpo">${ic("pot")}${pl.kind === "src" ? `meal prep ×${pl.n}` : "από meal prep"}</em>` : ""}${cell(its)}</div>` : `<div class="oc e"></div>`; }).join("")}`).join("")}
+      ${mac ? `<div class="th">Σύνολο ημέρας (g)</div>${p.days.map((_, d) => { if(isGone(p, d)) return ""; const t = sumNut(dayItems(p, d)); return `<div class="tl">${t ? `<b>${fmtK(t.kcal)} kcal</b>Π ${fmtK(t.p)} · Λ ${fmtK(t.f)} · Υ ${fmtK(t.c)}${t.fib != null ? ` · Ίνες ${fmtK(t.fib)}` : ""}` : "–"}</div>`; }).join("")}` : ""}
     </div>${legendHTML(p, "leg oleg")}`;
 }
 
@@ -4428,7 +4438,7 @@ function openMp(d, m){
   const def = meals.includes("Μεσημεριανό") ? "Μεσημεριανό" : m;
   const other = meals.find(x => x !== m && x === "Βραδινό") || meals.find(x => x !== m && x === "Μεσημεριανό") || meals.find(x => x !== m) || m;
   const sameOn = cur.find(([td]) => td === d);
-  mpS = { d, m, rows: [{ k: d, same: true, on: !!sameOn, meal: sameOn ? sameOn[1] : other }, ...DAYN.map((_, k) => ({ k, on: pick.has(k) && k !== d, meal: (k !== d && pick.get(k)) || def })).filter(r => r.k !== d)], had: cur.length > 0 };
+  mpS = { d, m, rows: [{ k: d, same: true, on: !!sameOn, meal: sameOn ? sameOn[1] : other }, ...DAYN.map((_, k) => ({ k, on: pick.has(k) && k !== d, meal: (k !== d && pick.get(k)) || def })).filter(r => r.k !== d && !isGone(ed, r.k))], had: cur.length > 0 };
   $("#mpT").textContent = `Meal prep · ${DAYN[d]} · ${m}`;
   $("#mp").hidden = false; document.body.style.overflow = "hidden"; renderMp();
 }
@@ -4447,6 +4457,20 @@ function renderMp(){
 function unlinkPrep(d, m, clear){
   for(const [td, tm] of prepTo(ed, d, m)){ const t = ed.days[td]; if(clear) t.items[tm] = []; if(t.prepFrom){ delete t.prepFrom[tm]; if(!Object.keys(t.prepFrom).length) delete t.prepFrom; } }
   const s = ed.days[d]; if(s.prep){ delete s.prep[m]; if(!Object.keys(s.prep).length) delete s.prep; }
+}
+/* διαγραφή / επαναφορά ολόκληρης ημέρας. Οι άλλες μέρες κρατούν αριθμό και ημερομηνία. */
+function removeDay(d){
+  const day = ed.days[d]; if(!day || day.gone) return;
+  for(const m of Object.keys(day.prep || {})) unlinkPrep(d, m, false);
+  for(const m of Object.keys(day.prepFrom || {})){ const f = prepFrom(ed, d, m); if(f){ const s = ed.days[f[0]], L = s.prep[f[1]]; L.to = L.to.filter(([a, b]) => !(a === d && b === m)); if(!L.to.length) delete s.prep[f[1]]; if(!Object.keys(s.prep).length) delete s.prep; } }
+  const { prep, prepFrom: _pf, ...keep } = day;
+  ed.days[d] = { items: Object.fromEntries((ed.meals || MEALS).map(m => [m, []])), gone: JSON.parse(JSON.stringify(keep)) };
+}
+function restoreDay(d){
+  const day = ed.days[d], g = day?.gone; if(!g) return;
+  const items = {}; for(const m of ed.meals || MEALS) items[m] = g.items?.[m] || [];
+  const off = [...new Set([...(g.off || []), ...(day.off || [])])];
+  ed.days[d] = { ...g, items, ...(off.length ? { off } : {}) };
 }
 function applyMp(){
   const { d, m } = mpS; unlinkPrep(d, m, true);
