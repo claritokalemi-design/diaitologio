@@ -1366,7 +1366,7 @@ section.ptl:empty{display:none!important}
   const sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
   window.__sb = sb;
   /* photos: resolved in the page with the signed-in session (no service worker) */
-  if("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  if("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if(!/\/p\/$/.test(r.scope)) r.unregister(); })).catch(() => {});
   const blobP = new Map(), objUrl = new Map();
   const getBlob = id => { if(!blobP.has(id)) blobP.set(id, (async () => { const { data, error } = await sb.storage.from(CFG.bucket).download(id); if(error || !data) throw error || new Error("nf"); return data; })().catch(e => { blobP.delete(id); throw e; })); return blobP.get(id); };
   const BID = /(?:^|\/)_blob\/([0-9a-f]{32})/;

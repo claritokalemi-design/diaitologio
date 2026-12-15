@@ -5,7 +5,7 @@
 <title>Klarita's Coaching</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#FBDCEA">
+<meta name="theme-color" content="#FFFFFF">
 <script>try{var lk=localStorage.getItem("kk-look");if(lk)document.documentElement.dataset.look=lk;if(lk==="neutral")document.querySelector('meta[name=theme-color]').content="#FFFFFF";}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -402,6 +402,9 @@ body{background:var(--bg)}
 .pmn{color:var(--ink)!important;font-weight:600}
 .qt.qw{grid-column:span 2;grid-template-columns:34px 1fr 34px;align-items:center;justify-items:stretch;padding:8px 6px}.qwm{display:grid;justify-items:center;gap:2px}
 .qwb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;color:var(--ink);padding:0}.qwb.p{background:#378ADD;border-color:#378ADD;color:#fff}.qwb:disabled{opacity:.35}
+.mpop{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:80;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(43,29,27,.18);text-align:left;font:inherit;color:var(--ink);transform:translateY(-140%);transition:transform .35s ease}
+.mpop.on{transform:none}.mpop img{width:36px;height:36px;border-radius:50%;background:var(--red-soft);padding:4px}.mpop span{flex:1;display:grid}.mpop b{font-size:15px}.mpop small{color:var(--mute);font-size:13px}.mpop i{font-style:normal;font-size:22px;color:var(--mute)}
+.pcard{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px}.pcard>span{font-size:22px}.pcard>div{flex:1;display:grid;gap:2px}.pcard b{font-size:14.5px}.pcard small{color:var(--mute);font-size:12.5px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -715,7 +718,7 @@ async function startInner(u){
   me = data;
   if(!me.consent_at){ show("consent"); return; }
   if(!(await mfaGate())) return;
-  await loadAll(); await chatInit(); show("app");
+  await loadAll(); await chatInit(); show("app"); swInit(); if(location.hash === "#chat"){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(_){} goChat(); }
   if(NEXT === "istoriko" && F.intake && !intake.at){ view = "Intake"; inSec = 0; }
   if(NEXT) history.replaceState(null, "", location.pathname);
   render();
@@ -770,8 +773,44 @@ let msgs = [], chatOn = false, chatTimer = null, chatBusy = false;
 const hhmm = iso => new Date(iso).toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" });
 async function loadMsgs(){
   const { data, error } = await sb.from("portal_messages").select("id,from_admin,body,photo,created_at,read_at").order("created_at", { ascending: true }).limit(800);
-  if(error) return null; const sig = JSON.stringify((data || []).map(m => [m.id, m.read_at])), ch = sig !== loadMsgs.sig; loadMsgs.sig = sig; msgs = data || []; chatBadge(); return ch;
+  if(error) return null; const sig = JSON.stringify((data || []).map(m => [m.id, m.read_at])), ch = sig !== loadMsgs.sig; loadMsgs.sig = sig; msgs = data || []; chatBadge();
+  const top = Math.max(0, ...msgs.filter(m => m.from_admin).map(m => m.id)); if(loadMsgs.top != null && top > loadMsgs.top && view !== "Chat" && msgs.some(m => m.from_admin && !m.read_at && m.id > loadMsgs.top)) msgPop(); loadMsgs.top = top;
+  return ch;
 }
+function msgPop(){ document.querySelector(".mpop")?.remove(); const d = document.createElement("button"); d.type = "button"; d.className = "mpop";
+  d.innerHTML = `<img src="logo.png" alt=""><span><b>Νέο μήνυμα από την Κλαρίτα</b><small>Πάτα για να το δεις</small></span><i aria-hidden="true">›</i>`;
+  d.addEventListener("click", () => { d.remove(); goChat(); }); document.body.appendChild(d); requestAnimationFrame(() => d.classList.add("on")); setTimeout(() => { d.classList.remove("on"); setTimeout(() => d.remove(), 400); }, 8000); }
+function goChat(){ if(!chatOn) return; view = "Chat"; toolSel = null; render(); }
+/* ---------- ειδοποιήσεις στο κινητό (Web Push) ---------- */
+const PUSH_FN = CFG.url + "/functions/v1/push";
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), isStand = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let swReg = null;
+function swInit(){ if(!("serviceWorker" in navigator)) return; navigator.serviceWorker.register("sw.js", { scope: "./" }).then(async r => { swReg = r; pushState.on = !!(await pushSub()) && pushOK() && Notification.permission === "granted"; pushSync(); if(view === "Chat") renderChat(true); }).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => { if(e.data?.go === "Chat") goChat(); }); }
+async function pushSub(){ try{ return swReg ? await swReg.pushManager.getSubscription() : null; }catch(_){ return null; } }
+async function pushSync(){ if(!pushOK() || Notification.permission !== "granted") return; const s = await pushSub(); if(s) sb.rpc("portal_push_save", { s: s.toJSON() }).then(() => {}, () => {}); }
+function pushState(){ if(!pushOK()) return isIOS && !isStand() ? "ios" : "no"; if(isIOS && !isStand()) return "ios"; return Notification.permission === "granted" ? (pushState.on ? "on" : "ask") : Notification.permission === "denied" ? "denied" : "ask"; }
+async function pushOn(btn){
+  const b64 = k => { const p = "=".repeat((4 - k.length % 4) % 4), r = atob((k + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+  if(btn) btn.disabled = true;
+  try{
+    if(await Notification.requestPermission() !== "granted"){ toast("Δεν δόθηκε άδεια για ειδοποιήσεις."); return; }
+    if(!swReg) swReg = await navigator.serviceWorker.register("sw.js", { scope: "./" }); await navigator.serviceWorker.ready;
+    let s = await swReg.pushManager.getSubscription();
+    if(!s){ const r = await fetch(PUSH_FN, { headers: { apikey: CFG.key } }); const j = r.ok ? await r.json() : null; if(!j?.key) throw new Error("nokey");
+      s = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.key) }); }
+    const { data, error } = await sb.rpc("portal_push_save", { s: s.toJSON() }); if(error || data === false) throw error || new Error("save");
+    pushState.on = true; toast("🔔 Οι ειδοποιήσεις άνοιξαν!");
+  }catch(_){ toast("Οι ειδοποιήσεις δεν είναι ακόμα έτοιμες. Δοκίμασε αργότερα."); }
+  finally{ if(btn) btn.disabled = false; if(view === "Chat") renderChat(true); else if(view === "Acc") render(); }
+}
+async function pushOff(){ const s = await pushSub(); if(s){ try{ await sb.rpc("portal_push_drop", { e: s.endpoint }); await s.unsubscribe(); }catch(_){} } pushState.on = false; toast("Οι ειδοποιήσεις έκλεισαν."); render(); }
+function pushCardHTML(){ const st = pushState(); if(st === "on" || st === "no") return "";
+  if(st === "ios") return `<div class="pcard"><span>🔔</span><div><b>Θες να σε ειδοποιώ όταν σου γράφω;</b><small>Στο iPhone, βάλε πρώτα την εφαρμογή στην οθόνη Αφετηρίας (Safari → Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας») και άνοιξέ την από εκεί.</small></div></div>`;
+  if(st === "denied") return `<div class="pcard"><span>🔕</span><div><b>Οι ειδοποιήσεις είναι κλειστές</b><small>Για να τις ανοίξεις: Ρυθμίσεις του κινητού → Ειδοποιήσεις → Klarita.</small></div></div>`;
+  return `<div class="pcard"><span>🔔</span><div><b>Θες να σε ειδοποιώ όταν σου γράφω;</b><small>Θα βλέπεις μόνο «Νέο μήνυμα από την Κλαρίτα», ποτέ τι γράφει.</small></div><button type="button" class="btn sm" data-pushon>Ναι</button></div>`; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-pushon]"); if(b){ e.preventDefault(); pushOn(b); } const o = e.target.closest("[data-pushoff]"); if(o){ e.preventDefault(); pushOff(); } });
 function chatBadge(){ const n = msgs.filter(m => m.from_admin && !m.read_at).length, b = $("#chatBadge"); if(b){ b.hidden = !n; b.textContent = n > 9 ? "9+" : n; } }
 async function chatInit(){
   const okM = (await loadMsgs()) !== null; chatOn = F.chat !== false && okM; $('#bn [data-v="Chat"]').hidden = !chatOn; if(okM && (view === "Today" || view === "Acc")) render();
@@ -780,7 +819,7 @@ async function chatInit(){
 document.addEventListener("visibilitychange", async () => { if(!document.hidden && chatOn){ const ch = await loadMsgs(); if(ch && view === "Chat") renderChat(true); } });
 function renderChat(keep){
   const box = $("#vChat"), list = box.querySelector(".cmsgs"), atBottom = !list || list.getBoundingClientRect().bottom - innerHeight < 160, draft = box.querySelector("#cTx")?.value || "";
-  let last = "", h = `<div class="chd"><span class="cav"><img src="logo.png" alt=""></span><div><b>Klarita Kalemi</b><small>Απαντώ συνήθως μέσα σε 1–2 εργάσιμες. Για κάτι επείγον με την υγεία σου, απευθύνσου σε γιατρό ή στο 112.</small></div></div><div class="cmsgs">`;
+  let last = "", h = `<div class="chd"><span class="cav"><img src="logo.png" alt=""></span><div><b>Klarita Kalemi</b><small>Απαντώ συνήθως μέσα σε 1–2 εργάσιμες. Για κάτι επείγον με την υγεία σου, απευθύνσου σε γιατρό ή στο 112.</small></div></div>${pushCardHTML()}<div class="cmsgs">`;
   if(!msgs.length) h += `<p class="cempty">Γράψε μου ό,τι σε απασχολεί: μια ερώτηση για το πλάνο, μια φωτογραφία από ετικέτα ή από το πιάτο σου.</p>`;
   for(const m of msgs){ const d = iso(new Date(m.created_at)); if(d !== last){ last = d; h += `<div class="cday"><span>${d === today() ? "Σήμερα" : esc(dLong(d))}</span></div>`; }
     const fm = isFileMsg(m), body = fm ? fileNote(m) : m.body;
@@ -1014,7 +1053,7 @@ $("#sheetIn").addEventListener("click", async e => {
 }, true);
 /* εμφάνιση: ροζ ή ουδέτερη — η Klarita ορίζει την αρχική, ο πελάτης μπορεί να την αλλάξει (Λογαριασμός → Εμφάνιση) */
 const lookNow = () => getLog("2000-01-01", "day", "look")?.v || F.look || "pink";
-function lookApply(){ const v = lookNow(); document.documentElement.dataset.look = v; try{ localStorage.setItem("kk-look", v); }catch(_){} const m = document.querySelector("meta[name=theme-color]"); if(m) m.content = v === "neutral" ? "#FFFFFF" : "#FBDCEA"; }
+function lookApply(){ const v = lookNow(); document.documentElement.dataset.look = v; try{ localStorage.setItem("kk-look", v); }catch(_){} const m = document.querySelector("meta[name=theme-color]"); if(m) m.content = "#FFFFFF"; }
 document.addEventListener("click", e => { const b = e.target.closest("button[data-lookset]"); if(!b) return; putLog("2000-01-01", "day", "look", { v: b.dataset.lookset }, true); lookApply(); if(view === "Acc") renderAcc(); });
 /* αρχική: φωτογραφία, χαιρετισμός, μήνυμα της Klarita (προσωπικό ή γενικό) και επόμενο ραντεβού */
 let HOME = null;
@@ -1524,6 +1563,7 @@ function renderAcc(){
     ${row(ico.note, "Πώς χρησιμοποιώ την εφαρμογή", "Οδηγός βήμα-βήμα με εικόνες", `<p class="small muted" style="margin-top:0">Όλα όσα χρειάζεσαι: πώς τσεκάρεις τα γεύματα, πώς ανεβάζεις φωτογραφία, πού είναι η λίστα για ψώνια και πώς μου γράφεις.</p><a class="btn block" href="odigos.html" target="_blank" rel="noopener">Άνοιγμα οδηγού</a>`)}
     ${standalone ? "" : row(ico.star, "Βάλε την εφαρμογή στο κινητό", "Για να την ανοίγεις με ένα πάτημα", installEv ? `<button class="btn block" type="button" data-inst>Εγκατάσταση</button>` :
       `<p class="small" style="margin:0">${ios ? "Στο Safari πάτησε <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>." : "Στο Chrome πάτησε το μενού <b>⋮</b> και μετά <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>."}</p>`)}
+    ${chatOn && pushState() !== "no" ? row("🔔", "Ειδοποιήσεις", pushState() === "on" ? "✓ Ενεργές" : "Ανενεργές", pushState() === "on" ? `<p class="small">Όταν σου γράφω, το κινητό σου δείχνει «Νέο μήνυμα από την Κλαρίτα». Ποτέ τι γράφει το μήνυμα.</p><button type="button" class="btn ghost" data-pushoff>Κλείσε τις ειδοποιήσεις</button>` : pushCardHTML()) : ""}
     ${row(ico.lock || ico.user, "Σύνδεση δύο βημάτων", mfaState.has ? "✓ Ενεργή" : "Ανενεργή — προτείνεται", `${mfaState.has ? `<p class="small" style="margin-bottom:0">✓ Ενεργή. Σε κάθε νέα σύνδεση θα σου ζητείται κωδικός από την εφαρμογή επαλήθευσης.</p>` : `<p class="small muted">Προστατεύει τα δεδομένα σου ακόμη κι αν κάποιος μάθει τον κωδικό σου.</p><button class="btn sm" type="button" data-mfa>Ενεργοποίηση</button>`}`)}
     ${row(ico.pen, "Αλλαγή κωδικού", "", `<form id="cpw"><label class="f">Τωρινός κωδικός<input type="password" name="o" autocomplete="current-password" required></label><label class="f">Νέος κωδικός<input type="password" name="p" autocomplete="new-password" required></label><label class="f">Ξανά ο νέος κωδικός<input type="password" name="p2" autocomplete="new-password" required></label><button class="btn sm" type="submit">Αλλαγή</button><div class="msg" id="cpwMsg"></div></form>`)}
     ${row(ico.book, "Τα δεδομένά μου", `Συγκατάθεση: ${esc(me.consent_at ? new Date(me.consent_at).toLocaleDateString("el-GR") : "")}`, `<button class="btn sm line" type="button" data-export>Λήψη όλων των δεδομένων μου</button>
