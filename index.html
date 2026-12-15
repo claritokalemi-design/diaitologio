@@ -312,6 +312,7 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .obnext{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}.obnext p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
 .obsend h3{margin:0 0 10px;font-size:16px}.obf{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.obf{grid-template-columns:1fr}}
 .obf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}.obf input,.obprev textarea{font:inherit;font-size:14.5px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.obqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.obqs label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line,#eadcd8);border-radius:12px;padding:9px 11px;cursor:pointer;background:#fff}.obqs label:has(input:checked){border-color:var(--red);background:#FFF5F6}.obqs input{margin-top:3px;accent-color:var(--red)}.obqs span{display:grid;gap:1px}.obqs b{font-size:14px}.obqs small{font-size:12.5px;color:#7a6864}
 .obq{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:14px;font-weight:600}.obq input{width:18px;height:18px;accent-color:var(--red)}
 .obprev{margin:10px 0}.obprev summary{cursor:pointer;font-size:13.5px;color:var(--red-ink);font-weight:600}.obprev textarea{width:100%;margin-top:8px;resize:vertical}
 .obbtns{display:flex;flex-wrap:wrap;gap:8px}.obhint{font-size:12.5px;color:var(--mute);margin:10px 0 0}
@@ -5991,7 +5992,7 @@ function obHTML(c){
   return `<div class="obc obsend"><h3>${s.kind === "invite" ? "Πρόσκληση στην εφαρμογή" : s.kind === "q" ? "Υπενθύμιση για το ιστορικό" : "Μήνυμα σύνδεσης"} — ${esc(c.name)}</h3>
     <div class="obf"><label>Email πελάτη<input id="obEm" type="email" value="${esc(s.email)}" ${s.kind !== "invite" ? "readonly" : ""} placeholder="π.χ. maria@gmail.com" autocomplete="off"></label>
       <label>Κινητό (για WhatsApp, προαιρετικό)<input id="obPh" type="tel" value="${esc(s.phone)}" placeholder="+30 69…" autocomplete="off"></label></div>
-    ${s.kind === "invite" ? `<label class="obq"><input type="checkbox" id="obQ" ${s.q ? "checked" : ""}> Να ξεκινήσει κατευθείαν από το ερωτηματολόγιο ιστορικού</label>` : ""}
+    ${s.kind === "invite" ? `<div class="obqs" role="radiogroup" aria-label="Ερωτηματολόγιο ιστορικού"><label><input type="radio" name="obQ" value="1" ${s.q ? "checked" : ""}><span><b>📝 Με ερωτηματολόγιο</b><small>Ξεκινά συμπληρώνοντας το ιστορικό του</small></span></label><label><input type="radio" name="obQ" value="0" ${s.q ? "" : "checked"}><span><b>Χωρίς ερωτηματολόγιο</b><small>Μπαίνει κατευθείαν στην εφαρμογή</small></span></label></div>` : ""}
     <details class="obprev"><summary>Δες / άλλαξε το μήνυμα</summary><textarea id="obTx" rows="10">${esc(s.text)}</textarea></details>
     <div class="obbtns"><button class="btn" id="obGmail" type="button" data-obs="gmail">Αποστολή με Gmail</button><button class="btn ghost" type="button" data-obs="wa">WhatsApp</button><button class="btn ghost" type="button" data-obs="viber">Viber</button><button class="btn ghost" type="button" data-obs="mail">Άλλο πρόγραμμα email</button><button class="btn ghost" type="button" data-obs="copy">Αντιγραφή</button><button class="btn quiet" type="button" data-ob="cancel">Άκυρο</button></div>
     <p class="obhint">Το Gmail ανοίγει σε νέα καρτέλα με έτοιμο μήνυμα από το ${OB_FROM}. Εσύ πατάς μόνο «Αποστολή».${wa ? "" : " Για WhatsApp χωρίς κινητό, διαλέγεις τη συνομιλία μόνη σου."}</p>
@@ -6012,7 +6013,9 @@ async function obDo(via){
     if(!/^\S+@\S+\.\S+$/.test(s.email)){ obMsg = "Γράψε το email του πελάτη."; obDecorate(); $("#obEm")?.focus(); return; }
     const { error } = await sb.from("portal_invites").upsert({ email: s.email, client_id: c.id, name: c.name, token: s.token }, { onConflict: "email" });
     if(error){ obMsg = "Η πρόσκληση δεν αποθηκεύτηκε: " + error.message; obDecorate(); return; }
-    if(s.q){ const feat = { ...(ptl.feat || PTL_DEF), intake: true }; const r = await sb.from("portal_settings").upsert({ client_id: c.id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" }); if(!r.error && ptl.cid === c.id) ptl.feat = feat; }
+    { let base = ptl.cid === c.id ? ptl.feat : null;
+      if(!base){ const g = await sb.from("portal_settings").select("features").eq("client_id", c.id).maybeSingle(); base = g.data?.features || null; }
+      const feat = { ...PTL_DEF, ...(base || {}), intake: !!s.q }; const r = await sb.from("portal_settings").upsert({ client_id: c.id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" }); if(!r.error && ptl.cid === c.id) ptl.feat = feat; }
   }
   const subj = s.kind === "invite" ? "Η εφαρμογή διατροφής σου" : s.kind === "q" ? "Το ιστορικό σου" : "Η εφαρμογή σου";
   const wa = s.phone.replace(/[^\d]/g, "").replace(/^00/, "");
@@ -6036,7 +6039,7 @@ document.addEventListener("click", e => {
   if(k === "auto"){ const I = obInfo(c); return obOpen(c, !I.cli ? "invite" : I.cli.consent_at && !intakeOf.get(c.id)?.submitted_at ? "q" : "login"); }
   obOpen(c, k);
 });
-document.addEventListener("change", e => { if(e.target.id === "obQ" && obSend){ obSend.q = e.target.checked; const c = clients.find(x => x.id === obSend.cid); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); obDecorate(); } });
+document.addEventListener("change", e => { if(e.target.name === "obQ" && obSend){ obSend.q = e.target.value === "1"; const c = clients.find(x => x.id === obSend.cid); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); obDecorate(); } });
 document.addEventListener("input", e => { if(e.target.id === "obEm" && obSend?.kind === "invite"){ obSend.email = e.target.value.trim().toLowerCase(); const c = clients.find(x => x.id === obSend.cid); const ta = $("#obTx"); if(ta){ obSend.text = obText(c, "invite", obLink("invite")); ta.value = obSend.text; } } });
 { const _obRCP = renderClientPage; renderClientPage = function(){ _obRCP(); obDecorate(); }; }
 { const _obPD = ptlDecorate; ptlDecorate = function(){ _obPD(); obDecorate(); }; }
