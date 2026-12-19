@@ -4559,7 +4559,7 @@ async function ptlLoad(cid, withLogs){
   ptl.ld = true;
   try{
     const [i, c, p, st] = await Promise.all([
-      sb.from("portal_invites").select("*").eq("client_id", cid).maybeSingle(),
+      sb.from("portal_invites").select("*").eq("client_id", cid).order("created_at", { ascending: false }).limit(1).then(r => ({ ...r, data: r.data?.[0] || null })),
       sb.from("portal_clients").select("*").eq("client_id", cid).maybeSingle(),
       sb.from("portal_plans").select("id,published_at").eq("client_id", cid),
       sb.from("portal_settings").select("features").eq("client_id", cid).maybeSingle()
@@ -4852,7 +4852,8 @@ $("#cliPage").addEventListener("submit", async e => {
   if(!/^\S+@\S+\.\S+$/.test(email)){ f.e.focus(); return; }
   f.querySelector("button").disabled = true;
   const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
-  const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name, token }, { onConflict: "email" });
+  await sb.from("portal_invites").delete().eq("client_id", c.id).neq("email", email);
+  const { error } = await sb.from("portal_invites").upsert({ email, client_id: c.id, name: c.name, token, created_at: new Date().toISOString() }, { onConflict: "email" });
   if(error){ ptl.msg = /exist|relation|schema/i.test(error.message) ? "Λείπει η ρύθμιση της βάσης (portal.sql)." : "Δεν αποθηκεύτηκε: " + error.message; ptlDecorate(); return; }
   if(ptl.invQ){ ptl.invForm = false; ptl.invQ = false; await ptlSendQ(c, email, false); ptlLoad(c.id); return; }
   ptl.invForm = false; ptl.share = ptlShareText(c, email, token); ptl.msg = "Στείλε στον πελάτη το παρακάτω μήνυμα.";
@@ -6099,27 +6100,28 @@ function obLink(kind){
   return kind === "q" ? `${PTL_URL}?next=istoriko${en ? "&lang=en" : ""}` : PTL_URL + (en ? "?lang=en" : "");
 }
 function obOpen(c, kind){
-  const I = obInfo(c), em = I.cli?.email || I.inv?.email || I.cd.email || "";
+  const I = obInfo(c), em = (kind === "invite" ? I.inv?.email || I.cd.email || I.cli?.email : I.cli?.email || I.inv?.email || I.cd.email) || "";
   const reuse = kind === "invite" && I.inv?.token && I.inv.email === em.toLowerCase();
   obSend = { cid: c.id, kind, email: em, phone: I.cd.q?.phone || "", q: kind === "invite" ? !intakeOf.get(c.id)?.submitted_at : false,
     token: reuse ? I.inv.token : crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8), edited: false };
   obSend.text = obText(c, kind, obLink(kind)); obMsg = ""; obDecorate();
-  setTimeout(() => $(kind === "invite" && !em ? "#obEm" : "#obGmail")?.focus(), 30);
+  setTimeout(() => { if(kind === "invite"){ const i = $("#obEm"); i?.focus(); i?.select(); } else $("#obGmail")?.focus(); }, 30);
 }
 function obHTML(c){
   const I = obInfo(c);
   let h = "";
   if(!obSend || obSend.cid !== c.id){
-    const again = I.cli ? `<button class="btn ghost" type="button" data-ob="login" title="Ο πελάτης έχει ήδη λογαριασμό: του ξαναστέλνεις τον σύνδεσμο της εφαρμογής">📨 Ξαναστείλε πρόσκληση</button>` : "";
+    const again = I.cli ? `<button class="btn ghost" type="button" data-ob="login" title="Ο πελάτης έχει ήδη λογαριασμό: του ξαναστέλνεις τον σύνδεσμο της εφαρμογής">📨 Ξαναστείλε σύνδεσμο</button><button class="btn ghost" type="button" data-ob="invite" title="Νέα πρόσκληση, π.χ. σε άλλο email — η παλιά παύει να ισχύει">✉️ Νέα πρόσκληση (άλλο email)</button>`
+      : `<button class="btn ghost" type="button" data-ob="invite" title="Ξαναστείλε την πρόσκληση — μπορείς να αλλάξεις και το email">✉️ Πρόσκληση σε άλλο email</button>`;
     if(I.done) return `<div class="obc obdone"><span>✓ ${esc(obFirst(c) || c.name)} είναι στην εφαρμογή${c.lang === "en" ? " · 🇬🇧 English" : ""}</span>${again}${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
     const [k, lbl, hint] = I.next;
     h = `<div class="obc"><div class="obsteps">${I.steps.map(([l, ok], i) => `<span class="${ok ? "ok" : I.steps.findIndex(s => !s[1]) === i ? "now" : ""}"><i>${ok ? "✓" : i + 1}</i>${l}</span>`).join("")}</div>
-      <div class="obnext"><div><b>Επόμενο βήμα</b><p>${esc(hint)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k !== "login" ? again : ""}<button class="btn" type="button" data-ob="${k}">${esc(lbl)}</button></div></div>${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
+      <div class="obnext"><div><b>Επόμενο βήμα</b><p>${esc(hint)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k === "invite" ? "" : again}<button class="btn" type="button" data-ob="${k}">${esc(lbl)}</button></div></div>${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
     return h;
   }
   const s = obSend, wa = String(s.phone || "").replace(/[^\d]/g, "");
   return `<div class="obc obsend"><h3>${s.kind === "invite" ? "Πρόσκληση στην εφαρμογή" : s.kind === "q" ? "Υπενθύμιση για το ιστορικό" : "Ξανά ο σύνδεσμος της εφαρμογής"} — ${esc(c.name)}</h3>
-    <div class="obf"><label>Email πελάτη<input id="obEm" type="email" value="${esc(s.email)}" ${s.kind !== "invite" ? "readonly" : ""} placeholder="π.χ. maria@gmail.com" autocomplete="off"></label>
+    <div class="obf"><label>Email πελάτη${s.kind === "invite" ? ` <small style="font-weight:400">— διόρθωσέ το αν ήταν λάθος· η παλιά πρόσκληση παύει να ισχύει</small>` : ""}<input id="obEm" type="email" value="${esc(s.email)}" ${s.kind !== "invite" ? "readonly" : ""} placeholder="π.χ. maria@gmail.com" autocomplete="off"></label>
       <label>Κινητό (για WhatsApp, προαιρετικό)<input id="obPh" type="tel" value="${esc(s.phone)}" placeholder="+30 69…" autocomplete="off"></label></div>
     <div class="obqs" role="radiogroup" aria-label="Γλώσσα πελάτη"><label><input type="radio" name="obL" value="el" ${c.lang === "en" ? "" : "checked"}><span><b>🇬🇷 Ελληνικά</b><small>Εφαρμογή και μηνύματα στα ελληνικά</small></span></label><label><input type="radio" name="obL" value="en" ${c.lang === "en" ? "checked" : ""}><span><b>🇬🇧 English</b><small>Όλα στα αγγλικά για αυτόν τον πελάτη</small></span></label></div>
     ${s.kind === "invite" ? `<div class="obqs" role="radiogroup" aria-label="Ερωτηματολόγιο ιστορικού"><label><input type="radio" name="obQ" value="1" ${s.q ? "checked" : ""}><span><b>📝 Με ερωτηματολόγιο</b><small>Ξεκινά συμπληρώνοντας το ιστορικό του</small></span></label><label><input type="radio" name="obQ" value="0" ${s.q ? "" : "checked"}><span><b>Χωρίς ερωτηματολόγιο</b><small>Μπαίνει κατευθείαν στην εφαρμογή</small></span></label></div>` : ""}
@@ -6141,7 +6143,8 @@ async function obDo(via){
   s.text = $("#obTx").value; s.email = ($("#obEm").value || "").trim().toLowerCase(); s.phone = ($("#obPh").value || "").trim();
   if(s.kind === "invite"){
     if(!/^\S+@\S+\.\S+$/.test(s.email)){ obMsg = "Γράψε το email του πελάτη."; obDecorate(); $("#obEm")?.focus(); return; }
-    const { error } = await sb.from("portal_invites").upsert({ email: s.email, client_id: c.id, name: c.name, token: s.token }, { onConflict: "email" });
+    await sb.from("portal_invites").delete().eq("client_id", c.id).neq("email", s.email); /* παλιά (λάθος) email: η παλιά πρόσκληση σβήνει */
+    const { error } = await sb.from("portal_invites").upsert({ email: s.email, client_id: c.id, name: c.name, token: s.token, created_at: new Date().toISOString() }, { onConflict: "email" });
     if(error){ obMsg = "Η πρόσκληση δεν αποθηκεύτηκε: " + error.message; obDecorate(); return; }
     { let base = ptl.cid === c.id ? ptl.feat : null;
       if(!base){ const g = await sb.from("portal_settings").select("features").eq("client_id", c.id).maybeSingle(); base = g.data?.features || null; }
@@ -6155,7 +6158,7 @@ async function obDo(via){
   if(via === "copy"){ try{ await navigator.clipboard.writeText(s.text); }catch(_){ $("#obTx").select(); } }
   else if(via === "mail") location.href = url; else { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
   const VIA = { gmail: "Gmail", wa: "WhatsApp", viber: "Viber", mail: "email", copy: "αντιγραφή" }[via];
-  try{ if(!cards.has(c.id)) await cardLoad(c.id); const cd = { ...(cards.get(c.id) || { q: {} }) }; if(!cd.email && s.email) cd.email = s.email; cd.q = { ...(cd.q || {}) }; if(s.phone && !cd.q.phone) cd.q.phone = s.phone; if(s.kind === "invite") cd.invSent = { at: new Date().toISOString().slice(0, 10), via: VIA }; await cardSave(c.id, cd); }catch(_){}
+  try{ if(!cards.has(c.id)) await cardLoad(c.id); const cd = { ...(cards.get(c.id) || { q: {} }) }; if(s.email && (!cd.email || s.kind === "invite")) cd.email = s.email; cd.q = { ...(cd.q || {}) }; if(s.phone && !cd.q.phone) cd.q.phone = s.phone; if(s.kind === "invite") cd.invSent = { at: new Date().toISOString().slice(0, 10), via: VIA }; await cardSave(c.id, cd); }catch(_){}
   obSend = null; obMsg = via === "copy" ? "Το μήνυμα αντιγράφηκε — επικόλλησέ το όπου θέλεις." : via === "gmail" ? "Άνοιξε το Gmail με έτοιμο μήνυμα σε νέα καρτέλα — πάτα «Αποστολή» εκεί." : `Άνοιξε το ${VIA} με έτοιμο μήνυμα — πάτα «Αποστολή».`;
   await ptlLoad(c.id); obDecorate();
 }
@@ -6172,7 +6175,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", async e => { if(e.target.name !== "obL" || !obSend) return; const c = clients.find(x => x.id === obSend.cid); if(!c) return;
   await cliLangSet(c.id, e.target.value); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); const ta = $("#obTx"); if(ta) ta.value = obSend.text; renderClientPage(); });
 document.addEventListener("change", e => { if(e.target.name === "obQ" && obSend){ obSend.q = e.target.value === "1"; const c = clients.find(x => x.id === obSend.cid); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); obDecorate(); } });
-document.addEventListener("input", e => { if(e.target.id === "obEm" && obSend?.kind === "invite"){ obSend.email = e.target.value.trim().toLowerCase(); const c = clients.find(x => x.id === obSend.cid); const ta = $("#obTx"); if(ta){ obSend.text = obText(c, "invite", obLink("invite")); ta.value = obSend.text; } } });
+document.addEventListener("input", e => { if(e.target.id === "obEm" && obSend?.kind === "invite"){ const ne = e.target.value.trim().toLowerCase(); if(ne !== obSend.email && !obSend.fresh){ obSend.fresh = true; obSend.token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8); } obSend.email = ne; const c = clients.find(x => x.id === obSend.cid); const ta = $("#obTx"); if(ta){ obSend.text = obText(c, "invite", obLink("invite")); ta.value = obSend.text; } } });
 { const _obRCP = renderClientPage; renderClientPage = function(){ _obRCP(); obDecorate(); }; }
 { const _obPD = ptlDecorate; ptlDecorate = function(){ _obPD(); obDecorate(); }; }
 { const _obCD = cardDecorate; cardDecorate = function(){ _obCD(); obDecorate(); }; }

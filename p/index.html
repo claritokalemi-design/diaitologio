@@ -631,7 +631,7 @@ $("#aForm").addEventListener("submit", async e => {
       if(f.p.value.length < 8){ m.textContent = "Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες."; return; }
       if(f.p.value !== f.q.value){ m.textContent = "Οι κωδικοί δεν ταιριάζουν."; return; }
       const { data, error } = await sb.auth.signUp({ email, password: f.p.value, options: { emailRedirectTo: redirect, data: { invite: INVITE } } });
-      if(error){ m.textContent = /database error|no_invite|not allowed|disabled/i.test(error.message) ? "Ο σύνδεσμος πρόσκλησης δεν ισχύει για αυτό το email ή έχει ήδη χρησιμοποιηθεί. Έλεγξε ότι γράφεις το email που έδωσες στην Klarita ή ζήτα της νέο σύνδεσμο." : "Δεν έγινε: " + error.message; return; }
+      if(error){ m.textContent = /database error|no_invite|not allowed|disabled/i.test(error.message) ? "Ο σύνδεσμος πρόσκλησης δεν ισχύει για αυτό το email ή έχει ήδη χρησιμοποιηθεί. Έλεγξε ότι γράφεις το email που έδωσες στην Klarita ή ζήτα της νέο σύνδεσμο." : /rate limit|too many|429/i.test(error.message) ? "Έγιναν πολλές προσπάθειες σε λίγη ώρα. Περίμενε περίπου μία ώρα και δοκίμασε ξανά — ή γράψε στην Klarita." : "Δεν έγινε: " + error.message; return; }
       if(data.session){ start(data.session.user); return; }
       m.className = "msg ok"; m.textContent = "Σχεδόν έτοιμο! Σου στείλαμε email. Πάτησε τον σύνδεσμο μέσα για να ενεργοποιηθεί ο λογαριασμός."; return;
     }
