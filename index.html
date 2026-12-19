@@ -907,6 +907,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .csub .sfgo{margin-left:auto;align-self:center}
 .chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
 .odsend{margin-left:0}
+.odlang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.odlang button{font:inherit;font-size:13.5px;border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--ink,#3d2622)}.odlang button.on{background:var(--red,#e2272b);color:#fff;font-weight:700}
 .odtop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.odtop input{flex:1;min-width:200px;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 .odfolders{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.odf{position:relative;text-align:left;display:grid;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;cursor:pointer;font:inherit;color:var(--ink)}.odf:hover{border-color:#E2272B;box-shadow:0 4px 14px rgba(0,0,0,.06)}
 .odf em{font-style:normal;font-size:30px}.odf b{font-size:16px}.odf small{color:var(--mute);font-size:13px;line-height:1.35}.odf i{position:absolute;top:14px;right:14px;font-style:normal;background:var(--chip,#F7EEF2);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:800;color:var(--mute)}
@@ -5093,19 +5094,22 @@ const OD_I = [
   ["ibs", "ibs-odigos", "Ο οδηγός μου: IBS στην εφαρμογή", "Ρύθμιση, δοκιμές, τι κοιτάω, πότε στον γιατρό.", 1, 1], ["ibs", "ibs-imerologio", "Το ημερολόγιο του εντέρου μου", "Τα 3 βήματα, τι γράφω, κλίμακα Bristol."], ["ibs", "ibs-epaneisagogi", "Οι δοκιμές επανεισαγωγής", "Κανόνες, πίνακας δοκιμών, τι σημαίνει το αποτέλεσμα."],
   ["app", "logariasmos-2fa", "Ο λογαριασμός μου (με Authenticator)", "5 απλά βήματα για τον λογαριασμό. Μπαίνει αυτόματα ως σύνδεσμος στο μήνυμα πρόσκλησης.", 1],
   ["app", "../odigos", "Οδηγός χρήσης της εφαρμογής", "Πώς τσεκάρει γεύματα, στόχους, νερό, κίνηση, λίστα για ψώνια, πρόοδο, μηνύματα. Υπάρχει και ως σελίδα: app.klaritakalemi.com/p/odigos.html", 8]
-].map(([fold, k, t, d, pg, me]) => ({ fold, f: H + k + ".pdf", th: H + "th/" + k.replace("../", "") + ".jpg", t, d, pg: pg || 1, me: !!me, type: "application/pdf" }));
+].map(([fold, k, t, d, pg, me]) => ({ k, fold, f: H + k + ".pdf", th: H + "th/" + k.replace("../", "") + ".jpg", t, d, pg: pg || 1, me: !!me, type: "application/pdf" }));
+const OD_EN = {"odigos-diatrofis": ["Nutrition guide for the client", "General guidelines · The plate rule · How I use my meal plan."], "isodynama-trofimon": ["Food exchanges: my guide", "Food groups, “My plan” table, lists by group, eating out."], "isodynama-diavitis": ["Carbohydrate exchanges for diabetes", "1 exchange = 15 g, label → exchanges, hypoglycaemia 15–15."], "isodynama-nefra": ["Exchanges for the kidneys", "Protein, potassium, double boiling, phosphorus, salt."], "isodynama-frouton": ["Fruit exchanges", "Fruit in grams, dried fruit, juices, seasonal."], "metriseis-perimetron": ["How I measure my body", "6 measuring points (woman & man), waist limits, 5 rules."], "cbte-intro": ["What CBT-E is", "Introduction: how we proceed, the tools in the app."], "cbte-dia": ["My diary", "Logging at the moment you eat, ✱, compensatory behaviours."], "cbte-reg": ["Regular eating", "3 meals + 2–3 snacks at regular times."], "cbte-wt": ["My weighing", "Once a week, trend line."], "cbte-cyc": ["My cycle", "What keeps the problem going."], "cbte-pc": ["Pros and cons of change", "I want to change — and I’m afraid."], "cbte-mf": ["What keeps the problem going", "The pie of maintaining factors."], "cbte-rev": ["Weekly review", "What went well, what was hard."], "cbte-rul": ["My food rules", "I find them and break them."], "cbte-bin": ["Episode analysis", "Before, during, after, triggers."], "cbte-pie": ["My worth pie", "What I judge myself by."], "cbte-lad": ["My food ladder", "Gradual reintroduction, anxiety 0–10."], "cbte-bc": ["Body checking", "I count it to reduce it."], "cbte-sos": ["When the urge comes", "The wave rises and falls."], "cbte-ps": ["Problem solving", "6 steps."], "cbte-mnt": ["My maintenance plan", "Early signs, what I do then."], "cbte-hw": ["My homework exercises", "How I see and tick them."], "cbte-pre": ["Before the appointment", "What I want us to talk about."], "cbte-win": ["My small wins", "Whatever went well today."], "ibs-imerologio": ["My gut diary", "The 3 steps, what I write, Bristol scale."], "ibs-epaneisagogi": ["The reintroduction tests", "Step 2: which FODMAPs bother me."], "logariasmos-2fa": ["My account (with Authenticator)", "5 simple steps for the account. Added automatically to the English invitation."]};
+let odLang = (() => { try{ return localStorage.getItem("kk-admin-lang") === "en" ? "en" : "el"; }catch(_){ return "el"; } })();
+const odItems = () => odLang === "en" ? OD_I.filter(x => OD_EN[x.k]).map(x => ({ ...x, f: H + "en/" + x.k + ".pdf", th: H + "en/th/" + x.k + ".jpg", t: OD_EN[x.k][0], d: OD_EN[x.k][1], en: 1 })) : OD_I;
 let odFold = "", odQ = "";
 const odMineItems = () => (myOd || []).map(x => ({ fold: x.fold || "mine", f: "/_blob/" + x.id, th: x.th ? "/_blob/" + x.th : (x.type || "").startsWith("image/") ? "/_blob/" + x.id : "", t: x.t, d: x.d || "", pg: x.pg || 0, type: x.type, mine: x.id }));
 function odCard(x){
   const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" }[x.type] || ".pdf";
   return `<article class="odc"><a class="odth" href="${esc(x.f)}" target="_blank" rel="noopener" aria-label="Άνοιγμα: ${esc(x.t)}">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : `<span>${x.type === "application/pdf" ? "📄" : "🖼️"}</span>`}${x.pg > 1 ? `<i>${x.pg} σελ.</i>` : ""}</a>
-    <div class="odx"><b>${esc(x.t)}</b>${x.me ? `<span class="odme">μόνο για μένα</span>` : ""}<small>${esc(x.d)}</small>
-    <div class="odbt"><a class="btn sm ghost" href="${esc(x.f)}" target="_blank" rel="noopener">Άνοιγμα</a><a class="btn sm ghost" href="${esc(x.f)}" download="${esc(x.t)} - Κλαρίτα Καλέμι${ext}">Λήψη</a>${x.me ? "" : `<button class="btn sm odsend" type="button" data-odsend="${esc(x.f)}" data-odtype="${esc(x.type)}" data-odname="${esc(x.t)}">📤 Στείλε</button>`}${x.mine ? `<button class="btn sm ghost" type="button" data-myoddel="${esc(x.mine)}" aria-label="Διαγραφή">🗑</button>` : ""}</div></div></article>`;
+    <div class="odx"><b>${x.en ? `<i class="enb">EN</i> ` : ""}${esc(x.t)}</b>${x.me ? `<span class="odme">μόνο για μένα</span>` : ""}<small>${esc(x.d)}</small>
+    <div class="odbt"><a class="btn sm ghost" href="${esc(x.f)}" target="_blank" rel="noopener">Άνοιγμα</a><a class="btn sm ghost" href="${esc(x.f)}" download="${esc(x.t)} - ${x.en ? "Klarita Kalemi" : "Κλαρίτα Καλέμι"}${ext}">Λήψη</a>${x.me ? "" : `<button class="btn sm odsend" type="button" data-odsend="${esc(x.f)}" data-odtype="${esc(x.type)}" data-odname="${esc(x.t)}">📤 Στείλε</button>`}${x.mine ? `<button class="btn sm ghost" type="button" data-myoddel="${esc(x.mine)}" aria-label="Διαγραφή">🗑</button>` : ""}</div></div></article>`;
 }
 function renderMyOd(){
   const el = $("#odApp"); if(!el) return; if(myOd == null){ el.innerHTML = `<p class="hint">Φορτώνει…</p>`; myOdLoad(); return; }
-  const ALL = [...OD_I, ...odMineItems()], q = norm(odQ.trim()), cnt = f => ALL.filter(x => x.fold === f).length;
-  let h = `<div class="odtop"><input type="search" data-odq placeholder="🔎 Αναζήτηση σε όλα τα handouts" value="${esc(odQ)}"><button class="btn" type="button" data-myodnew>+ Ανέβασμα handout</button></div>`;
+  const ALL = [...odItems(), ...odMineItems()], q = norm(odQ.trim()), cnt = f => ALL.filter(x => x.fold === f).length;
+  let h = `<div class="odtop"><input type="search" data-odq placeholder="🔎 Αναζήτηση σε όλα τα handouts" value="${esc(odQ)}"><div class="odlang" data-notr role="group" aria-label="Γλώσσα handouts"><button type="button" data-odlang="el"${odLang === "el" ? ' class="on"' : ""}>🇬🇷 Ελληνικά</button><button type="button" data-odlang="en"${odLang === "en" ? ' class="on"' : ""}>🇬🇧 English</button></div><button class="btn" type="button" data-myodnew>+ Ανέβασμα handout</button></div>`;
   if(myOdForm) h += `<form class="myodf" data-myodf><label>Αρχείο (PDF, JPG, PNG, WEBP · έως 20 MB)<input type="file" name="f" accept="application/pdf,image/jpeg,image/png,image/webp" required></label><label>Τίτλος<input name="t" required placeholder="π.χ. Πώς μετράω τις περιμέτρους"></label><label>Σύντομη περιγραφή (προαιρετικό)<input name="d" placeholder="π.χ. 6 σημεία μέτρησης"></label>
     <label>Φάκελος<select name="fold">${OD_F.map(([id, em, t]) => `<option value="${id}"${(odFold || "mine") === id ? " selected" : ""}>${em} ${esc(t)}</option>`).join("")}</select></label>
     <div class="sfbtns"><button class="btn ghost" type="button" data-myodx>Άκυρο</button><button class="btn" type="submit">Ανέβασμα</button></div><p class="hint" data-myodm>${esc(myOdMsg)}</p></form>`;
@@ -5115,6 +5119,7 @@ function renderMyOd(){
     h += `<button type="button" class="odback" data-odfold="">‹ Όλοι οι φάκελοι</button><h3 class="odfh">${F[1]} ${esc(F[2])} <small>${L.length}</small></h3>${L.length ? `<div class="odgrid">${L.map(odCard).join("")}</div>` : `<p class="hint">Ο φάκελος είναι άδειος. Πάτα «+ Ανέβασμα handout» για να βάλεις κάτι εδώ.</p>`}`; }
   el.innerHTML = h; try{ blobFix(el); }catch(_){}
 }
+document.addEventListener("click", e => { const b = e.target.closest("#odApp [data-odlang]"); if(!b) return; odLang = b.dataset.odlang; renderMyOd(); });
 document.addEventListener("click", e => { const b = e.target.closest("#odApp [data-odfold]"); if(!b) return; odFold = b.dataset.odfold; renderMyOd(); scrollTo(0, 0); });
 document.addEventListener("input", e => { if(!e.target.matches?.("[data-odq]")) return; odQ = e.target.value; const p = e.target.selectionStart; renderMyOd(); const i = $("#odApp [data-odq]"); i.focus(); i.setSelectionRange(p, p); });
 async function pdfThumb(file){
@@ -5414,7 +5419,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("#cbteSec button"); if(!b) return; const d = b.dataset;
   if(d.cbset){ const v = JSON.parse(d.v); cbSave(c => cbSetPath(c, d.cbset, v)); cbDecorate(); return; }
   if(d.cbre != null){ cbV.t = 0; cbDecorate(); return; }
-  if(d.cbodg != null){ odFold = "cbte"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
+  if(d.cbodg != null){ odLang = ptl.feat?.lang === "en" ? "en" : "el"; odFold = "cbte"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
   if(d.cbhwnew != null){ cbV.hwOpen = true; cbDecorate(); return; }
   if(d.cbhwx != null){ cbV.hwOpen = false; cbDecorate(); return; }
   if(d.cbhwadd != null){ const t = $("#cbteSec [data-cbhwt]").value.trim(), ds = $("#cbteSec [data-cbhwd]").value.trim(), due = $("#cbteSec [data-cbhwdue]").value; if(!t){ alert("Γράψε τίτλο ή διάλεξε από τη βιβλιοθήκη."); return; }
@@ -5503,7 +5508,7 @@ document.addEventListener("click", e => {
   if(d.ibadd != null){ const used = new Set((ibCfg().ch || []).map(x => x.g)); const g = (IBS_G.find(x => !used.has(x[0])) || IBS_G[0])[0]; return ibSave(c => { const id = "c" + Date.now().toString(36); c.ch = [...(c.ch || []), { id, g }]; if(!c.cur) c.cur = id; }); }
   if(d.ibdel){ if(!confirm("Να διαγραφεί η δοκιμή;")) return; return ibSave(c => { c.ch = c.ch.filter(z => z.id !== d.ibdel); if(c.cur === d.ibdel) c.cur = ""; }); }
   if(d.ibre != null){ ibV.t = 0; ibDecorate(); return; }
-  if(d.ibodg != null){ odFold = "ibs"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
+  if(d.ibodg != null){ odLang = ptl.feat?.lang === "en" ? "en" : "el"; odFold = "ibs"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
 });
 { const _ibRCP = renderClientPage; renderClientPage = function(){ _ibRCP(); ibDecorate(); }; }
 { const _ibPD = ptlDecorate; ptlDecorate = function(){ _ibPD(); ibDecorate(); }; }
@@ -6043,13 +6048,19 @@ function obInfo(c){
 }
 function obText(c, kind, link){
   const f = obFirst(c);
+  if(c?.lang === "en"){
+    if(kind === "invite") return `Hi ${f}! 💛\n\nI've set up your app.\n\n1. Download Google Authenticator on your phone (free).\n2. Tap here and choose “Sign up”:\n${link}\n\n${obSend?.q ? "First you'll fill in your history questionnaire (about 15 minutes).\n\n" : ""}It will also ask for a code from Authenticator. This keeps your data safe, just like with your bank.\n\nStep-by-step help: ${PTL_URL}handouts/en/logariasmos-2fa.pdf\n\nKlarita`;
+    if(kind === "q") return `Hi ${f}!\n\nA small reminder: to prepare your plan I need your history questionnaire (about 15 minutes).\n\nOpen the app here and it will take you straight to it:\n${link}\n\nKlarita`;
+    return `Hi ${f}!\n\nYour app is here:\n${link}\n\nSign in with the email ${obSend?.email || ""} and your password.\n\nKlarita`;
+  }
   if(kind === "invite") return `Γεια σου ${f}! 💛\n\nΣου έχω ετοιμάσει την εφαρμογή σου.\n\n1. Κατέβασε στο κινητό το Google Authenticator (δωρεάν).\n2. Πάτησε εδώ και κάνε «Εγγραφή»:\n${link}\n\n${obSend?.q ? "Πρώτα θα συμπληρώσεις το ιστορικό σου (περίπου 15 λεπτά).\n\n" : ""}Θα σου ζητήσει κι έναν κωδικό από το Authenticator. Είναι για να προστατεύονται τα δεδομένα σου, όπως στην τράπεζα.\n\nΒοήθεια βήμα-βήμα: ${PTL_URL}handouts/logariasmos-2fa.pdf\n\nKlarita`;
   if(kind === "q") return `Γεια σου ${f}!\n\nΜια μικρή υπενθύμιση: για να ετοιμάσω το πλάνο σου χρειάζομαι το ιστορικό σου (περίπου 15 λεπτά).\n\nΆνοιξε την εφαρμογή εδώ και θα σε πάει κατευθείαν στο ερωτηματολόγιο:\n${link}\n\nKlarita`;
   return `Γεια σου ${f}!\n\nΗ εφαρμογή σου είναι εδώ:\n${link}\n\nΣυνδέσου με το email ${obSend?.email || ""} και τον κωδικό σου.\n\nKlarita`;
 }
 function obLink(kind){
-  if(kind === "invite") return `${PTL_URL}?invite=${obSend.token}&e=${encodeURIComponent(obSend.email)}${obSend.q ? "&next=istoriko" : ""}`;
-  return kind === "q" ? `${PTL_URL}?next=istoriko` : PTL_URL;
+  const en = clients.find(x => x.id === obSend?.cid)?.lang === "en";
+  if(kind === "invite") return `${PTL_URL}?invite=${obSend.token}&e=${encodeURIComponent(obSend.email)}${obSend.q ? "&next=istoriko" : ""}${en ? "&lang=en" : ""}`;
+  return kind === "q" ? `${PTL_URL}?next=istoriko${en ? "&lang=en" : ""}` : PTL_URL + (en ? "?lang=en" : "");
 }
 function obOpen(c, kind){
   const I = obInfo(c), em = I.cli?.email || I.inv?.email || I.cd.email || "";
@@ -6136,6 +6147,18 @@ const gSM_EX = [
   ["Θα κάνω meal prep για 2 μέρες", 1, "Κυριακή απόγευμα"],
   ["Θα σταματάω στη μέση του γεύματος και θα ελέγχω την πείνα μου (1–10)", 5, "Σε μεσημεριανό και βραδινό"],
   ["Θα πηγαίνω για ύπνο έως τις 23:30", 5, "Κλείνω οθόνες στις 23:00"]];
+const gSM_EX_EN = [
+  ["I will eat a breakfast with a source of protein (e.g. yoghurt, eggs, cheese)", 5, "Before I leave for work"],
+  ["I will fill half my plate with vegetables at lunch", 5, "At lunch"],
+  ["I will drink 2 glasses of water by noon", 7, "One when I wake up, one at my break"],
+  ["I will walk for 20 minutes after a meal", 4, "After lunch or dinner"],
+  ["I will eat dinner sitting down, without a screen", 5, "At the kitchen table"],
+  ["I will keep a ready snack (fruit + nuts) in my bag", 5, "I prepare it the night before"],
+  ["I will meal prep for 2 days", 1, "Sunday afternoon"],
+  ["I will pause halfway through a meal and check my hunger (1–10)", 5, "At lunch and dinner"],
+  ["I will go to bed by 23:30", 5, "Screens off at 23:00"]];
+const gsmEn = () => ptl.cid === openClient && ptl.feat ? ptl.feat.lang === "en" : clients.find(c => c.id === openClient)?.lang === "en";
+const gsmEx = () => gsmEn() ? gSM_EX_EN : gSM_EX;
 const gsmIso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
 const gsmMon = s => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };
 let gsmWeek = gsmMon(gsmIso(new Date())), gsmEd = null, gsmMsg = "", gsmFor = null;
@@ -6170,7 +6193,7 @@ function gsmHTML(cid){
 function gsmFormHTML(){
   const g = gsmEd.g, ok = gsmOk(g), row = (l, lab, inner, hint) => `<div class="gsmrow"><span class="gsml ${ok[l] ? "on" : ""}">${l}</span><div><div class="gsmlab">${lab}</div>${inner}${hint ? `<div class="gsmhint">${hint}</div>` : ""}</div></div>`;
   return `<form class="gsmform" data-gsmform><h4>${gsmEd.i < 0 ? "Νέος στόχος" : "Αλλαγή στόχου"}</h4>
-    ${gsmEd.i < 0 ? `<div class="gsmex"><span>Ιδέες:</span>${gSM_EX.map((x, i) => `<button type="button" class="dchip" data-gsmx="${i}">${esc(x[0].replace(/^Θα /, ""))}</button>`).join("")}</div>` : ""}
+    ${gsmEd.i < 0 ? `<div class="gsmex"><span>${gsmEn() ? "Ιδέες (στα αγγλικά, όπως η εφαρμογή του πελάτη):" : "Ιδέες:"}</span>${gsmEx().map((x, i) => `<button type="button" class="dchip" data-gsmx="${i}">${esc(x[0].replace(/^(Θα|I will) /, ""))}</button>`).join("")}</div>` : ""}
     ${row("S", "Τι ακριβώς θα κάνει;", `<textarea name="s" rows="2" placeholder="π.χ. Θα τρώω ένα φρούτο στο απογευματινό">${esc(g.s || "")}</textarea>`, "Μία συγκεκριμένη πράξη, με θετική διατύπωση (τι θα κάνει, όχι τι θα κόψει).")}
     ${row("M", "Πόσες φορές την εβδομάδα;", `<div class="gsmnum">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="dchip" data-gsmn="${n}" aria-pressed="${g.n === n}">${n}</button>`).join("")}</div>`)}
     ${row("A", "Πόσο σίγουρος/η νιώθει ότι θα τα καταφέρει; (1–10)", `<div class="gsmnum">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" class="dchip" data-gsmcf="${n}" aria-pressed="${g.conf === n}">${n}</button>`).join("")}</div>`, g.conf && g.conf < 7 ? `<b class="gsmwarn">Κάτω από 7: κάν' τον πιο εύκολο (λιγότερες φορές ή πιο μικρό βήμα).</b>` : "Ρώτησέ τον/την στη συνεδρία. Στόχος: 7 και πάνω.")}
@@ -6207,7 +6230,7 @@ document.addEventListener("click", e => {
   if(b.dataset.gsmd != null){ if(!confirm("Να διαγραφεί ο στόχος;")) return; wk.splice(+b.dataset.gsmd, 1); all[gsmWeek] = wk; if(!wk.length) delete all[gsmWeek]; gsmSave(cid, all, "Ο στόχος διαγράφηκε"); return; }
   if(b.dataset.gsmc != null){ const nw = addDays(gsmWeek, 7), g = { ...wk[+b.dataset.gsmc], id: "g" + Date.now().toString(36) }; all[nw] = [...(all[nw] || []), g]; gsmSave(cid, all, "Αντιγράφηκε στην επόμενη εβδομάδα"); return; }
   if(b.dataset.gsmx === "cancel"){ gsmEd = null; gsmDecorate(); return; }
-  if(b.dataset.gsmx != null && gsmEd){ gsmRead(); const x = gSM_EX[+b.dataset.gsmx]; Object.assign(gsmEd.g, { s: x[0], n: x[1], when: x[2] }); gsmDecorate(); return; }
+  if(b.dataset.gsmx != null && gsmEd){ gsmRead(); const x = gsmEx()[+b.dataset.gsmx]; Object.assign(gsmEd.g, { s: x[0], n: x[1], when: x[2] }); gsmDecorate(); return; }
   if(b.dataset.gsmn && gsmEd){ gsmRead(); gsmEd.g.n = +b.dataset.gsmn; gsmDecorate(); return; }
   if(b.dataset.gsmcf && gsmEd){ gsmRead(); gsmEd.g.conf = +b.dataset.gsmcf; gsmDecorate(); return; }
 });
