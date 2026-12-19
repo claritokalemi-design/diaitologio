@@ -312,6 +312,7 @@ ol.st li::before{counter-increment:s;content:counter(s);width:22px;height:22px;b
 .obnext{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}.obnext p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
 .obsend h3{margin:0 0 10px;font-size:16px}.obf{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.obf{grid-template-columns:1fr}}
 .obf label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}.obf input,.obprev textarea{font:inherit;font-size:14.5px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.ptlang{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #eadcd8;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-weight:600}.ptlang select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid #d9cbc7;background:#fff}
 .obqs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.obqs label{display:flex;gap:8px;align-items:flex-start;border:1.5px solid var(--line,#eadcd8);border-radius:12px;padding:9px 11px;cursor:pointer;background:#fff}.obqs label:has(input:checked){border-color:var(--red);background:#FFF5F6}.obqs input{margin-top:3px;accent-color:var(--red)}.obqs span{display:grid;gap:1px}.obqs b{font-size:14px}.obqs small{font-size:12.5px;color:#7a6864}
 .obq{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:14px;font-weight:600}.obq input{width:18px;height:18px;accent-color:var(--red)}
 .obprev{margin:10px 0}.obprev summary{cursor:pointer;font-size:13.5px;color:var(--red-ink);font-weight:600}.obprev textarea{width:100%;margin-top:8px;resize:vertical}
@@ -4562,6 +4563,7 @@ function ptlSectionHTML(c){
   }
   if(ptl.feat){ const L = Object.fromEntries(PTL_F), on = PTL_F.filter(([k]) => ptl.feat[k]).length;
     const sw = (k, hint) => `<label class="ptsw"><span>${esc(L[k])}${hint ? `<i>${hint}</i>` : ""}</span>${k === "intake" ? `<a href="${PTL_URL}?preview=intake" target="_blank" rel="noopener">Προεπισκόπηση</a>` : ""}<input type="checkbox" role="switch" data-ptf="${k}" ${ptl.feat[k] ? "checked" : ""} aria-label="${esc(L[k])}"></label>`;
+    h += `<label class="ptlang"><span>🌐 Γλώσσα εφαρμογής</span><select data-ptlang aria-label="Γλώσσα εφαρμογής"><option value="el" ${ptl.feat.lang !== "en" ? "selected" : ""}>Ελληνικά</option><option value="en" ${ptl.feat.lang === "en" ? "selected" : ""}>English</option></select></label>`;
     h += `<div class="ptfh"><b>Τι βλέπει και τι καταγράφει</b><span>${on} από ${PTL_F.length} ενεργά</span></div><div class="ptgrp">
       <div class="kd kd-teal ptg"><h4>📅 Καθημερινή καταγραφή</h4>${sw("meals", "Τσεκάρει τι έφαγε από το πλάνο")}${sw("photos", "Ανεβάζει φωτογραφίες πιάτων")}${sw("day")}${sw("ex")}${sw("body")}</div>
       <div class="kd kd-purple ptg"><h4>🧠 Συμπεριφορά & στόχοι</h4>${sw("goals", "Βλέπει και βάζει στόχους της εβδομάδας")}${sw("cbt", "Σκέψεις, συναισθήματα, συμπεριφορές")}${sw("lessons", "Κάρτες 2 λεπτών με ερώτηση · μόνο όσοι το έχουν ανοιχτό")}</div>
@@ -4784,11 +4786,11 @@ async function ptlPhotos(root){
   imgs.forEach(i => { const u = ptlUrls.get(i.dataset.ptp); if(u){ i.src = u; i.onclick = () => LB(u); i.title = "Μεγέθυνση"; } });
 }
 $("#cliPage").addEventListener("change", async e => {
-  const k = e.target.dataset?.ptf; if(!k || !ptl.feat || ptl.cid !== openClient) return;
-  const sb = ptlSb(); ptl.feat = { ...ptl.feat, [k]: e.target.checked };
+  const k = e.target.dataset?.ptf || (e.target.dataset?.ptlang != null ? "lang" : null); if(!k || !ptl.feat || ptl.cid !== openClient) return;
+  const sb = ptlSb(), old = ptl.feat[k]; ptl.feat = { ...ptl.feat, [k]: k === "lang" ? e.target.value : e.target.checked };
   const { error } = await sb.from("portal_settings").upsert({ client_id: openClient, features: ptl.feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" });
   ptl.msg = error ? "Η ρύθμιση δεν αποθηκεύτηκε." : k === "kcal" && [...ptl.pub.keys()].length ? "Αποθηκεύτηκε. Ισχύει αμέσως στο κινητό· πάτα «Ενημέρωση στον πελάτη» στα πλάνα για να ενημερωθούν και τα δεδομένα τους." : "Αποθηκεύτηκε — ισχύει αμέσως στο κινητό του πελάτη.";
-  if(error) e.target.checked = !e.target.checked; ptlDecorate();
+  if(error){ if(k === "lang") ptl.feat = { ...ptl.feat, lang: old }; else e.target.checked = !e.target.checked; } ptlDecorate();
 });
 $("#cliPage").addEventListener("submit", async e => {
   const f = e.target.closest("[data-ptl-inv]"); if(!f) return; e.preventDefault();

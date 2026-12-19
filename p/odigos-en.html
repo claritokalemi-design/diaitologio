@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use the app · Klarita's Coaching</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(fonts/poppins-bold.woff) format("woff")}
+:root{--bg:#FAF7F5;--red:#E8262B;--red-ink:#B3181C;--red-soft:#FCEBEB;--ink:#2B1D1B;--mute:#7A6864;--line:#EEE5E1;--chip:#F3EDEA;--ok:#2E7D4F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16.5px;line-height:1.55;padding-bottom:64px}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px}
+.brand{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto}
+.brand img{width:36px;height:36px}
+.brand b{font-family:Poppins,system-ui,sans-serif;color:var(--red);font-size:18px;line-height:1.1}
+.brand small{display:block;color:var(--mute);font-size:12.5px;font-family:system-ui,sans-serif;font-weight:400}
+.wrap{max-width:900px;margin:0 auto;padding:16px 18px 0}
+h1{margin:4px 0 2px;font-size:24px;line-height:1.2}
+.sub{margin:0 0 14px;color:var(--mute);font-size:15px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;padding:8px 13px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pan{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:6px 0 18px}
+.pan[hidden]{display:none}
+.pan.noimg{grid-template-columns:1fr}
+.pan h2{margin:0 0 4px;font-size:21px;line-height:1.25}
+.lead{margin:0 0 12px;color:var(--mute)}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st li{counter-increment:s;position:relative;padding:8px 0 8px 38px;border-top:1px solid var(--line)}
+ol.st li:first-child{border-top:0}
+ol.st li::before{content:counter(s);position:absolute;left:0;top:8px;width:26px;height:26px;border-radius:50%;background:var(--red-soft);color:var(--red-ink);font-weight:700;font-size:13.5px;display:grid;place-items:center}
+ul.ck{margin:0;padding:0;list-style:none}
+ul.ck li{position:relative;padding:6px 0 6px 28px}
+ul.ck li::before{content:"✓";position:absolute;left:4px;top:6px;color:var(--ok);font-weight:800}
+.tip{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.warn{margin-top:12px;background:#FFF6E0;border:1px solid #F3C14B;border-radius:14px;padding:10px 14px;font-size:15px;color:#5C3D00}
+.b{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:1px 8px;font-size:.92em;white-space:nowrap}
+.b.r{background:var(--red);border-color:var(--red);color:#fff}
+.m{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:700;font-size:.9em;white-space:nowrap}
+.mb{background:#FAEEDA;color:#854F0B}.ml{background:#EAF3DE;color:#3B6D11}.ms{background:#EEEDFE;color:#534AB7}.md{background:#E6F1FB;color:#185FA5}
+.ph{margin:0;position:sticky;top:64px}
+.ph img{display:block;width:100%;height:auto;border-radius:22px;border:1px solid var(--line)}
+.ph figcaption{font-size:12.5px;color:var(--mute);text-align:center;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.card h3{margin:0 0 6px;font-size:16px}
+.faq details{border-top:1px solid var(--line);padding:10px 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"▾";color:var(--mute)}
+.faq details[open] summary::after{content:"▴"}
+.faq p{margin:6px 0 0}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.nav button.nx{background:var(--red);border-color:var(--red);color:#fff;margin-left:auto}
+footer{max-width:900px;margin:0 auto;padding:0 18px 30px;color:var(--mute);font-size:13.5px;text-align:center}
+.back{position:fixed;right:12px;bottom:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px}
+@media (max-width:720px){
+  .pan{grid-template-columns:1fr;gap:16px;padding:16px 15px;border-radius:18px}
+  .ph{position:static;max-width:280px;margin:0 auto;width:100%}
+  .two{grid-template-columns:1fr}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11pt;padding:0}
+  .tabs,.back,.nav{display:none!important}
+  .pan,.pan[hidden]{display:grid!important;grid-template-columns:minmax(0,1fr) 50mm;break-inside:avoid;margin:0 0 5mm;padding:5mm 6mm}
+  .pan.noimg{grid-template-columns:1fr}
+  .ph{position:static}.ph img{max-height:100mm;width:auto;max-width:100%;margin:0 auto}
+  .faq details>*{display:block}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="logo.png" alt=""><div><b>Klarita's Coaching<small>with Klarita Kalemi · Dietitian · Nutritionist, B.Sc.</small></b></div></div>
+</header>
+
+<div class="wrap">
+<h1>How to use the app</h1>
+<p class="sub">Pick what you want to learn. You don't need to read it all.</p>
+
+<nav class="tabs" role="tablist" aria-label="Topics">
+  <button role="tab" data-t="kinito">📲 On your phone</button>
+  <button role="tab" data-t="simera">📅 Today</button>
+  <button role="tab" data-t="gevmata">🍽️ Meals</button>
+  <button role="tab" data-t="plano">📋 Plan</button>
+  <button role="tab" data-t="stoxoi">🎯 Goals</button>
+  <button role="tab" data-t="ergaleia">🧰 Tools</button>
+  <button role="tab" data-t="proodos">📈 Progress</button>
+  <button role="tab" data-t="minimata">💬 Messages</button>
+  <button role="tab" data-t="logariasmos">👤 Account</button>
+  <button role="tab" data-t="erotiseis">❓ Questions</button>
+</nav>
+
+<main>
+
+<section class="pan noimg" id="p-kinito" role="tabpanel">
+  <div>
+    <h2>Put the app on your phone</h2>
+    <p class="lead">You open it with one tap, like a normal app. No App Store needed.</p>
+    <div class="two">
+      <div class="card"><h3>📱 iPhone (Safari)</h3>
+        <ol class="st"><li>Open the app in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with the arrow).</li><li>Choose <b>“Add to Home Screen”</b>.</li></ol></div>
+      <div class="card"><h3>🤖 Android (Chrome)</h3>
+        <ol class="st"><li>Open the app in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Choose <b>“Install app”</b> or “Add to Home screen”.</li></ol></div>
+    </div>
+    <div class="tip">💡 You'll see the <b>Klarita</b> icon on your phone.</div>
+  </div>
+</section>
+
+<section class="pan" id="p-simera" role="tabpanel">
+  <div>
+    <h2>“Today”: your day at a glance</h2>
+    <p class="lead">The app always opens here.</p>
+    <ol class="st">
+      <li>At the very top you'll see a <b>message from me</b>.</li>
+      <li>In the row of <b>days</b>, tap a day, e.g. yesterday, if you forgot to log something.</li>
+      <li>The <b>“Next”</b> card shows your next meal. Tap <span class="b r">✓ I ate it</span>, <span class="b">⇄ I changed it</span> or <span class="b">✕ No</span>.</li>
+      <li><b>Water:</b> tap <span class="b">+</span> for each glass and <span class="b">−</span> if you tapped by mistake.</li>
+      <li><b>Mood</b> and <b>Movement:</b> tap to note how you are and what movement you did.</li>
+      <li>Further down, in <b>“My day”</b>, are all the meals of the day.</li>
+    </ol>
+    <div class="tip">💡 <b>You don't need to be perfect.</b> Even 1–2 logs a day help me understand you a lot.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/01_today.jpg" alt="The Today screen" loading="lazy"><figcaption>The “Today” screen</figcaption></figure>
+</section>
+
+<section class="pan" id="p-gevmata" role="tabpanel">
+  <div>
+    <h2>Log what you ate</h2>
+    <p class="lead">Each meal has its own colour: <span class="m mb">☕ Breakfast</span> <span class="m ml">🍲 Lunch</span> <span class="m ms">🍏 Snack</span> <span class="m md">🌙 Dinner</span></p>
+    <ol class="st">
+      <li>In “My day”, tap <span class="b">View</span> on a meal. It opens with everything in the plan.</li>
+      <li>Under “How did it go?” tap <span class="b">✓ I ate it</span>, <span class="b">⇄ I changed it</span> or <span class="b">✕ Skipped</span>.</li>
+      <li>Did you change something? Write briefly what you ate.</li>
+      <li>If you like, tap <span class="b">📷 Photo</span> for your plate or <span class="b">📝 Note</span> for something you want me to know.</li>
+      <li>Tap a <b>recipe</b> to see the ingredients and method.</li>
+    </ol>
+    <div class="tip">💡 Ate something outside the plan? At the end of the page there's the <b>“Anything extra?”</b> card. No guilt: it helps us find what suits you.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/02_meal.jpg" alt="A meal opened with the buttons I ate it, I changed it, Skipped" loading="lazy"><figcaption>A meal opened</figcaption></figure>
+</section>
+
+<section class="pan" id="p-plano" role="tabpanel">
+  <div>
+    <h2>My plan and recipes</h2>
+    <p class="lead">In the menu at the bottom, tap <b>📋 Plan</b>.</p>
+    <ol class="st">
+      <li>At the top, choose a <b>day</b>. Today says “today”.</li>
+      <li>You see the meals of the day, each in its own card, with the amounts on the right.</li>
+      <li>Tap a <b>recipe</b> for ingredients and steps. All the week's recipes are also further down.</li>
+      <li>If I've prepared a <b>🛒 Shopping list</b> for you, it's at the top. At the supermarket you tick what you put in the basket.</li>
+    </ol>
+    <div class="tip">💡 The recipe pictures are illustrations and are marked “AI”.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/03_plan.jpg" alt="The Plan screen with the days" loading="lazy"><figcaption>The plan of the day</figcaption></figure>
+</section>
+
+<section class="pan" id="p-stoxoi" role="tabpanel">
+  <div>
+    <h2>My goals</h2>
+    <p class="lead">Small, specific goals for the week. In the menu at the bottom, tap <b>🎯 Goals</b>.</p>
+    <ol class="st">
+      <li>When you do your goal, tap <span class="b">✓ I did it today</span>.</li>
+      <li>Want to set your own? Tap <span class="b">+ Set your own goal</span>.</li>
+      <li>Fill in the letters <b>S·M·A·R·T</b>: what exactly, how many times, when, why it's important to you.</li>
+      <li>At the end, choose <b>how ready you feel</b> from 0 to 10. If it's below 7, the app tells you to make it smaller.</li>
+    </ol>
+    <div class="tip">💡 A small goal that you do is worth more than a big one that stresses you.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/05_goalform.jpg" alt="New goal with the SMART letters" loading="lazy"><figcaption>New S·M·A·R·T goal</figcaption></figure>
+</section>
+
+<section class="pan" id="p-ergaleia" role="tabpanel">
+  <div>
+    <h2>My tools</h2>
+    <p class="lead">Here you'll find only what we've opened together. If you don't see the <b>🧰 Tools</b> tab in the menu, you don't need it yet.</p>
+    <ol class="st">
+      <li>At the top, if I've sent you any, are the <b>exercises for this week</b>, with a date.</li>
+      <li>Below, the tools are in groups: <b>Every day</b>, <b>Our work</b>, <b>When things get hard</b>, <b>For the appointment</b>.</li>
+      <li>Tap a tool to open it. Tap <span class="b">‹ Tools</span> or ✕ to go back.</li>
+    </ol>
+    <div class="tip">🆘 If you have the <b>“Urge coming?”</b> button, tap it the moment things get hard. It helps you wait a few minutes and choose something else.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/06_tools.jpg" alt="The Tools screen" loading="lazy"><figcaption>The “Tools” screen</figcaption></figure>
+</section>
+
+<section class="pan" id="p-proodos" role="tabpanel">
+  <div>
+    <h2>Progress: weight and measurements</h2>
+    <p class="lead">In the menu, tap <b>📈 Progress</b>. If you don't see it, we take the measurements together at the appointment.</p>
+    <ol class="st">
+      <li>Tap <span class="b r">+ New measurement</span> and enter your weight and/or waist.</li>
+      <li>The chart shows how it changes over time.</li>
+      <li>Typed a wrong number? Tap the pencil ✎ in the history.</li>
+    </ol>
+    <div class="tip">💡 Weigh yourself once a week, on the same day and time, e.g. Monday morning before breakfast. Weight goes up and down from day to day and that's normal.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/07_prog.jpg" alt="The Progress screen" loading="lazy"><figcaption>The “Progress” screen</figcaption></figure>
+</section>
+
+<section class="pan" id="p-minimata" role="tabpanel">
+  <div>
+    <h2>Messages and files</h2>
+    <p class="lead">In the menu, tap <b>💬 Messages</b> to write to me.</p>
+    <ol class="st">
+      <li>Type your question and tap the red arrow.</li>
+      <li>With 📷 you send me a photo, e.g. a label or a restaurant menu.</li>
+      <li>When I send you a file (e.g. a PDF guide), you see it here and in 👤 → “My files”.</li>
+      <li>The red dot in the menu means you have a new message.</li>
+    </ol>
+    <div class="warn">⚠️ I usually reply within 1–2 working days. For anything urgent about your health, contact a doctor or call 112.</div>
+  </div>
+  <figure class="ph"><img src="odigos/en/08_chat.jpg" alt="The Messages screen" loading="lazy"><figcaption>The “Messages” screen</figcaption></figure>
+</section>
+
+<section class="pan" id="p-logariasmos" role="tabpanel">
+  <div>
+    <h2>My account</h2>
+    <p class="lead">Tap the <b>👤</b> at the top right.</p>
+    <ul class="ck">
+      <li><b>My files:</b> everything I've sent you, in one place.</li>
+      <li><b>How to use the app:</b> this guide.</li>
+      <li><b>Language:</b> Ελληνικά or English.</li>
+      <li><b>Notifications:</b> your phone tells you when I write to you.</li>
+      <li><b>Two-step login:</b> extra protection with a code from Google Authenticator.</li>
+      <li><b>Change password:</b> enter your current password and the new one twice (at least 8 characters).</li>
+      <li><b>My data:</b> download or delete your data whenever you like.</li>
+    </ul>
+  </div>
+  <figure class="ph"><img src="odigos/en/09_acc.jpg" alt="The Account screen" loading="lazy"><figcaption>My account</figcaption></figure>
+</section>
+
+<section class="pan noimg" id="p-erotiseis" role="tabpanel">
+  <div class="faq">
+    <h2>Frequently asked questions</h2>
+    <details><summary>I forgot to log yesterday. Can I still do it?</summary><p>Yes. In “Today”, tap yesterday in the row of days and log as usual.</p></details>
+    <details><summary>I logged something wrong. How do I fix it?</summary><p>Tap the option again to change or clear it. For water, tap <b>−</b>.</p></details>
+    <details><summary>I don't see a tab from this guide.</summary><p>Every plan is personal, so I only turn on what helps you right now. If you'd like something, write to me.</p></details>
+    <details><summary>Who sees my logs?</summary><p>Only you and me. Your data is protected and you can delete it whenever you like, from 👤 → “My data”.</p></details>
+    <details><summary>I forgot my password.</summary><p>On the login screen tap “Forgot my password” and you'll get an email. If you get stuck, write to me at klaritakalemi.diet@gmail.com.</p></details>
+    <details><summary>How often should I log?</summary><p>As often as suits you. A few steady logs are worth more than every detail for 2 days.</p></details>
+  </div>
+</section>
+
+<div class="nav" id="nav"><button type="button" id="prev">‹ Previous</button><button type="button" class="nx" id="next">Next ›</button></div>
+</main>
+</div>
+
+<footer><p>Klarita Kalemi · Dietitian · Nutritionist, B.Sc. · klaritakalemi.diet@gmail.com<br>This guide explains how to use the app and doesn't replace medical advice.</p></footer>
+<a class="back" href="./">← App</a>
+
+<script>
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll(".tabs button")), ids = tabs.map(function(b){ return b.dataset.t; });
+  function show(id, push){
+    if(ids.indexOf(id) < 0) id = ids[1];
+    tabs.forEach(function(b){ var on = b.dataset.t === id; b.setAttribute("aria-selected", on); if(on){ var bar = b.parentNode; bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; } });
+    ids.forEach(function(x){ document.getElementById("p-" + x).hidden = x !== id; });
+    var i = ids.indexOf(id), p = document.getElementById("prev"), n = document.getElementById("next");
+    p.hidden = i === 0; n.hidden = i === ids.length - 1;
+    if(i > 0) p.textContent = "‹ " + tabs[i - 1].textContent.replace(/^\S+\s/, "");
+    if(i < ids.length - 1) n.textContent = tabs[i + 1].textContent.replace(/^\S+\s/, "") + " ›";
+    if(push) try{ history.replaceState(null, "", "#" + id); }catch(e){}
+  }
+  var bar = document.querySelector(".tabs"), top0 = function(){ var y = bar.getBoundingClientRect().top + scrollY - 8; if(scrollY > y) scrollTo(0, y); };
+  tabs.forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.t, true); top0(); }); });
+  document.getElementById("prev").addEventListener("click", function(){ var i = ids.indexOf(location.hash.slice(1)); show(ids[Math.max(0, (i < 0 ? 1 : i) - 1)], true); top0(); });
+  document.getElementById("next").addEventListener("click", function(){ var i = ids.indexOf(location.hash.slice(1)); show(ids[Math.min(ids.length - 1, (i < 0 ? 1 : i) + 1)], true); top0(); });
+  addEventListener("hashchange", function(){ show(location.hash.slice(1)); });
+  var h = location.hash.slice(1); show(ids.indexOf(h) >= 0 ? h : "simera", false);
+  if(ids.indexOf(h) < 0) try{ history.replaceState(null, "", "#simera"); }catch(e){}
+})();
+</script>
+</body>
+</html>
