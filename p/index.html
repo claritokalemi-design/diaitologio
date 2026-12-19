@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Klarita">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="i18n/i18n.js"></script>
-<script>try{var q=(location.search.match(/[?&]lang=(en|el)\b/)||[])[1];if(q)localStorage.setItem("kk-lang-auto",q);var L=localStorage.getItem("kk-lang")||localStorage.getItem("kk-lang-auto");if(L==="en")KKI18N.start("en","i18n/en.json");}catch(e){}</script>
+<script>try{var q=(location.search.match(/[?&]lang=(en|el)\b/)||[])[1];if(q)localStorage.setItem("kk-lang-auto",q);var L=localStorage.getItem("kk-lang")||localStorage.getItem("kk-lang-auto");if(L==="en")KKI18N.start("en","i18n/en.json").then(function(){if(window.planTrApply)planTrApply();});}catch(e){}</script>
 <script src="lessons.js"></script>
 <script src="cbte-lib.js"></script>
 <link rel="icon" href="icon-192.png">
@@ -747,7 +747,7 @@ async function loadAll(){
   setTimeout(lookApply, 0);
   $("#bn").querySelector('[data-v="Prog"]').hidden = !F.body; if(!F.body && view === "Prog") view = "Today";
   $("#bn").querySelector('[data-v="Goals"]').hidden = F.goals === false; $("#bn").querySelector('[data-v="Tools"]').hidden = !toolsOn();
-  plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data }));
+  plans = (p.data || []).map(r => ({ id: r.id, start: r.start, at: r.published_at, ...r.data })); planTrApply();
   SMART = plans.find(x => x.kind === "smart")?.weeks || null; CHECKINS = plans.filter(x => x.kind === "checkin").sort((a, b) => String(b.at).localeCompare(String(a.at))); LSENT = plans.filter(x => x.kind === "lesson"); plans = plans.filter(x => x.kind !== "smart" && x.kind !== "checkin" && x.kind !== "lesson");
   lib = l.data?.data || { recipes: [], foods: [] };
   logs = new Map((g.data || []).map(r => [LK(r.day, r.kind, r.key), r.data]));
@@ -783,7 +783,8 @@ async function loadMsgs(){
 /* γλώσσα: ο πελάτης διαλέγει (kk-lang) ή ισχύει ό,τι όρισε η Κλαρίτα (features.lang) */
 function langWant(){ let o = null; try{ o = localStorage.getItem("kk-lang"); }catch(_){} return o === "en" || o === "el" ? o : (F.lang === "en" ? "en" : "el"); }
 function langSync(){ const w = langWant(); try{ localStorage.setItem("kk-lang-auto", F.lang === "en" ? "en" : "el"); }catch(_){}
-  if(w !== (window.KKI18N?.lang || "el")){ if(w === "en") KKI18N.start("en", "i18n/en.json"); else location.reload(); } }
+  if(w !== (window.KKI18N?.lang || "el")){ if(w === "en") KKI18N.start("en", "i18n/en.json").then(planTrApply); else location.reload(); } else planTrApply(); }
+function planTrApply(){ if(window.KKI18N?.on) plans.forEach(p => { if(p.tr) KKI18N.add(p.tr); }); }
 function langSet(v){ try{ localStorage.setItem("kk-lang", v); }catch(_){} location.reload(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if(b){ e.preventDefault(); langSet(b.dataset.lang); } });
 function msgPop(){ document.querySelector(".mpop")?.remove(); const d = document.createElement("button"); d.type = "button"; d.className = "mpop";
