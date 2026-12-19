@@ -907,6 +907,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .csub .sfgo{margin-left:auto;align-self:center}
 .chfile{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none;max-width:280px}.chfile span{overflow-wrap:anywhere}
 .odsend{margin-left:0}
+.obdone{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:10px 14px!important}.obdone>span{font-weight:700;color:#2f6b2f}
+.clang{display:inline-flex;vertical-align:middle;margin-left:10px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}.clang button{font:inherit;font-size:12px;font-weight:700;border:0;background:none;padding:4px 10px;cursor:pointer;color:var(--mute,#6e5a55)}.clang button.on{background:var(--red,#e2272b);color:#fff}
 .odlang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.odlang button{font:inherit;font-size:13.5px;border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--ink,#3d2622)}.odlang button.on{background:var(--red,#e2272b);color:#fff;font-weight:700}
 .odtop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.odtop input{flex:1;min-width:200px;font:inherit;font-size:15px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 .odfolders{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.odf{position:relative;text-align:left;display:grid;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px 16px 14px;cursor:pointer;font:inherit;color:var(--ink)}.odf:hover{border-color:#E2272B;box-shadow:0 4px 14px rgba(0,0,0,.06)}
@@ -2035,7 +2037,7 @@ function renderClientPage(){
   const recIds = ps[0] ? (isBuilt(ps[0]) ? builtRecipes(ps[0]) : ps[0].recipes || []) : [];
   const recs = recIds.map(id => all.find(r => r.id === id)).filter(Boolean);
   $("#cliPage").innerHTML = `<button class="back" type="button">← Όλοι οι πελάτες</button>
-    <div class="chead"><div><h2 id="cnH">${esc(c.name)}${db ? ` <button class="cned" type="button" id="cnEd" title="Αλλαγή ονόματος" aria-label="Αλλαγή ονόματος">✎</button>` : ""}</h2>${goal?`<div class="g">Στόχος: ${esc(goal)}</div>`:""}</div>
+    <div class="chead"><div><h2 id="cnH">${esc(c.name)}${db ? ` <button class="cned" type="button" id="cnEd" title="Αλλαγή ονόματος" aria-label="Αλλαγή ονόματος">✎</button>` : ""}${db ? `<span class="clang" data-notr role="group" aria-label="Γλώσσα πελάτη" title="Γλώσσα πελάτη: εφαρμογή, πρόσκληση, μηνύματα, check-ins, πλάνα, handouts"><button type="button" data-clang="el" class="${c.lang === "en" ? "" : "on"}">🇬🇷 ΕΛ</button><button type="button" data-clang="en" class="${c.lang === "en" ? "on" : ""}">🇬🇧 EN</button></span>` : ""}</h2>${goal?`<div class="g">Στόχος: ${esc(goal)}</div>`:""}</div>
       ${db?`<div class="actions"><button class="btn" id="newBuilt" type="button">+ Νέο πλάνο (συνταγές ή τρόφιμα)</button>${assets?`<button class="btn ghost" id="addPlan" type="button">+ Προσθήκη πλάνου (PDF)</button>`:""}</div>`:""}</div>
     ${db && tpls.length ? `<div class="nbc" id="nbc" hidden><span class="dl">Ξεκίνα από:</span><button class="btn sm ghost" type="button" data-tpl="">Κενό πλάνο</button>${(() => { const F = [...new Set(tpls.map(t => (t.folder || "").trim()))].sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b, "el")); return F.map(f => `${F.length > 1 || f ? `<span class="nbf">${f ? ic("folder") + esc(f) : "Χωρίς φάκελο"}:</span>` : ""}${tpls.filter(t => (t.folder || "").trim() === f).map(t => `<span class="tplc"><button class="btn sm" type="button" data-tpl="${esc(t.id)}">${esc(t.name)}</button><button class="tdel" type="button" data-tdel="${esc(t.id)}" aria-label="Διαγραφή προτύπου ${esc(t.name)}">✕</button></span>`).join("")}`).join(""); })()}</div>` : ""}
     <div class="msg" id="cmsg" role="status" style="margin-top:8px"></div>
@@ -5162,6 +5164,19 @@ async function homeGeneralLoad(){ const sb = ptlSb(); if(!sb) return; const { da
 document.addEventListener("submit", async e => { const f = e.target.closest("[data-hgen]"); if(!f) return; e.preventDefault(); const sb = ptlSb(); if(!sb) return;
   const msg = f.msg.value.trim(), { error } = await sb.from("portal_library").upsert({ id: "home", data: { msg }, updated_at: new Date().toISOString() }, { onConflict: "id" });
   if(!error) hm.general = msg; const o = f.querySelector(".hgok"); if(o){ o.textContent = error ? "Δεν αποθηκεύτηκε" : "✓ Αποθηκεύτηκε — το βλέπουν όλοι οι πελάτες χωρίς δικό τους μήνυμα"; } });
+/* ---------- γλώσσα πελάτη (ΕΛ/EN): εφαρμογή, μηνύματα, check-ins, πλάνα, handouts ---------- */
+const cliLang = id => { const c = clients.find(x => x.id === id); return c?.lang === "en" || (!c?.lang && ptl.cid === id && ptl.feat?.lang === "en") ? "en" : "el"; };
+const cliEn = (id = openClient) => cliLang(id) === "en";
+async function cliLangSet(id, lang){
+  const c = clients.find(x => x.id === id); if(!c) return; lang = lang === "en" ? "en" : "el";
+  c.lang = lang; { const { id: _i, ...data } = c; try{ await db.collection("clients").doc(id).set(data); }catch(_){} }
+  const sb = ptlSb(); if(!sb) return;
+  try{ let feat = ptl.cid === id ? ptl.feat : null;
+    if(!feat){ const g = await sb.from("portal_settings").select("features").eq("client_id", id).maybeSingle(); feat = g.data?.features || null; }
+    if(feat && feat.lang !== lang){ feat = { ...feat, lang }; const r = await sb.from("portal_settings").upsert({ client_id: id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" }); if(!r.error && ptl.cid === id) ptl.feat = feat; } }catch(_){}
+}
+document.addEventListener("click", async e => { const b = e.target.closest("[data-clang]"); if(!b || !openClient) return; e.preventDefault();
+  await cliLangSet(openClient, b.dataset.clang); chSn = false; renderClientPage(); });
 /* ---------- Check-ins: έτοιμα πρότυπα, αποστολή με ένα κουμπί, απαντήσεις στον φάκελο του πελάτη ---------- */
 const CI_TPL = {
   weekly: { name: "📅 Εβδομαδιαίο", title: "Εβδομαδιαίο check-in", q: [
@@ -5191,6 +5206,22 @@ const CI_TPL = {
     { id: "win", t: "Μία επιτυχία σου αυτό το διάστημα (όσο μικρή κι αν είναι)", type: "txt" },
     { id: "ask", t: "Τι θέλεις να συζητήσουμε στο ραντεβού;", type: "txt" }] }
 };
+const CI_EN = {
+  weekly: { name: "📅 Weekly", title: "Weekly check-in", q: {
+    week: ["How did your week go?", "Very hard", "Very well"], plan: ["How closely did you follow the plan?", ["Hardly at all", "A few days", "About half the days", "Most days", "Almost always"]],
+    hunger: ["How hungry were you during the day?", "Not at all", "Very"], energy: ["How was your energy?", "Very low", "Very good"], sleep: ["How did you sleep?", "Very badly", "Very well"],
+    mood: ["How was your mood?", "Very low", "Very good"], w: ["Weight today"], good: ["What went well this week?"], hard: ["What was difficult?"], ask: ["Is there anything you'd like us to discuss?"] } },
+  glp1: { name: "💉 GLP-1", title: "GLP-1 check-in", q: {
+    week: ["How did your week go?", "Very hard", "Very well"], dose: ["Which dose are you taking now? Has anything changed?"], nausea: ["Did you have nausea?", "Not at all", "A lot"],
+    constip: ["Did you have constipation?", ["No", "A little", "Quite a bit", "A lot"]], water: ["How much water did you drink per day?", ["Less than 1 litre", "1–1.5 litres", "1.5–2 litres", "More than 2 litres"]],
+    protein: ["Did you eat protein at every meal?", ["Rarely", "Sometimes", "Usually", "Almost always"]], appetite: ["How was your appetite?", "Almost none", "Very big"],
+    energy: ["How was your energy?", "Very low", "Very good"], w: ["Weight today"], ask: ["Is there anything you'd like us to discuss?"] } },
+  pre: { name: "🗓️ Before the appointment", title: "Before our appointment", q: {
+    week: ["How has it gone since our last appointment?", "Very hard", "Very well"], win: ["One success in this time (however small)"], ask: ["What would you like us to discuss at the appointment?"] } }
+};
+/* ερωτήσεις προτύπου στα αγγλικά (οι δικές της ερωτήσεις μένουν όπως τις έγραψε) */
+const ciQEn = (tpl, q) => q.map(x => { const E = !x.own && CI_EN[tpl]?.q[x.id]; if(!E) return x; const y = { ...x, t: E[0] };
+  if(Array.isArray(E[1])) y.opt = E[1]; else if(E[1] != null){ y.lo = E[1]; y.hi = E[2]; } return y; });
 const CI_TYPES = { sc: "κλίμακα 1–5", pick: "επιλογή", yn: "ναι/όχι", num: "αριθμός", txt: "κείμενο" };
 let cid0 = null, ciD = null, ciView = { cid: null, reqs: null, ans: null, err: "" };
 const ciEsc = v => esc(v == null ? "" : String(v));
@@ -5198,6 +5229,7 @@ async function ciDlgOpen(cids){
   let d = $("#ciDlg"); if(!d){ d = document.createElement("dialog"); d.id = "ciDlg"; d.setAttribute("aria-label", "Αποστολή check-in"); document.body.appendChild(d); }
   const app = await sfAppClients();
   ciD = { tpl: "weekly", q: JSON.parse(JSON.stringify(CI_TPL.weekly.q)).map(x => ({ ...x, on: true })), title: CI_TPL.weekly.title, chat: true, app, to: new Set(cids || app.map(c => c.id)), fixed: cids && cids.length === 1 ? cids[0] : null };
+  ciD.en = !!ciD.fixed && cliLang(ciD.fixed) === "en"; if(ciD.en){ ciD.title = CI_EN.weekly.title; ciD.q = ciQEn("weekly", ciD.q); }
   ciDlgRender(); d.showModal();
 }
 function ciDlgRender(){
@@ -5210,6 +5242,7 @@ function ciDlgRender(){
     <div><div class="phint" style="margin:0 0 6px">2. Ποιες ερωτήσεις; (${on} επιλεγμένες)</div><div class="ciql">${ciD.q.map((x, i) => `<label><input type="checkbox" data-ciq="${i}" ${x.on ? "checked" : ""}><span>${ciEsc(x.t)}</span><small>${CI_TYPES[x.type]}${x.u ? " · " + ciEsc(x.u) : ""}</small></label>`).join("")}</div>
       <div class="ciadd" style="margin-top:6px"><input data-ciaddt placeholder="+ Δική σου ερώτηση, π.χ. «Πόσες φορές γυμνάστηκες;»" maxlength="160"><select data-ciaddty>${Object.entries(CI_TYPES).filter(([k]) => k !== "pick").map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select><button class="btn sm ghost" type="button" data-ciadd>Προσθήκη</button></div></div>
     <div><div class="phint" style="margin:0 0 6px">3. Σε ποιον;</div>${ciD.fixed ? `<b>${ciEsc(clients.find(c => c.id === ciD.fixed)?.name)}</b>` : ciD.app.length ? `<div class="cirec">${ciD.app.map(c => `<label><input type="checkbox" data-cito="${ciEsc(c.id)}" ${ciD.to.has(c.id) ? "checked" : ""}>${ciEsc(c.name)}</label>`).join("")}</div>` : `<span class="phint">Κανένας πελάτης δεν έχει μπει ακόμη στην εφαρμογή.</span>`}</div>
+    ${ciD.en ? `<div class="phint" style="margin:0">🇬🇧 Ο πελάτης είναι αγγλόφωνος — το check-in και η ειδοποίηση πάνε στα αγγλικά.</div>` : (() => { const n = (ciD.fixed ? [ciD.fixed] : [...ciD.to]).filter(id => cliLang(id) === "en").length; return n ? `<div class="phint" style="margin:0">🇬🇧 ${n === 1 ? "1 αγγλόφωνος πελάτης το παίρνει" : n + " αγγλόφωνοι πελάτες το παίρνουν"} στα αγγλικά (οι ερωτήσεις του προτύπου· οι δικές σου μένουν όπως τις γράφεις).</div>` : ""; })()}
     <label class="cirec"><label><input type="checkbox" data-cichat ${ciD.chat ? "checked" : ""}>Στείλε και ειδοποίηση στο chat («📋 Σου έστειλα ένα check-in»)</label></label>
     ${ciD.err ? `<div class="msg" style="display:block;color:var(--red-ink)">${ciEsc(ciD.err)}</div>` : ""}
     <div class="sfbtns"><button class="btn ghost" type="button" data-cid="close">Άκυρο</button><button class="btn" type="submit" ${ciD.busy ? "disabled" : ""}>${ciD.busy ? "Στέλνεται…" : `Αποστολή${ciD.fixed ? "" : ` σε ${ciD.to.size}`}`}</button></div></form>`;
@@ -5217,7 +5250,7 @@ function ciDlgRender(){
 document.addEventListener("click", e => { if(!ciD || !e.target.closest("#ciDlg")) return; const b = e.target.closest("button"); if(!b) return;
   const t = $("#ciDlg [name=title]"); if(t) ciD.title = t.value;
   if(b.dataset.cid === "close"){ $("#ciDlg").close(); ciD = null; return; }
-  if(b.dataset.citpl){ const T = CI_TPL[b.dataset.citpl]; ciD.tpl = b.dataset.citpl; ciD.title = T.title; ciD.q = JSON.parse(JSON.stringify(T.q)).map(x => ({ ...x, on: true })).concat(ciD.q.filter(x => x.own)); ciDlgRender(); return; }
+  if(b.dataset.citpl){ const T = CI_TPL[b.dataset.citpl]; ciD.tpl = b.dataset.citpl; ciD.title = ciD.en ? CI_EN[ciD.tpl].title : T.title; const own = ciD.q.filter(x => x.own); ciD.q = JSON.parse(JSON.stringify(T.q)).map(x => ({ ...x, on: true })); if(ciD.en) ciD.q = ciQEn(ciD.tpl, ciD.q); ciD.q = ciD.q.concat(own); ciDlgRender(); return; }
   if(b.dataset.ciadd != null){ const v = $("#ciDlg [data-ciaddt]").value.trim(), ty = $("#ciDlg [data-ciaddty]").value; if(!v) return; const q = { id: "o" + Date.now().toString(36), t: v, type: ty, on: true, own: true }; if(ty === "sc"){ q.lo = "Καθόλου"; q.hi = "Πάρα πολύ"; } ciD.q.push(q); ciDlgRender(); return; }
 });
 document.addEventListener("change", e => { if(!ciD || !e.target.closest("#ciDlg")) return; const t = $("#ciDlg [name=title]"); if(t) ciD.title = t.value;
@@ -5231,9 +5264,10 @@ document.addEventListener("submit", async e => { const f = e.target.closest("[da
   const sb = ptlSb(); if(!sb) return; ciD.busy = true; ciD.err = ""; ciDlgRender();
   const at = new Date().toISOString(), day = at.slice(0, 10);
   try{
-    const rows = to.map(cid => ({ id: `ci-${cid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, client_id: cid, start: day, data: { kind: "checkin", title: ciD.title, q, at }, published_at: at }));
+    const enOf = cid => !ciD.en && cliLang(cid) === "en", tEn = ciD.title === CI_TPL[ciD.tpl]?.title ? CI_EN[ciD.tpl].title : ciD.title, qEn = ciQEn(ciD.tpl, q);
+    const rows = to.map(cid => ({ id: `ci-${cid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, client_id: cid, start: day, data: { kind: "checkin", title: enOf(cid) ? tEn : ciD.title, q: enOf(cid) ? qEn : q, at }, published_at: at }));
     const { error } = await sb.from("portal_plans").upsert(rows, { onConflict: "id" }); if(error) throw error;
-    if(ciD.chat) await sb.from("portal_messages").insert(to.map(cid => ({ client_id: cid, from_admin: true, body: `📋 Σου έστειλα ένα check-in: «${ciD.title}». Θα το βρεις πάνω-πάνω στο «Σήμερα» — παίρνει 2 λεπτά 💛` })));
+    if(ciD.chat) await sb.from("portal_messages").insert(to.map(cid => ({ client_id: cid, from_admin: true, body: ciD.en || enOf(cid) ? `📋 I've sent you a check-in: “${ciD.en ? ciD.title : tEn}”. You'll find it at the top of “Today” — it takes 2 minutes 💛` : `📋 Σου έστειλα ένα check-in: «${ciD.title}». Θα το βρεις πάνω-πάνω στο «Σήμερα» — παίρνει 2 λεπτά 💛` })));
     ciD.done = to.length; if(openClient && to.includes(openClient)){ ciView.cid = null; ciDecorate(); }
   }catch(_){ ciD.err = "Δεν στάλθηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά."; }
   ciD.busy = false; ciDlgRender(); hm.at = 0; });
@@ -5419,7 +5453,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("#cbteSec button"); if(!b) return; const d = b.dataset;
   if(d.cbset){ const v = JSON.parse(d.v); cbSave(c => cbSetPath(c, d.cbset, v)); cbDecorate(); return; }
   if(d.cbre != null){ cbV.t = 0; cbDecorate(); return; }
-  if(d.cbodg != null){ odLang = ptl.feat?.lang === "en" ? "en" : "el"; odFold = "cbte"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
+  if(d.cbodg != null){ odLang = cliEn() ? "en" : "el"; odFold = "cbte"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
   if(d.cbhwnew != null){ cbV.hwOpen = true; cbDecorate(); return; }
   if(d.cbhwx != null){ cbV.hwOpen = false; cbDecorate(); return; }
   if(d.cbhwadd != null){ const t = $("#cbteSec [data-cbhwt]").value.trim(), ds = $("#cbteSec [data-cbhwd]").value.trim(), due = $("#cbteSec [data-cbhwdue]").value; if(!t){ alert("Γράψε τίτλο ή διάλεξε από τη βιβλιοθήκη."); return; }
@@ -5508,7 +5542,7 @@ document.addEventListener("click", e => {
   if(d.ibadd != null){ const used = new Set((ibCfg().ch || []).map(x => x.g)); const g = (IBS_G.find(x => !used.has(x[0])) || IBS_G[0])[0]; return ibSave(c => { const id = "c" + Date.now().toString(36); c.ch = [...(c.ch || []), { id, g }]; if(!c.cur) c.cur = id; }); }
   if(d.ibdel){ if(!confirm("Να διαγραφεί η δοκιμή;")) return; return ibSave(c => { c.ch = c.ch.filter(z => z.id !== d.ibdel); if(c.cur === d.ibdel) c.cur = ""; }); }
   if(d.ibre != null){ ibV.t = 0; ibDecorate(); return; }
-  if(d.ibodg != null){ odLang = ptl.feat?.lang === "en" ? "en" : "el"; odFold = "ibs"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
+  if(d.ibodg != null){ odLang = cliEn() ? "en" : "el"; odFold = "ibs"; odQ = ""; showTab("od"); scrollTo(0, 0); return; }
 });
 { const _ibRCP = renderClientPage; renderClientPage = function(){ _ibRCP(); ibDecorate(); }; }
 { const _ibPD = ptlDecorate; ptlDecorate = function(){ _ibPD(); ibDecorate(); }; }
@@ -5663,7 +5697,9 @@ document.addEventListener("submit", async e => { const f = e.target.closest("[da
   const at = new Date().toISOString(); f.querySelector("button[type=submit]").disabled = true;
   try{ const { error } = await sb.from("portal_plans").upsert(ids.map(lid => ({ id: `ls-${cid}-${lid}`, client_id: cid, start: at.slice(0, 10), data: { kind: "lesson", lid, at }, published_at: at })), { onConflict: "id" }); if(error) throw error;
     if(!ptl.feat?.lessons){ const feat = { ...(ptl.feat || PTL_DEF), lessons: true }; const r2 = await sb.from("portal_settings").upsert({ client_id: cid, features: feat, updated_at: at }, { onConflict: "client_id" }); if(!r2.error && ptl.cid === cid) ptl.feat = feat; }
-    if(f.chat.checked){ const T = ids.map(id => LESSONS.find(l => l.id === id)?.t).filter(Boolean); await sb.from("portal_messages").insert({ client_id: cid, from_admin: true, body: `📚 Σου έστειλα ${T.length === 1 ? "ένα μικρό μάθημα" : T.length + " μικρά μαθήματα"}: ${T.map(t => "«" + t + "»").join(", ")}. Θα τα βρεις στο «Σήμερα», παίρνουν 2 λεπτά 💛` }); }
+    if(f.chat.checked && cliEn(cid)){ let D = {}; try{ D = await (await fetch("p/i18n/en.json")).json(); }catch(_){} const T = ids.map(id => LESSONS.find(l => l.id === id)?.t).filter(Boolean).map(t => D[t] || t);
+      await sb.from("portal_messages").insert({ client_id: cid, from_admin: true, body: `📚 I've sent you ${T.length === 1 ? "a short lesson" : T.length + " short lessons"}: ${T.map(t => "“" + t + "”").join(", ")}. You'll find ${T.length === 1 ? "it" : "them"} in “Today” — ${T.length === 1 ? "it takes" : "they take"} 2 minutes 💛` }); }
+    else if(f.chat.checked){ const T = ids.map(id => LESSONS.find(l => l.id === id)?.t).filter(Boolean); await sb.from("portal_messages").insert({ client_id: cid, from_admin: true, body: `📚 Σου έστειλα ${T.length === 1 ? "ένα μικρό μάθημα" : T.length + " μικρά μαθήματα"}: ${T.map(t => "«" + t + "»").join(", ")}. Θα τα βρεις στο «Σήμερα», παίρνουν 2 λεπτά 💛` }); }
     $("#ciDlg").close(); ciView.cid = null; ciDecorate();
   }catch(_){ alert("Δεν στάλθηκε. Δοκίμασε ξανά."); f.querySelector("button[type=submit]").disabled = false; } });
 /* ---------- Αρχική: to-do (αυτόματα + δικά μου) και μενού κατά επιλογή ---------- */
@@ -6074,16 +6110,18 @@ function obHTML(c){
   const I = obInfo(c);
   let h = "";
   if(!obSend || obSend.cid !== c.id){
-    if(I.done) return "";
+    const again = I.cli ? `<button class="btn ghost" type="button" data-ob="login" title="Ο πελάτης έχει ήδη λογαριασμό: του ξαναστέλνεις τον σύνδεσμο της εφαρμογής">📨 Ξαναστείλε πρόσκληση</button>` : "";
+    if(I.done) return `<div class="obc obdone"><span>✓ ${esc(obFirst(c) || c.name)} είναι στην εφαρμογή${c.lang === "en" ? " · 🇬🇧 English" : ""}</span>${again}${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
     const [k, lbl, hint] = I.next;
     h = `<div class="obc"><div class="obsteps">${I.steps.map(([l, ok], i) => `<span class="${ok ? "ok" : I.steps.findIndex(s => !s[1]) === i ? "now" : ""}"><i>${ok ? "✓" : i + 1}</i>${l}</span>`).join("")}</div>
-      <div class="obnext"><div><b>Επόμενο βήμα</b><p>${esc(hint)}</p></div><button class="btn" type="button" data-ob="${k}">${esc(lbl)}</button></div>${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
+      <div class="obnext"><div><b>Επόμενο βήμα</b><p>${esc(hint)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${k !== "login" ? again : ""}<button class="btn" type="button" data-ob="${k}">${esc(lbl)}</button></div></div>${obMsg ? `<div class="msg" style="display:block">${esc(obMsg)}</div>` : ""}</div>`;
     return h;
   }
   const s = obSend, wa = String(s.phone || "").replace(/[^\d]/g, "");
-  return `<div class="obc obsend"><h3>${s.kind === "invite" ? "Πρόσκληση στην εφαρμογή" : s.kind === "q" ? "Υπενθύμιση για το ιστορικό" : "Μήνυμα σύνδεσης"} — ${esc(c.name)}</h3>
+  return `<div class="obc obsend"><h3>${s.kind === "invite" ? "Πρόσκληση στην εφαρμογή" : s.kind === "q" ? "Υπενθύμιση για το ιστορικό" : "Ξανά ο σύνδεσμος της εφαρμογής"} — ${esc(c.name)}</h3>
     <div class="obf"><label>Email πελάτη<input id="obEm" type="email" value="${esc(s.email)}" ${s.kind !== "invite" ? "readonly" : ""} placeholder="π.χ. maria@gmail.com" autocomplete="off"></label>
       <label>Κινητό (για WhatsApp, προαιρετικό)<input id="obPh" type="tel" value="${esc(s.phone)}" placeholder="+30 69…" autocomplete="off"></label></div>
+    <div class="obqs" role="radiogroup" aria-label="Γλώσσα πελάτη"><label><input type="radio" name="obL" value="el" ${c.lang === "en" ? "" : "checked"}><span><b>🇬🇷 Ελληνικά</b><small>Εφαρμογή και μηνύματα στα ελληνικά</small></span></label><label><input type="radio" name="obL" value="en" ${c.lang === "en" ? "checked" : ""}><span><b>🇬🇧 English</b><small>Όλα στα αγγλικά για αυτόν τον πελάτη</small></span></label></div>
     ${s.kind === "invite" ? `<div class="obqs" role="radiogroup" aria-label="Ερωτηματολόγιο ιστορικού"><label><input type="radio" name="obQ" value="1" ${s.q ? "checked" : ""}><span><b>📝 Με ερωτηματολόγιο</b><small>Ξεκινά συμπληρώνοντας το ιστορικό του</small></span></label><label><input type="radio" name="obQ" value="0" ${s.q ? "" : "checked"}><span><b>Χωρίς ερωτηματολόγιο</b><small>Μπαίνει κατευθείαν στην εφαρμογή</small></span></label></div>` : ""}
     <details class="obprev"><summary>Δες / άλλαξε το μήνυμα</summary><textarea id="obTx" rows="10">${esc(s.text)}</textarea></details>
     <div class="obbtns"><button class="btn" id="obGmail" type="button" data-obs="gmail">Αποστολή με Gmail</button><button class="btn ghost" type="button" data-obs="wa">WhatsApp</button><button class="btn ghost" type="button" data-obs="viber">Viber</button><button class="btn ghost" type="button" data-obs="mail">Άλλο πρόγραμμα email</button><button class="btn ghost" type="button" data-obs="copy">Αντιγραφή</button><button class="btn quiet" type="button" data-ob="cancel">Άκυρο</button></div>
@@ -6107,9 +6145,9 @@ async function obDo(via){
     if(error){ obMsg = "Η πρόσκληση δεν αποθηκεύτηκε: " + error.message; obDecorate(); return; }
     { let base = ptl.cid === c.id ? ptl.feat : null;
       if(!base){ const g = await sb.from("portal_settings").select("features").eq("client_id", c.id).maybeSingle(); base = g.data?.features || null; }
-      const feat = { ...PTL_DEF, ...(base || {}), intake: !!s.q }; const r = await sb.from("portal_settings").upsert({ client_id: c.id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" }); if(!r.error && ptl.cid === c.id) ptl.feat = feat; }
+      const feat = { ...PTL_DEF, ...(base || {}), intake: !!s.q, lang: c.lang === "en" ? "en" : "el" }; const r = await sb.from("portal_settings").upsert({ client_id: c.id, features: feat, updated_at: new Date().toISOString() }, { onConflict: "client_id" }); if(!r.error && ptl.cid === c.id) ptl.feat = feat; }
   }
-  const subj = s.kind === "invite" ? "Η εφαρμογή διατροφής σου" : s.kind === "q" ? "Το ιστορικό σου" : "Η εφαρμογή σου";
+  const subj = c.lang === "en" ? (s.kind === "invite" ? "Your nutrition app" : s.kind === "q" ? "Your history questionnaire" : "Your app") : s.kind === "invite" ? "Η εφαρμογή διατροφής σου" : s.kind === "q" ? "Το ιστορικό σου" : "Η εφαρμογή σου";
   const wa = s.phone.replace(/[^\d]/g, "").replace(/^00/, "");
   const url = via === "gmail" ? `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(OB_FROM)}&to=${encodeURIComponent(s.email)}&su=${encodeURIComponent(subj)}&body=${encodeURIComponent(s.text)}`
     : via === "wa" ? `https://wa.me/${wa}?text=${encodeURIComponent(s.text)}` : via === "viber" ? `viber://forward?text=${encodeURIComponent(s.text)}`
@@ -6131,6 +6169,8 @@ document.addEventListener("click", e => {
   if(k === "auto"){ const I = obInfo(c); return obOpen(c, !I.cli ? "invite" : I.cli.consent_at && !intakeOf.get(c.id)?.submitted_at ? "q" : "login"); }
   obOpen(c, k);
 });
+document.addEventListener("change", async e => { if(e.target.name !== "obL" || !obSend) return; const c = clients.find(x => x.id === obSend.cid); if(!c) return;
+  await cliLangSet(c.id, e.target.value); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); const ta = $("#obTx"); if(ta) ta.value = obSend.text; renderClientPage(); });
 document.addEventListener("change", e => { if(e.target.name === "obQ" && obSend){ obSend.q = e.target.value === "1"; const c = clients.find(x => x.id === obSend.cid); obSend.text = obText(c, obSend.kind, obLink(obSend.kind)); obDecorate(); } });
 document.addEventListener("input", e => { if(e.target.id === "obEm" && obSend?.kind === "invite"){ obSend.email = e.target.value.trim().toLowerCase(); const c = clients.find(x => x.id === obSend.cid); const ta = $("#obTx"); if(ta){ obSend.text = obText(c, "invite", obLink("invite")); ta.value = obSend.text; } } });
 { const _obRCP = renderClientPage; renderClientPage = function(){ _obRCP(); obDecorate(); }; }
@@ -6157,7 +6197,7 @@ const gSM_EX_EN = [
   ["I will meal prep for 2 days", 1, "Sunday afternoon"],
   ["I will pause halfway through a meal and check my hunger (1–10)", 5, "At lunch and dinner"],
   ["I will go to bed by 23:30", 5, "Screens off at 23:00"]];
-const gsmEn = () => ptl.cid === openClient && ptl.feat ? ptl.feat.lang === "en" : clients.find(c => c.id === openClient)?.lang === "en";
+const gsmEn = () => cliEn();
 const gsmEx = () => gsmEn() ? gSM_EX_EN : gSM_EX;
 const gsmIso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
 const gsmMon = s => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };
@@ -6326,15 +6366,17 @@ function chHTML(c){
     return `<div class="chm ${m.from_admin ? "me" : "them"}">${fm ? `<a class="chfile" data-chfile="${esc(m.photo)}" target="_blank" rel="noopener">${/\.pdf$/i.test(m.photo) ? "📄" : "🖼️"}<span>${esc(nm)}</span></a>` : m.photo ? `<img alt="Φωτογραφία" data-ptp="${esc(m.photo)}">` : ""}${body ? `<div class="chb">${esc(body).replace(/\n/g, "<br>")}</div>` : ""}<small>${chTime(m.created_at)}${m.from_admin ? (m.read_at ? " · ✓ Το είδε" : " · Στάλθηκε") : ""}</small></div>`; }).join("")}</div>
     <form class="chf" data-chf><textarea name="t" rows="2" maxlength="4000" placeholder="Γράψε μήνυμα… (Enter = αποστολή, Shift+Enter = νέα γραμμή)"></textarea>
       <div class="chfa"><button class="btn sm ghost" type="button" data-chph>📷 Φωτογραφία</button><button class="btn sm ghost" type="button" data-sfgo>📎 Αρχείο</button><button class="btn sm ghost" type="button" data-chrec aria-expanded="${chRec}">📖 Συνταγή</button><button class="btn sm ghost" type="button" data-chsn aria-expanded="${chSn}">⚡ Έτοιμες</button><span style="flex:1"></span><button class="btn" type="submit">Αποστολή</button></div>
-      ${chSn ? `<div class="chrec"><div class="chrl">${(chSnips || []).map((t, i) => `<span style="display:inline-flex;align-items:center;gap:2px"><button type="button" class="dchip" data-chsni="${i}" title="${esc(t)}">${esc(t.length > 46 ? t.slice(0, 44) + "…" : t)}</button><button type="button" class="ptx" data-chsnx="${i}" aria-label="Διαγραφή έτοιμης απάντησης" style="font-size:12px">✕</button></span>`).join("")}</div><button type="button" class="btn sm quiet" data-chsnadd style="margin-top:6px">+ Αποθήκευση του κειμένου που έγραψες ως έτοιμη απάντηση</button><div class="phint" style="margin:4px 0 0">Το {όνομα} γίνεται το όνομα του πελάτη και το {ραντεβού} η ώρα του επόμενου ραντεβού.</div></div>` : ""}
+      ${chSn && chSnL === (cliEn() ? "en" : "el") ? `<div class="chrec">${chSnL === "en" ? `<div class="phint" style="margin:0 0 6px">🇬🇧 Έτοιμες απαντήσεις στα αγγλικά (ο πελάτης είναι αγγλόφωνος)</div>` : ""}<div class="chrl">${(chSnips || []).map((t, i) => `<span style="display:inline-flex;align-items:center;gap:2px"><button type="button" class="dchip" data-chsni="${i}" title="${esc(t)}">${esc(t.length > 46 ? t.slice(0, 44) + "…" : t)}</button><button type="button" class="ptx" data-chsnx="${i}" aria-label="Διαγραφή έτοιμης απάντησης" style="font-size:12px">✕</button></span>`).join("")}</div><button type="button" class="btn sm quiet" data-chsnadd style="margin-top:6px">+ Αποθήκευση του κειμένου που έγραψες ως έτοιμη απάντηση</button><div class="phint" style="margin:4px 0 0">${chSnL === "en" ? "Το {name} γίνεται το όνομα του πελάτη και το {appointment} η ώρα του επόμενου ραντεβού." : "Το {όνομα} γίνεται το όνομα του πελάτη και το {ραντεβού} η ώρα του επόμενου ραντεβού."}</div></div>` : ""}
       ${chRec ? `<div class="chrec"><input type="search" data-chrq placeholder="Αναζήτηση συνταγής…" aria-label="Αναζήτηση συνταγής"><div class="chrl" id="chrl">${chRecList("")}</div></div>` : ""}</form>`;
   return h;
 }
-let chSn = false, chSnips = null;
+let chSn = false, chSnips = null, chSnL = "";
+const CH_SN0_EN = ["Before we finish working together: would you like me to keep your file (history, plans, logs) for up to 10 years, so that if you come back we can continue where we left off? You can withdraw this at any time. If not, your data will be deleted 3 years after the end of our work together. Just reply “Yes” or “No” 😊", "Welcome {name}! 😊 You can message me here whenever you have a question. I usually reply within 1–2 working days.", "Hi {name}! How is your week going? 💛", "Reminder: our appointment is {appointment} — see you then! 😊", "Well done {name}! 👏 Your week looks really good, keep it up.", "I've sent you your new plan: you'll find it under “Plan” in the app. Let me know if you'd like to change anything.", "Thanks for the check-in! We'll go through it together at our appointment."];
 const CH_SN0 = ["Πριν κλείσουμε τη συνεργασία μας: θέλεις να κρατήσω τον φάκελό σου (ιστορικό, πλάνα, καταγραφές) για έως 10 χρόνια, ώστε αν ξαναέρθεις να συνεχίσουμε από εκεί που σταματήσαμε; Μπορείς να το ανακαλέσεις όποτε θέλεις. Αν όχι, τα δεδομένα σου διαγράφονται 3 χρόνια μετά το τέλος της συνεργασίας. Απάντησέ μου «Ναι» ή «Όχι» 😊", "Καλώς ήρθες {όνομα}! 😊 Εδώ μπορείς να μου γράφεις όποτε έχεις απορία. Απαντώ συνήθως μέσα σε 1–2 εργάσιμες.", "Γεια σου {όνομα}! Πώς πάει η εβδομάδα σου; 💛", "Υπενθύμιση: έχουμε ραντεβού {ραντεβού} — τα λέμε! 😊", "Μπράβο {όνομα}! 👏 Φαίνεται πολύ καλή η εβδομάδα σου, συνέχισε έτσι.", "Σου έστειλα το νέο σου πλάνο: θα το βρεις στο «Πλάνο» στην εφαρμογή. Πες μου αν θέλεις να αλλάξουμε κάτι.", "Ευχαριστώ για το check-in! Θα το δούμε μαζί στο ραντεβού μας."];
-async function chSnLoad(){ if(chSnips) return; try{ const g = await db.collection("meta").doc("snips").get(); chSnips = g.exists && Array.isArray(g.data().list) ? g.data().list : CH_SN0.slice(); }catch(_){ chSnips = CH_SN0.slice(); } }
-async function chSnSave(){ try{ await db.collection("meta").doc("snips").set({ list: chSnips }); }catch(_){} }
+async function chSnLoad(){ const L = cliEn() ? "en" : "el"; if(chSnips && chSnL === L) return; chSnL = L; const D0 = L === "en" ? CH_SN0_EN : CH_SN0; try{ const g = await db.collection("meta").doc(L === "en" ? "snips_en" : "snips").get(); chSnips = g.exists && Array.isArray(g.data().list) ? g.data().list : D0.slice(); }catch(_){ chSnips = D0.slice(); } }
+async function chSnSave(){ try{ await db.collection("meta").doc(chSnL === "en" ? "snips_en" : "snips").set({ list: chSnips }); }catch(_){} }
 function chSnFill(t){ const c = clients.find(x => x.id === openClient), ap = ptl.cid === openClient && ptl.feat?.home?.appt ? new Date(ptl.feat.home.appt) : null;
+  if(chSnL === "en") return t.replace(/\{(όνομα|name)\}/g, obFirst(c) || c?.name || "").replace(/\{(ραντεβού|appointment)\}/g, ap && !isNaN(ap) ? ap.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " at " + ap.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "…");
   return t.replace(/\{όνομα\}/g, obFirst(c) || c?.name || "").replace(/\{ραντεβού\}/g, ap && !isNaN(ap) ? ap.toLocaleDateString("el-GR", { weekday: "long", day: "numeric", month: "long" }) + " στις " + ap.toLocaleTimeString("el-GR", { hour: "2-digit", minute: "2-digit" }) : "…"); }
 document.addEventListener("click", async e => { if(!e.target.closest("#chatSec")) return; const b = e.target.closest("button"); if(!b) return;
   const keep = () => { const t = $("[data-chf] textarea"); return t ? t.value : ""; }, restore = v => { const t3 = $("[data-chf] textarea"); if(t3){ t3.value = v; t3.focus(); } };
